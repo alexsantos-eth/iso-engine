@@ -1,0 +1,158 @@
+# Configuration
+
+The engine works with its defaults, and lets a game change them. Each system has a configuration type:
+
+- `DEFAULT` holds the engine's values, usable in constants;
+- `Default::default()` returns the same;
+- the short functions, such as `HeightField::new`, use the defaults;
+- their `with_config` or `_with` versions take yours.
+
+Write only what you change:
+
+```rust
+use iso_engine::scene_order::{OcclusionConfig, OcclusionFades};
+
+const OCCLUSION: OcclusionConfig = OcclusionConfig {
+    fade_ms: 80.0,
+    ..OcclusionConfig::DEFAULT
+};
+let fades: OcclusionFades<u32> = OcclusionFades::with_config(OCCLUSION);
+```
+
+## Defaults
+
+### Terrain — `terrain::TerrainConfig`
+
+Use: `TerrainGenerator::new(config)`, which rejects invalid values.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `seed` | 937516841 | The landscape |
+| `min_elevation`, `max_elevation` | −3, 4 | Range of the top of a column; below 0 is water |
+| `height_scale` | 48 | Columns between hills |
+| `detail_scale` | 16 | Columns between the small bumps |
+| `detail_weight` | 0.24 | Share of the height that comes from the bumps |
+| `ground_threshold` | 0.74 | Higher means fewer patches of bare ground |
+| `ground_scale` | 12 | Size of those patches, in columns |
+| `water_level` | −1 | Elevation of all water |
+
+### Surface variants — `terrain::VariantConfig`
+
+Use: `VariantPicker::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `patch_scale` | 6 | Size of a clump, in columns |
+| `patch_detail` | 0.35 | Roughness of its edge |
+| `kind_scale` | 24 | Size of a zone where clumps are of one kind |
+| `patch_fill` | 0.7 | Share of a clump that shows the variant |
+
+### Simulation — `simulation::StepperOptions`
+
+Use: `FixedStepper::new(options)`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `step_ms` | 50 | Length of a step, 20 per second |
+| `max_frame_ms` | 250 | Longest frame taken in |
+| `time_scale` | 1 | Speed of time |
+
+### Camera
+
+| Value | Default | How to change it |
+| --- | ---: | --- |
+| Follow half-life | 90 ms | Last argument of `follow_camera` |
+| Zoom and ground limits | none | `CameraLimits`, always yours |
+| `ChunkViewConfig::rise` | 10 blocks | `visible_chunks_with` |
+| `ChunkViewConfig::drop` | 4 blocks | `visible_chunks_with` |
+
+### Occlusion — `scene_order::OcclusionConfig`
+
+Use: `OcclusionFades::with_config`, `CoverMask::from_alpha_with`, `hidden_by_with`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `fade_ms` | 200 | Length of the fade, each way |
+| `opacity` | 0.4 | What remains of a sprite that hides the subject |
+| `min_cover` | 0.2 | Share of the subject that must be covered |
+| `mask_cells` | 24 | Resolution of a cover mask, per side |
+| `probes` | (6, 10) | Points of the subject that are tested |
+
+### Baked shadows — `lighting::GroundBakeConfig`
+
+Use: `GroundBake::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `blur_texels` | 1 | Softness of the edge |
+| `samples_per_tile` | 3 | Detail of the terrain's own shadow; must divide the texels per tile |
+| `horizon_rows`, `terrain_rows` | 8, 4 | Work per step |
+| `blur_across_rows`, `blur_down_rows` | 128, 64 | Work per step |
+
+The map has 36 texels per tile (`ShadowMap::new`) and a margin of 1 tile (`chunk_map_area_with`, `patch_of_with`).
+
+### Terrain shadows — `lighting::GroundRayConfig`
+
+Use: `HeightField::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `reach` | 12 | Tiles searched towards the sun |
+| `surface_bias` | 0.04 | Blocks under the horizon before a surface is shaded |
+| `edge_width` | 0.1 | Softness next to the occluder, in blocks |
+| `edge_growth` | 0.02 | Extra softness per tile of distance |
+
+### Fire shadows — `lighting::FireShadowConfig`
+
+Use: its `projection` and `strength` methods.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `reach` | 3.6 | Tiles the light reaches |
+| `min_distance` | 0.7 | Closest a caster counts as, in tiles |
+| `length`, `softening` | 2.2, 0.6 | Shadow length is `length / (distance + softening)` |
+| `min_stretch`, `max_stretch` | 0.35, 1.5 | Limits of that length |
+| `angle_step`, `stretch_step` | 0.052, 0.1 | Rounding, so that shadows can be reused |
+| `falloff` | 1.8 | Higher keeps it dark for longer |
+
+### Received shadows — `lighting::ShadeLatticeSpec`
+
+An argument of `shade_grid`. `SHADE_COLUMNS` (8) and `SHADE_ROWS` (16) are good values for its resolution.
+
+### Reflections — `water::ReflectionConfig`
+
+Use: its `cells`, `piece`, `blur_radius` and `blur_taps` methods.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `max_cells` | 24 | Cells a reflection is followed |
+| `min_piece_area` | 0.01 | Smallest piece drawn, in square pixels |
+| `blur_at_surface` | 2.5 | Smear at the waterline, in pixels |
+| `blur_per_pixel` | 0.11 | How much it grows with depth |
+| `max_blur` | 22 | Widest smear, in pixels |
+| `blur_spacing` | 4 | Distance between copies, in pixels |
+
+### Shore — `water::ShoreConfig`
+
+Use: `ShoreField::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `reach` | 6 | Longest distance measured, in cells |
+| `edge_cost`, `corner_cost` | 1, 1.414 | Cost of a straight and of a diagonal step |
+
+## Not configurable yet
+
+These are compile-time constants, because sizes, keys or files depend on them. The [roadmap](ROADMAP.md) says when
+each one opens up.
+
+| Constant | Value | Why |
+| --- | ---: | --- |
+| `grid::CHUNK_SIZE` | 32 | Keys, shadow maps and saves |
+| `grid::MAX_GRID_COORD` | 2²⁰ − 1 | Coordinates are packed in 64 bits |
+| `assets::TEMPLATE_*` | 1024 px wide | The canvas artwork is drawn on |
+| `assets::ATLAS_PAGE_*` | 4096 × 4095 | Shared with the tool that packs the atlas |
+| `assets::MANIFEST_SCHEMA_VERSION` | 2 | File format |
+| `lighting::MAX_SHADOW_STRETCH` | 4 | `shadow_reach_with` already takes another |
+| `water::BLUR_TAPS` | 5 | Length of an array |
+| `scene_order::CHUNK*` | 1 to 3 | Suggested streaming budget, used by the chunk manager once it lands |

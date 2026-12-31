@@ -1,0 +1,32 @@
+# Checks that the pull request title and every commit read `<type>(<scope>): <description>`.
+name: PR format
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-format-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Title 🏷️
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: .github/scripts/check-pr-format.sh title "$TITLE"
+      - name: Commits 📝
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: .github/scripts/check-pr-format.sh pr-commits "$GITHUB_REPOSITORY" "$NUMBER"

@@ -1,0 +1,18 @@
+[workspace]
+members = ["crates/iso-engine", "crates/iso-engine-core"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+repository = "https://github.com/alexsantos-eth/iso-engine"
+
+[workspace.dependencies]
+iso-engine-core = { path = "crates/iso-engine-core" }
+macroquad = { version = "0.4.16", features = ["audio"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+
+[profile.dev.package."*"]
+opt-level = 2

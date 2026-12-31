@@ -1,0 +1,36 @@
+# iso-engine-core
+
+The graphics-free half of [iso-engine](https://github.com/alexsantos-eth/iso-engine): grid, projection, terrain,
+pathfinding, shadows, water, draw order and fixed-step simulation. It has no window, no GPU, no files and no global
+state, so every rule can be tested on its own and gives the same result on every platform.
+
+Most games depend on `iso-engine`, which re-exports all of this. Use this crate directly for servers, tools and tests.
+
+| Module | What it gives you |
+| --- | --- |
+| `grid` | Typed coordinates, chunks and spatial containers |
+| `projection` | Ground to screen and back |
+| `camera` | Following, zooming and culling |
+| `terrain` | Seeded landscapes, tile masks and surface variation |
+| `paths` | A\* and roads |
+| `lighting` | Baked, received and fire shadows |
+| `water` | Reflections and shore distance |
+| `scene_order` | Draw order and fading of what hides the character |
+| `assets` | Atlas manifest, sprite placement and slicing |
+| `simulation` | Fixed steps from variable frames |
+| `det_math` | Trigonometry with the same bits everywhere |
+
+## Defaults you can change
+
+Every tuning value has a default that works out of the box and a configuration type to change it. Set the fields you
+care about and take the rest from `DEFAULT`:
+
+```rust
+use iso_engine_core::lighting::FireShadowConfig;
+
+let bonfire = FireShadowConfig {
+    reach: 8.0,
+    ..FireShadowConfig::DEFAULT
+};
+assert!(bonfire.strength(5.0) > 0.0);
+```

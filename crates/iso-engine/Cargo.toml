@@ -1,0 +1,12 @@
+[package]
+name = "iso-engine"
+description = "Isometric game engine for Rust, built on Macroquad."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+iso-engine-core.workspace = true
+macroquad.workspace = true

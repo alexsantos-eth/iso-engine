@@ -1,0 +1,75 @@
+# Getting started
+
+## Add the engine
+
+The engine is not on crates.io yet. Point Cargo at the repository, or at a checkout of it:
+
+```toml
+[dependencies]
+iso-engine = { git = "https://github.com/alexsantos-eth/iso-engine" }
+```
+
+On Debian and Ubuntu, Macroquad's audio needs `libasound2-dev`. The toolchain is pinned in `rust-toolchain.toml`.
+
+## Generate a world
+
+```rust
+use iso_engine::prelude::*;
+
+let generator = TerrainGenerator::new(TerrainConfig {
+    seed: 42,
+    ..TerrainConfig::default()
+})?;
+let columns = generator.generate_chunk(ChunkCoord { cx: 0, cy: 0 });
+```
+
+A chunk is 32 by 32 `TerrainColumn`s. Each one has a coordinate, an elevation and a surface.
+
+## Put it on screen
+
+Two transforms, kept apart on purpose:
+
+1. **Projection** turns the ground into pixels. It never changes while the game runs.
+2. **Camera** scales and moves those pixels. It changes every frame.
+
+```rust
+let block = project_block(GridPoint { x: 3.0, y: 5.0 }, elevation, projection);
+let view = camera_transform(camera, screen, projection);
+
+let screen_x = block.screen_x * view.scale + view.x;
+let screen_y = block.screen_y * view.scale + view.y;
+```
+
+## Draw it in the right order
+
+Draw from the back to the front: a larger `x + y` is farther away. For terrain alone, sorting by `x + y` is enough.
+Once sprites stand on it, give everything a `DrawKey` from `get_draw_depth` and sort with `compare_draw_keys`.
+
+## Follow the player
+
+```rust
+camera = follow_camera(camera, player, elapsed_ms, limits, CAMERA_FOLLOW_HALF_LIFE_MS);
+let chunks = visible_chunks(camera, screen, projection, 0.05);
+```
+
+`visible_chunks` tells you what to generate and draw. The last argument is a margin, as a share of the view.
+
+## Run the rules at a fixed step
+
+```rust
+for _ in 0..stepper.consume_frame(elapsed_ms) {
+    update_the_game();
+}
+draw_the_game(stepper.interpolation_alpha());
+```
+
+The [terrain example](../crates/iso-engine/examples/terrain.rs) puts all of this together in one file.
+
+## Ship it to the web
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown --example terrain
+```
+
+Serve the `.wasm` with Macroquad's `mq_js_bundle.js`, as its documentation explains.

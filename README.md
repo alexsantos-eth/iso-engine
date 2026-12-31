@@ -1,0 +1,36 @@
+# iso-engine
+
+An isometric game engine for Rust, built on [Macroquad](https://macroquad.rs). It runs natively and on the web, and
+gives you what an isometric world needs before the first rule of your game is written: a grid, terrain, draw order,
+shadows, water and a camera that agree with each other.
+
+![Hills, sand and water drawn by the terrain example](docs/images/terrain-example.png)
+
+```sh
+cargo run --example terrain
+```
+
+Move with WASD or the arrow keys, zoom with the wheel, press space for another world.
+
+## Status
+
+Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) has landed; the
+renderer, input, audio and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+
+## Crates
+
+| Crate | What it is |
+| --- | --- |
+| [`iso-engine`](crates/iso-engine) | What a game depends on: everything below, plus Macroquad |
+| [`iso-engine-core`](crates/iso-engine-core) | The logic, with no window, GPU or files; use it alone in servers and tools |
+
+## Documentation
+
+- [Getting started](docs/GETTING_STARTED.md): from an empty project to a world on screen.
+- [Configuration](docs/CONFIGURATION.md): every default and how to change it.
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit and what belongs in the engine.
+- [Contributing](CONTRIBUTING.md): rules and checks.
+- [Roadmap](docs/ROADMAP.md): the migration, one pull request at a time.
+
+The API reference is built with `cargo doc --open`. Each module opens with a guide and an example that is run as a
+test, so the examples cannot go stale.
