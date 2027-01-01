@@ -22,6 +22,7 @@ On top of the logic, this crate has:
 | Module | What it gives you |
 | --- | --- |
 | `sprites` | The atlas, and the queue that draws everything in order |
+| `blocks` | The ground: roads that join, stairs, edges that blend and water |
 | `scene` | The shader of the world: light on normal maps, shadows, water and clouds |
 | `shadows` | The shadows of everything that stands or moves, by the sun and by fires |
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |

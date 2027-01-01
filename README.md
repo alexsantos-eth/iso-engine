@@ -30,10 +30,14 @@ Move with WASD or the arrow keys, zoom with the wheel, press space for another w
 
 `cargo run --example shadows` bakes the shadows of a forest. Press space to move the sun and F to fell a tree.
 
+![An island of blocks with a road, sand and waves on its shores](docs/images/blocks-example.png)
+
+`cargo run --example blocks` draws the ground with artwork from an atlas. Lay roads with the mouse and see them join.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`), sprites,
-the scene shader, shadows and the last pass over the picture have landed; the rest of the renderer, input, audio and the
+the ground, the scene shader, shadows and the last pass over the picture have landed; the rest of the renderer, input, audio and the
 game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates

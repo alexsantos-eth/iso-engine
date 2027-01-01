@@ -16,6 +16,15 @@ pub struct ShadeGrid {
 }
 
 impl ShadeGrid {
+    /// A lattice as dark at every corner, in `[0, 1]`.
+    pub fn even(columns: u32, rows: u32, darkness: f32) -> Self {
+        Self {
+            columns,
+            rows,
+            values: vec![darkness.clamp(0.0, 1.0); ((columns + 1) * (rows + 1)) as usize],
+        }
+    }
+
     /// Cells across the lattice.
     pub fn columns(&self) -> u32 {
         self.columns

@@ -456,6 +456,18 @@ Use: `SceneMaterial::load`. Its `lights` and `ripple` are those of your `LightMa
 | `foam_reach` | 0.5 | Cells the foam reaches from the shore |
 | `tilt`, `glint`, `glint_colour` | 3.2, 0.5, warm white | How steep the swell is, and the glints of the sun on it |
 
+### Blocks — `blocks::BlockConfig`
+
+Use: `collect_blocks_with`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `layer`, `foam_layer` | 0, 2 | Layers of a cell the blocks and the foam are drawn in |
+| `deepest` | 10 | Blocks of a cliff that are drawn at most |
+| `foam_reach` | 1 | Cells from the shore with foam |
+| `wall_foam_height` | 0.55 | How high foam climbs a bank, in blocks |
+| `fringe_cover` | 0, 0.3, 0.6, 0.85, 1 | How much of the tint of the softer material a blend takes, by corners |
+
 ### Clouds — `scene::CloudConfig`
 
 Use: `CloudShadows::with_config`.

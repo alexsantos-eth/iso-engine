@@ -17,6 +17,7 @@ assert_eq!(shore.corner(12, 2), SHORE_REACH, "and stops at the reach");
 - `blur_taps` smears a reflection more the deeper it hangs.
 - `Wake` follows a body that moves through the water, such as a swimmer or a boat, and gives the points of the trail it leaves, for a shader to draw.
 - `ShoreField` drives foam and shallow colours. It is measured in cells.
+- `WaterCell` is the water on one cell: its level, what it sorts by and how far its corners are from the shore.
 
 ## Configuration
 
