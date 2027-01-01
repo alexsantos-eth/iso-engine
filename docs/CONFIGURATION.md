@@ -16,7 +16,7 @@ const OCCLUSION: OcclusionConfig = OcclusionConfig {
     fade_ms: 80.0,
     ..OcclusionConfig::DEFAULT
 };
-let fades: OcclusionFades<u32> = OcclusionFades::with_config(OCCLUSION);
+let fades = OcclusionFades::with_config(OCCLUSION);
 ```
 
 ## Defaults
@@ -370,6 +370,31 @@ Use: `LightMap::with_config`, and the same value in `GradeConfig::lights`.
 | `ember_reach` | 8 | How soon warm things keep their colour at night |
 | `pane_top` | 0.5 | Light of a window that falls from above |
 | `aim_range`, `wash_range`, `bloom_range` | 0.6, 0.5, 1.5 | The strongest light that fits in the maps |
+
+### Sprites — `sprites::SpriteConfig`
+
+Use: `SpriteAtlas::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `white_patch` | `/assets/shadow/white.png` | The sprite of plain white that shadows, light and particles are cut from |
+| `inset` | 0.5 | Texels each frame is pulled in by, so that its neighbours never show |
+| `ripple` | 3.5 | Texels the waves shake a reflection by at most |
+| `standing_layer` | 3 | The layer of what can hide a light |
+| `ellipse_segments` | 20 | Corners round the rim of a soft shadow |
+| `clumps` | see below | The shape of the particles |
+
+### Particles — `sprites::ClumpConfig`
+
+The `clumps` of `SpriteConfig`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `segments`, `cloud_segments` | 10, 18 | Corners round the rim of a blob and of a cloud |
+| `clouds` | 32 | Different clouds the seeds choose from |
+| `inner` | 0.55 | Radius of the inner ring, as a share of the rim |
+| `cloud_body` | 0.84 | Where a cloud starts to fade out |
+| `highlight` | (−0.18, −0.3) | Where the lit point is, as a share of the radius; negative is left and up |
 
 ### Performance log — `perf::PerfConfig`
 

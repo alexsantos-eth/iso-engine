@@ -25,4 +25,6 @@ assert_eq!(block.screen_y, 248.0, "one block up is 20 pixels higher");
 `base_screen_y` ignores elevation on purpose: draw order is decided by where something stands on the ground, not by
 how high it is drawn.
 
+`voxel_faces` gives the three visible faces of a small block around the origin, for particles.
+
 `ProjectionConfig` knows nothing about the window. The camera applies zoom and centring on top of it.
