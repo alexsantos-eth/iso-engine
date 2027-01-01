@@ -90,8 +90,8 @@ fn a_wider_margin_grows_the_map_and_the_patch() {
         max_y: 10,
     };
 
-    assert_eq!(chunk_map_area_with(coord, 3).min_x, -3);
-    let patch = patch_of_with(coord, stale, 3).expect("inside the chunk");
+    assert_eq!(chunk_map_area_with(ChunkGrid::DEFAULT, coord, 3).min_x, -3);
+    let patch = patch_of_with(ChunkGrid::DEFAULT, coord, stale, 3).expect("inside the chunk");
     assert_eq!((patch.baked.min_x, patch.baked.max_x), (7, 13));
     assert_eq!((patch.inner.min_x, patch.inner.max_x), (10, 10));
 }

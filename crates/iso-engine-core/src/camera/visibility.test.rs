@@ -126,3 +126,19 @@ fn a_taller_world_keeps_chunks_below_the_view() {
     assert!(taller.len() > default.len());
     assert!(default.iter().all(|chunk| taller.contains(chunk)));
 }
+
+#[test]
+fn smaller_chunks_cover_the_same_view_in_more_of_them() {
+    let camera = Camera {
+        x: 0.0,
+        y: 0.0,
+        zoom: 1.0,
+    };
+    let small = ChunkViewConfig {
+        grid: crate::grid::ChunkGrid::new(8).expect("eight columns"),
+        ..ChunkViewConfig::DEFAULT
+    };
+    let default = visible_chunks(camera, VIEWPORT, PROJECTION, 0.0);
+    let more = visible_chunks_with(&small, camera, VIEWPORT, PROJECTION, 0.0);
+    assert!(more.len() > default.len());
+}

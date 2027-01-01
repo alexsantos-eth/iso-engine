@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- `world`: `ChunkManager` makes, fills, shows and lets go of the chunks around the player, on threads or within a time
+  budget; `WorldContent` says what the world is made of. `ChunkArchive`, `WorldSave` and `SaveFormat` keep it between games.
+- `grid`: `ChunkGrid`, for chunks of any size. `TerrainGenerator::generate_chunk_with`, `flat_chunk_with` and
+  `ChunkViewConfig::grid` take it.
+
+To update: the `scene_order::CHUNK_*` constants are now `world::StreamConfig::DEFAULT`; `chunk_map_area_with` and
+`patch_of_with` take the `ChunkGrid` first; a `ChunkViewConfig` written in full needs its `grid`.
+
 ## 0.4.0
 
 - `biomes`: regions of the world from the game's own biomes, with the groves of each one, and `Patches` such as lakes.

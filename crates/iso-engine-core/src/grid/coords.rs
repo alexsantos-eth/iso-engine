@@ -1,6 +1,8 @@
 use std::fmt;
 
-/// Cells along each side of a chunk.
+use super::chunk_grid::ChunkGrid;
+
+/// Cells along each side of a chunk, unless the game sets a [`ChunkGrid`] of its own.
 pub const CHUNK_SIZE: i32 = 32;
 /// Largest absolute value a coordinate may have, so that a key fits in 64 bits.
 pub const MAX_GRID_COORD: i32 = (1 << 20) - 1;
@@ -15,7 +17,7 @@ pub struct WorldCoord {
     pub y: i32,
 }
 
-/// A square of [`CHUNK_SIZE`] by [`CHUNK_SIZE`] columns.
+/// A square of columns: [`CHUNK_SIZE`] a side, or what the game's [`ChunkGrid`] says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ChunkCoord {
     /// Position in chunks along world `x`.
@@ -24,7 +26,7 @@ pub struct ChunkCoord {
     pub cy: i32,
 }
 
-/// A column within its chunk, `0..CHUNK_SIZE` on both axes.
+/// A column within its chunk, from zero to the chunk's size on both axes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct LocalCoord {
     /// Position along world `x`.
@@ -142,36 +144,22 @@ pub fn chunk_from_key(key: ChunkKey) -> ChunkCoord {
 
 /// The chunk that holds `coord`, for negative coordinates too.
 pub fn to_chunk_coord(coord: WorldCoord) -> ChunkCoord {
-    ChunkCoord {
-        cx: coord.x.div_euclid(CHUNK_SIZE),
-        cy: coord.y.div_euclid(CHUNK_SIZE),
-    }
+    ChunkGrid::DEFAULT.chunk_of(coord)
 }
 
 /// Where `coord` is within its chunk.
 pub fn to_local_coord(coord: WorldCoord) -> LocalCoord {
-    LocalCoord {
-        lx: coord.x.rem_euclid(CHUNK_SIZE),
-        ly: coord.y.rem_euclid(CHUNK_SIZE),
-    }
+    ChunkGrid::DEFAULT.local_of(coord)
 }
 
 /// The column at `local` of `chunk`.
 pub fn to_world_coord(chunk: ChunkCoord, local: LocalCoord) -> WorldCoord {
-    WorldCoord {
-        x: chunk.cx * CHUNK_SIZE + local.lx,
-        y: chunk.cy * CHUNK_SIZE + local.ly,
-    }
+    ChunkGrid::DEFAULT.world_of(chunk, local)
 }
 
 /// The columns `chunk` covers.
 pub fn chunk_rect(chunk: ChunkCoord) -> WorldRect {
-    WorldRect {
-        min_x: chunk.cx * CHUNK_SIZE,
-        min_y: chunk.cy * CHUNK_SIZE,
-        max_x: (chunk.cx + 1) * CHUNK_SIZE - 1,
-        max_y: (chunk.cy + 1) * CHUNK_SIZE - 1,
-    }
+    ChunkGrid::DEFAULT.rect(chunk)
 }
 
 /// The square of chunks within `radius` of `centre`, row by row.
@@ -190,24 +178,7 @@ pub fn chunks_around(centre: ChunkCoord, radius: i32) -> Vec<ChunkCoord> {
 
 /// The chunks that touch `rect`, row by row; none for an inverted rectangle.
 pub fn chunks_in_rect(rect: WorldRect) -> Vec<ChunkCoord> {
-    if rect.max_x < rect.min_x || rect.max_y < rect.min_y {
-        return Vec::new();
-    }
-    let min = to_chunk_coord(WorldCoord {
-        x: rect.min_x,
-        y: rect.min_y,
-    });
-    let max = to_chunk_coord(WorldCoord {
-        x: rect.max_x,
-        y: rect.max_y,
-    });
-    let mut chunks = Vec::new();
-    for cy in min.cy..=max.cy {
-        for cx in min.cx..=max.cx {
-            chunks.push(ChunkCoord { cx, cy });
-        }
-    }
-    chunks
+    ChunkGrid::DEFAULT.chunks_in(rect)
 }
 
 #[cfg(test)]

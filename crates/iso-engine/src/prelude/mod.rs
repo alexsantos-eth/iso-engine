@@ -4,7 +4,7 @@ pub use iso_engine_core::camera::{
 };
 pub use iso_engine_core::footprint::{Collision, Footprint, FootprintAxis};
 pub use iso_engine_core::grid::{
-    CHUNK_SIZE, CellMap, ChunkCoord, SpatialIndex, WorldCoord, WorldRect, to_chunk_coord,
+    CHUNK_SIZE, CellMap, ChunkCoord, ChunkGrid, SpatialIndex, WorldCoord, WorldRect, to_chunk_coord,
 };
 pub use iso_engine_core::projection::{
     GridPoint, ProjectionConfig, ScreenPoint, project_block, project_grid_point,
@@ -16,3 +16,6 @@ pub use iso_engine_core::terrain::{
     TerrainMaterial,
 };
 pub use iso_engine_core::time::{DayCycle, DayPhase, WorldClock};
+pub use iso_engine_core::world::{
+    ChunkArchive, ChunkManager, ChunkRadii, StreamConfig, WorldContent, WorldEntity,
+};

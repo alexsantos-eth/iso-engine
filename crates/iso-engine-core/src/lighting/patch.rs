@@ -1,4 +1,4 @@
-use crate::grid::{ChunkCoord, WorldRect, chunk_rect};
+use crate::grid::{ChunkCoord, ChunkGrid, WorldRect};
 use crate::lighting::{MapArea, SHADOW_MAP_MARGIN, ShadowMap};
 
 /// The part of one chunk's map a patch bakes again.
@@ -29,17 +29,17 @@ pub struct PatchCopy {
 
 /// The map a chunk's bake covers: its columns and the margin around them.
 pub fn chunk_map_area(coord: ChunkCoord) -> MapArea {
-    chunk_map_area_with(coord, SHADOW_MAP_MARGIN)
+    chunk_map_area_with(ChunkGrid::DEFAULT, coord, SHADOW_MAP_MARGIN)
 }
 
-/// [`chunk_map_area`] with `margin` tiles around the chunk.
-pub fn chunk_map_area_with(coord: ChunkCoord, margin: i32) -> MapArea {
+/// [`chunk_map_area`] with `margin` tiles around a chunk of `grid`.
+pub fn chunk_map_area_with(grid: ChunkGrid, coord: ChunkCoord, margin: i32) -> MapArea {
     let WorldRect {
         min_x,
         min_y,
         max_x,
         max_y,
-    } = chunk_rect(coord);
+    } = grid.rect(coord);
     MapArea {
         min_x,
         min_y,
@@ -51,12 +51,17 @@ pub fn chunk_map_area_with(coord: ChunkCoord, margin: i32) -> MapArea {
 
 /// The patch `coord`'s map needs for the stale columns `stale`, or `None` when they miss it.
 pub fn patch_of(coord: ChunkCoord, stale: WorldRect) -> Option<MapPatch> {
-    patch_of_with(coord, stale, SHADOW_MAP_MARGIN)
+    patch_of_with(ChunkGrid::DEFAULT, coord, stale, SHADOW_MAP_MARGIN)
 }
 
-/// [`patch_of`] for maps baked with `margin` tiles around the chunk.
-pub fn patch_of_with(coord: ChunkCoord, stale: WorldRect, margin: i32) -> Option<MapPatch> {
-    let map = chunk_map_area_with(coord, margin);
+/// [`patch_of`] for maps baked with `margin` tiles around a chunk of `grid`.
+pub fn patch_of_with(
+    grid: ChunkGrid,
+    coord: ChunkCoord,
+    stale: WorldRect,
+    margin: i32,
+) -> Option<MapPatch> {
+    let map = chunk_map_area_with(grid, coord, margin);
     let stale = MapArea {
         min_x: stale.min_x,
         min_y: stale.min_y,
