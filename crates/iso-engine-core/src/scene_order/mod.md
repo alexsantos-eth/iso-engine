@@ -16,7 +16,6 @@ assert_eq!(compare_draw_keys(&ground, &player), Ordering::Less, "the ground is d
   must share this one key, or they stop sorting against each other.
 - `CoverMask` remembers where a sprite is solid, so that the empty corner of a tree top does not count as cover.
 - `OcclusionFades` fades sprites out while they hide the subject and back in afterwards.
-- The `CHUNK_*` constants are the default streaming budget: how many chunks are loaded, kept and shown around the view.
 
 ## Configuration
 

@@ -90,6 +90,7 @@ Use: `FixedStepper::new(options)`.
 | Zoom and ground limits | none | `CameraLimits`, always yours |
 | `ChunkViewConfig::rise` | 10 blocks | `visible_chunks_with` |
 | `ChunkViewConfig::drop` | 4 blocks | `visible_chunks_with` |
+| `ChunkViewConfig::grid` | 32 columns a side | `visible_chunks_with` |
 
 ### Occlusion — `scene_order::OcclusionConfig`
 
@@ -114,7 +115,8 @@ Use: `GroundBake::with_config`.
 | `horizon_rows`, `terrain_rows` | 8, 4 | Work per step |
 | `blur_across_rows`, `blur_down_rows` | 128, 64 | Work per step |
 
-The map has 36 texels per tile (`ShadowMap::new`) and a margin of 1 tile (`chunk_map_area_with`, `patch_of_with`).
+The map has 36 texels per tile (`ShadowMap::new`) and a margin of 1 tile around a chunk of 32
+(`chunk_map_area_with`, `patch_of_with`).
 
 ### Terrain shadows — `lighting::GroundRayConfig`
 
@@ -196,6 +198,32 @@ Use: the `config` field of `WfcInput`. What grows, and how often, is in `WfcRule
 | `cluster_edge` | 0.12 | How softly a clump ends, in units of noise |
 | `cells_per_step` | 16 | Cells decided in each `advance` |
 
+### World — `world::StreamConfig`
+
+Use: `ChunkManager::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `grid` | 32 | Columns along each side of a chunk, from `ChunkGrid::new` |
+| `radii.load` | 1 | Chunks shown around each focus |
+| `radii.prefetch` | 2 | Chunks made ahead of them |
+| `radii.keep` | 3 | Chunks that are neither hidden nor offered for unloading |
+| `discovered_per_tick` | 1 | Chunks made per tick |
+| `shown_per_tick`, `hidden_per_tick` | 1, 1 | Chunks that appear and disappear per tick |
+
+Entities are placed on threads. `ChunkManager::set_placement_budget` takes a `PlacementBudget`, with your clock and the
+milliseconds of each tick, to place them on the caller's thread.
+
+### Saves — `world::SaveFormat`
+
+Use: its `save` and `parse` methods, and `ChunkArchive::snapshot_with`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `name` | `iso-engine-2` | Tells the saves of your game from any other file |
+| `version` | 1 | Raise it when old saves can no longer be read |
+| `grid` | 32 columns a side | The chunks of the world |
+
 ### Pieces and debris — `debris::DebrisConfig`
 
 Use: its `blast`, `settle`, `pose_at` and `build_pose_at` methods. Lengths are columns and heights are blocks.
@@ -231,11 +259,9 @@ each one opens up.
 
 | Constant | Value | Why |
 | --- | ---: | --- |
-| `grid::CHUNK_SIZE` | 32 | Keys, shadow maps and saves |
 | `grid::MAX_GRID_COORD` | 2²⁰ − 1 | Coordinates are packed in 64 bits |
 | `assets::TEMPLATE_*` | 1024 px wide | The canvas artwork is drawn on |
 | `assets::ATLAS_PAGE_*` | 4096 × 4095 | Shared with the tool that packs the atlas |
 | `assets::MANIFEST_SCHEMA_VERSION` | 2 | File format |
 | `lighting::MAX_SHADOW_STRETCH` | 4 | `shadow_reach_with` already takes another |
 | `water::BLUR_TAPS` | 5 | Length of an array |
-| `scene_order::CHUNK*` | 1 to 3 | Suggested streaming budget, used by the chunk manager once it lands |

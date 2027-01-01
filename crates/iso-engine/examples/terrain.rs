@@ -1,9 +1,7 @@
-//! A landscape to fly over: seeded terrain, chunk culling, a camera that follows and a day that passes.
+//! A landscape to fly over: seeded terrain, chunks that come and go, a camera that follows and a day that passes.
 //!
 //! Run it with `cargo run --example terrain`. Move with WASD or the arrow keys, zoom with the wheel and press
 //! space for another world. Hold T to make time fly. Set `ISO_ENGINE_SHOT=shot.png` to save the thirtieth frame and quit.
-
-use std::collections::HashMap;
 
 use iso_engine::camera::CAMERA_FOLLOW_HALF_LIFE_MS;
 use iso_engine::macroquad::prelude as mq;
@@ -72,6 +70,18 @@ fn world(seed: u64) -> TerrainGenerator {
     })
     .expect("a valid landscape")
 }
+
+/// Enough chunks around the camera to fill the view at its farthest zoom.
+const STREAM: StreamConfig = StreamConfig {
+    radii: ChunkRadii {
+        load: 3,
+        prefetch: 3,
+        keep: 4,
+    },
+    discovered_per_tick: 4,
+    shown_per_tick: 4,
+    ..StreamConfig::DEFAULT
+};
 
 fn color(material: TerrainMaterial) -> mq::Color {
     match material {
@@ -153,8 +163,7 @@ fn window() -> mq::Conf {
 async fn main() {
     let shot = std::env::var("ISO_ENGINE_SHOT").ok();
     let mut seed = 5;
-    let mut generator = world(seed);
-    let mut chunks: HashMap<ChunkCoord, Vec<TerrainColumn>> = HashMap::new();
+    let mut land = ChunkManager::with_config(world(seed), STREAM);
     let mut target = GridPoint { x: 0.0, y: 0.0 };
     let mut clock = WorldClock::new(DAY.ticks_per_day() / 5);
     let mut stepper = FixedStepper::new(StepperOptions::default()).expect("the defaults are valid");
@@ -184,8 +193,7 @@ async fn main() {
         camera.zoom += f64::from(mq::mouse_wheel().1).clamp(-1.0, 1.0) * 0.1;
         if mq::is_key_pressed(mq::KeyCode::Space) {
             seed += 1;
-            generator = world(seed);
-            chunks.clear();
+            land = ChunkManager::with_config(world(seed), STREAM);
         }
         camera = follow_camera(
             camera,
@@ -200,22 +208,29 @@ async fn main() {
             height: f64::from(mq::screen_height()),
         };
         let view = camera_transform(camera, screen, TILE);
-        let visible = visible_chunks(camera, screen, TILE, 0.05);
-        chunks.retain(|chunk, _| visible.contains(chunk));
-        for &chunk in &visible {
-            chunks
-                .entry(chunk)
-                .or_insert_with(|| generator.generate_chunk(chunk));
+        land.set_focus(&[to_chunk_coord(WorldCoord {
+            x: camera.x.round() as i32,
+            y: camera.y.round() as i32,
+        })]);
+        land.tick();
+        if let Some(far) = land.next_unload_candidate() {
+            // Nothing changes in this world, so there is no need to keep what is left behind.
+            let _ = land.unload_chunk(far);
         }
 
-        let mut columns: Vec<TerrainColumn> = chunks.values().flatten().copied().collect();
+        let chunks: Vec<&[TerrainColumn]> = visible_chunks(camera, screen, TILE, 0.05)
+            .into_iter()
+            .filter(|&chunk| land.terrain().is_visible(chunk))
+            .filter_map(|chunk| land.terrain().chunk(chunk))
+            .collect();
+        let mut columns: Vec<TerrainColumn> = chunks.concat();
         columns.sort_by_key(|column| std::cmp::Reverse(column.coord.x + column.coord.y));
 
         let light = light_at(clock.tick);
         mq::clear_background(mq::Color::from_rgba(37, 52, 70, 255));
         for column in columns {
             let WorldCoord { x, y } = column.coord;
-            let drop_to = |x, y| column.elevation - generator.height_at(WorldCoord { x, y });
+            let drop_to = |x, y| column.elevation - land.content().height_at(WorldCoord { x, y });
             draw_column(column, view, light, [drop_to(x - 1, y), drop_to(x, y - 1)]);
         }
         mq::draw_text(

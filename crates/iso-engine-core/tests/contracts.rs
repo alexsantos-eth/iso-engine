@@ -3,12 +3,9 @@ use iso_engine_core::grid::{
     CHUNK_SIZE, ChunkCoord, LocalCoord, WorldCoord, to_chunk_coord, to_local_coord, to_world_coord,
 };
 use iso_engine_core::projection::{GridPoint, ProjectionConfig, project_block};
-use iso_engine_core::scene_order::{
-    CHUNK_KEEP_RADIUS, CHUNK_LOAD_RADIUS, CHUNK_PREFETCH_RADIUS, CHUNKS_HIDDEN_PER_FRAME,
-    CHUNKS_LOADED_PER_FRAME, CHUNKS_SHOWN_PER_FRAME, DrawKey, LengthAxis, compare_draw_keys,
-    get_draw_depth,
-};
+use iso_engine_core::scene_order::{DrawKey, LengthAxis, compare_draw_keys, get_draw_depth};
 use iso_engine_core::simulation::{FixedStepper, StepperOptions};
+use iso_engine_core::world::StreamConfig;
 use serde_json::Value;
 
 fn fixture() -> Value {
@@ -116,24 +113,17 @@ fn scene_depth_and_layer_match_contract_fixture() {
 fn chunk_budgets_match_contract_fixture() {
     let fixture = fixture();
     let budgets = &fixture["chunkBudgets"];
-    assert_eq!(CHUNK_LOAD_RADIUS, integer(&budgets["chunkLoadRadius"]));
+    let config = StreamConfig::DEFAULT;
+    let per_tick = |key: &str| integer(&budgets[key]) as usize;
+    assert_eq!(config.radii.load, integer(&budgets["chunkLoadRadius"]));
     assert_eq!(
-        CHUNK_PREFETCH_RADIUS,
+        config.radii.prefetch,
         integer(&budgets["chunkPrefetchRadius"])
     );
-    assert_eq!(CHUNK_KEEP_RADIUS, integer(&budgets["chunkKeepRadius"]));
-    assert_eq!(
-        CHUNKS_LOADED_PER_FRAME,
-        integer(&budgets["chunksLoadedPerFrame"])
-    );
-    assert_eq!(
-        CHUNKS_SHOWN_PER_FRAME,
-        integer(&budgets["chunksShownPerFrame"])
-    );
-    assert_eq!(
-        CHUNKS_HIDDEN_PER_FRAME,
-        integer(&budgets["chunksHiddenPerFrame"])
-    );
+    assert_eq!(config.radii.keep, integer(&budgets["chunkKeepRadius"]));
+    assert_eq!(config.discovered_per_tick, per_tick("chunksLoadedPerFrame"));
+    assert_eq!(config.shown_per_tick, per_tick("chunksShownPerFrame"));
+    assert_eq!(config.hidden_per_tick, per_tick("chunksHiddenPerFrame"));
 }
 
 #[test]

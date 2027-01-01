@@ -38,4 +38,5 @@ assert_eq!(shaded(8.5), 0.0, "on its sunny side");
 | `ShadowProjection` | Direction, length and darkness of the sun | everything |
 
 The map's resolution is an argument of `ShadowMap::new`. Its margin defaults to `SHADOW_MAP_MARGIN`; use
-`chunk_map_area_with` and `patch_of_with` for another one, and keep it at least as wide as the blur.
+`chunk_map_area_with` and `patch_of_with` for another one, or for chunks of another size. Keep the margin at least as
+wide as the blur.

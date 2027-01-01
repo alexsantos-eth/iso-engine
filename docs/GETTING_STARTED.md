@@ -25,6 +25,21 @@ let columns = generator.generate_chunk(ChunkCoord { cx: 0, cy: 0 });
 
 A chunk is 32 by 32 `TerrainColumn`s. Each one has a coordinate, an elevation and a surface.
 
+Let a `ChunkManager` ask for them as the player moves:
+
+```rust
+let mut world = ChunkManager::new(generator);
+
+// Every frame:
+world.set_focus(&[to_chunk_coord(player)]);
+world.tick();
+for chunk in world.terrain().visible_chunks() {
+    draw(world.terrain().chunk(chunk));
+}
+```
+
+To put trees and houses on it, implement `WorldContent`. The guide of the `world` module has an example.
+
 ## Put it on screen
 
 Two transforms, kept apart on purpose:
@@ -52,7 +67,7 @@ camera = follow_camera(camera, player, elapsed_ms, limits, CAMERA_FOLLOW_HALF_LI
 let chunks = visible_chunks(camera, screen, projection, 0.05);
 ```
 
-`visible_chunks` tells you what to generate and draw. The last argument is a margin, as a share of the view.
+`visible_chunks` tells you which chunks are on screen, to draw no others. The last argument is a margin, as a share of the view.
 
 ## Run the rules at a fixed step
 

@@ -1,7 +1,7 @@
 use super::columns::TerrainColumn;
 use super::material::{LandSurfaces, Material, TerrainMaterial};
 use super::noise::value_noise;
-use crate::grid::{ChunkCoord, WorldCoord, chunk_rect};
+use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord};
 
 /// The elevation of every column of water: the world has a single level of it, however deep the noise would dig.
 pub const WATER_LEVEL: i32 = -1;
@@ -161,14 +161,14 @@ impl<M: Material> TerrainGenerator<M> {
 
     /// Columns in x-major order, including chunk boundaries and signed coordinates.
     pub fn generate_chunk(&self, chunk: ChunkCoord) -> Vec<TerrainColumn<M>> {
-        let rect = chunk_rect(chunk);
-        let mut columns = Vec::with_capacity(32 * 32);
-        for x in rect.min_x..=rect.max_x {
-            for y in rect.min_y..=rect.max_y {
-                columns.push(self.column_at(WorldCoord { x, y }));
-            }
-        }
-        columns
+        self.generate_chunk_with(ChunkGrid::DEFAULT, chunk)
+    }
+
+    /// [`Self::generate_chunk`] for chunks of the game's own size.
+    pub fn generate_chunk_with(&self, grid: ChunkGrid, chunk: ChunkCoord) -> Vec<TerrainColumn<M>> {
+        grid.columns(chunk)
+            .map(|coord| self.column_at(coord))
+            .collect()
     }
 }
 
@@ -178,14 +178,19 @@ pub fn flat_chunk<M: Material>(
     elevation: i32,
     surface: M,
 ) -> Vec<TerrainColumn<M>> {
-    let rect = chunk_rect(chunk);
-    let mut columns = Vec::with_capacity(32 * 32);
-    for x in rect.min_x..=rect.max_x {
-        for y in rect.min_y..=rect.max_y {
-            columns.push(TerrainColumn::new(WorldCoord { x, y }, elevation, surface));
-        }
-    }
-    columns
+    flat_chunk_with(ChunkGrid::DEFAULT, chunk, elevation, surface)
+}
+
+/// [`flat_chunk`] for chunks of the game's own size.
+pub fn flat_chunk_with<M: Material>(
+    grid: ChunkGrid,
+    chunk: ChunkCoord,
+    elevation: i32,
+    surface: M,
+) -> Vec<TerrainColumn<M>> {
+    grid.columns(chunk)
+        .map(|coord| TerrainColumn::new(coord, elevation, surface))
+        .collect()
 }
 
 #[cfg(test)]

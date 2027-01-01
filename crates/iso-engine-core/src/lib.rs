@@ -36,3 +36,5 @@ pub mod time;
 pub mod water;
 #[doc = include_str!("wfc/mod.md")]
 pub mod wfc;
+#[doc = include_str!("world/mod.md")]
+pub mod world;

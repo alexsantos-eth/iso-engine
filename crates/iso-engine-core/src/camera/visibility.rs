@@ -1,14 +1,16 @@
 use super::geometry::{Camera, ScreenSize, camera_transform, screen_to_ground};
-use crate::grid::{ChunkCoord, WorldRect, chunk_rect, chunks_in_rect};
+use crate::grid::{ChunkCoord, ChunkGrid, WorldRect};
 use crate::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_grid_point};
 
-/// How much taller and deeper than its ground a chunk is taken to be when it is culled.
+/// The chunks of a world, and how much taller and deeper than their ground they count as when culled.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChunkViewConfig {
     /// Blocks above elevation zero that terrain and entities may reach.
     pub rise: f64,
     /// Blocks below elevation zero that water and pits may reach.
     pub drop: f64,
+    /// The chunks the world is made of.
+    pub grid: ChunkGrid,
 }
 
 impl ChunkViewConfig {
@@ -16,6 +18,7 @@ impl ChunkViewConfig {
     pub const DEFAULT: Self = Self {
         rise: 10.0,
         drop: 4.0,
+        grid: ChunkGrid::DEFAULT,
     };
 }
 
@@ -98,7 +101,7 @@ pub fn visible_chunks(
     )
 }
 
-/// [`visible_chunks`] for a world as tall and as deep as `config` says.
+/// [`visible_chunks`] for a world as `config` describes it.
 pub fn visible_chunks_with(
     config: &ChunkViewConfig,
     camera: Camera,
@@ -155,19 +158,19 @@ pub fn visible_chunks_with(
         }
     };
     let centre_distance = |chunk: ChunkCoord| {
-        let rect = chunk_rect(chunk);
+        let rect = config.grid.rect(chunk);
         let x = (f64::from(rect.min_x) + f64::from(rect.max_x)) / 2.0 - camera.x;
         let y = (f64::from(rect.min_y) + f64::from(rect.max_y)) / 2.0 - camera.y;
         x * x + y * y
     };
-    let mut chunks = chunks_in_rect(bounds);
+    let mut chunks = config.grid.chunks_in(bounds);
     chunks.retain(|&chunk| {
         let WorldRect {
             min_x,
             min_y,
             max_x,
             max_y,
-        } = chunk_rect(chunk);
+        } = config.grid.rect(chunk);
         let ground = [
             GridPoint {
                 x: f64::from(min_x) - 0.5,

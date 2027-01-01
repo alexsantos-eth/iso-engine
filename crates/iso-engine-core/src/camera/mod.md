@@ -29,3 +29,4 @@ per second.
 - `follow_camera` takes its half-life as an argument; `CAMERA_FOLLOW_HALF_LIFE_MS` is the default.
 - `ChunkViewConfig` says how tall and how deep a world may be when chunks are culled. Raise `rise` for a game with
   towers, or their tops disappear when their chunk leaves the view. Use it with `visible_chunks_with`.
+  Its `grid` is the size of your chunks.
