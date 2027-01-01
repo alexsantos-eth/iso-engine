@@ -4,6 +4,8 @@
 
 #[doc = include_str!("assets/mod.md")]
 pub mod assets;
+#[doc = include_str!("biomes/mod.md")]
+pub mod biomes;
 #[doc = include_str!("camera/mod.md")]
 pub mod camera;
 #[doc = include_str!("debris/mod.md")]
@@ -32,3 +34,5 @@ pub mod terrain;
 pub mod time;
 #[doc = include_str!("water/mod.md")]
 pub mod water;
+#[doc = include_str!("wfc/mod.md")]
+pub mod wfc;

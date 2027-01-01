@@ -13,6 +13,8 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `camera` | Following, zooming and culling |
 | `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
+| `biomes` | Regions with a nature of their own |
+| `wfc` | Chunks filled by rules, with wave function collapse |
 | `footprint` | Things of several cells, what they block and how they are drawn |
 | `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received and fire shadows |
