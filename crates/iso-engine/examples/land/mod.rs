@@ -22,7 +22,8 @@ pub const LIMITS: CameraLimits = CameraLimits {
     },
 };
 
-fn color(material: BasicMaterial) -> mq::Color {
+/// The colour of a material.
+pub fn color(material: BasicMaterial) -> mq::Color {
     match material {
         BasicMaterial::Water => mq::Color::from_rgba(74, 157, 196, 255),
         BasicMaterial::Shore => mq::Color::from_rgba(235, 213, 151, 255),

@@ -125,6 +125,21 @@ draw_sorted(&mut atlas, Some(scene.material()), &mut queue);
 
 The [lake example](../crates/iso-engine/examples/lake.rs) has water, foam, a wake and a sprite with normals.
 
+## Give it shadows
+
+Tell the engine what stands in each chunk by implementing `ShadowWorld`. `BakedShadows` bakes a little each frame, and
+its texture goes to the scene shader:
+
+```rust
+let mut shadows = BakedShadows::new(masks, volumes, metrics, sun);
+let scene = SceneMaterial::load(SceneConfig::DEFAULT, shadows.texture())?;
+
+shadows.update(&world, &shown, get_frame_time());
+shadows.collect_ground(chunk, columns, view, &mut queue);
+```
+
+The [shadows example](../crates/iso-engine/examples/shadows.rs) also shades the trees and who walks between them.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

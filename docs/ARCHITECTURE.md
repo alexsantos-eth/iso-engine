@@ -37,6 +37,8 @@ mechanism, take it out of the list in the same pull request and say why.
 - **One projection.** All screen positions come from `projection`, and all draw order from `scene_order`.
 - **Work in slices.** Long jobs, such as baking shadows, are cut in steps that fit in a frame. The caller keeps the
   time budget.
+- **No unsafe code.** `iso-engine-core` forbids it. `iso-engine` has one function, in `gpu`, because Macroquad has no safe
+  way to make a texture of alpha alone.
 - **Errors at the edges.** Configuration and files are checked when they come in; inside, the types make bad values
   impossible.
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0
+
+- `shadows`: `BakedShadows`, the shadows of all that stands, baked chunk by chunk within the time a frame can spare. They
+  fall on the ground, its steps and stairs, on other sprites and on who moves. Fires throw them too, and
+  `push_silhouette_shadow` lays the outline of a moving body on uneven ground. A game describes its land with
+  `ShadowWorld`. `BakedShadowConfig` and `SilhouetteStyle` have every value.
+- `lighting`: `ShadowVolumes`, volumes by the name of their artwork; `silhouette_pieces`, a drawing laid on the ground;
+  `round_shadow`, the soft spot under a body at any height.
+- `gpu`: `AlphaTexture`, a texture of alpha alone.
+- The `shadows` example.
+
 ## 0.11.0
 
 - **Breaking.** `terrain::TerrainMaterial` is now `BasicMaterial`, and its materials are named after what they do: `Water`,

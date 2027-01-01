@@ -8,6 +8,11 @@ engine is optional, so a game can log the error and go on without that one.
 Macroquad draws late, when the frame ends or the camera changes. Keep a material until then: load it once and hold it
 with the rest of your game.
 
+## Textures of alpha alone
+
+`AlphaTexture` holds one byte per texel, for masks and shadows. Write parts of it with `write`, which returns `false` if
+they do not fit. Shaders must read its alpha only: the other channels are not the same on the web and on the desktop.
+
 ## Testing what is drawn
 
 Only one window can be open in a process, and tests run on many threads. `GpuSuite` solves it by running the test

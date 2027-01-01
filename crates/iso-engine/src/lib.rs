@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![deny(missing_docs)]
 #![doc = include_str!("../README.md")]
 
@@ -15,5 +15,7 @@ pub mod prelude;
 pub mod presentation;
 #[doc = include_str!("scene/mod.md")]
 pub mod scene;
+#[doc = include_str!("shadows/mod.md")]
+pub mod shadows;
 #[doc = include_str!("sprites/mod.md")]
 pub mod sprites;

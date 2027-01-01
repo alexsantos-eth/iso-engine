@@ -115,6 +115,67 @@ Use: `OcclusionFades::with_config`, `CoverMask::from_alpha_with`, `hidden_by_wit
 | `mask_cells` | 24 | Resolution of a cover mask, per side |
 | `probes` | (6, 10) | Points of the subject that are tested |
 
+### Shadows of the world — `shadows::BakedShadowConfig`
+
+Use: `BakedShadows::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `grid` | 32 | Tiles along the side of a chunk |
+| `pixels_per_tile` | 36 | Detail of the shadows on the ground |
+| `margin` | 1 | Tiles a map reaches past its chunk |
+| `slots_across` | 3 | Maps along each side of the atlas: 9 chunks on screen |
+| `budget_ms` | 2 | Milliseconds of work per frame |
+| `steps` | `BakeSteps::DEFAULT` | Work in each piece: 204 rows, 128 columns, 16 sprites, 8 faces |
+| `fade_seconds` | 0.6 | How long shadows take to appear when the sun has moved |
+| `layer` | 1 | Layer of the cell they are drawn in |
+| `ground`, `rays` | their defaults | The two tables below |
+| `face_depth`, `face_parts` | 10, 3 | Blocks down the side of a step that are shaded, and its parts |
+| `standing_parts`, `moving_parts` | (6, 10), (8, 16) | Parts of a sprite that receives shadows, across and down |
+| `fire` | `CastFireConfig::DEFAULT` | The next table |
+
+### Shadows from fires — `shadows::CastFireConfig`
+
+Use: `BakedShadowConfig::fire`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `reach` | its defaults | [`FireShadowConfig`](#fire-shadows--lightingfireshadowconfig) |
+| `pixels_per_tile`, `slot_texels` | 24, 256 | Detail of a shadow and its room in the atlas |
+| `opacity`, `faintest` | 0.7, 0.02 | The darkest one, and the strength under which none is drawn |
+| `fade_seconds` | 0.6 | How long one takes to appear |
+| `soften_texels` | 1 | Blur of its edge |
+| `kept` | 256 | Shadows kept to be used again |
+
+No shadow of a fire is drawn if the atlas is narrower than `slot_texels`.
+
+### Shadows of who moves — `shadows::SilhouetteStyle`
+
+Use: an argument of `push_silhouette_shadow`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `pieces.ray_step`, `pieces.ray_slack` | 0.25, 0.05 | Tiles between looks towards the sun, and blocks a column must stand over its light |
+| `pieces.level_margin` | 3 | Tiles around the shadow where other levels are looked for |
+| `strength` | 1.1 | Darkness next to a baked shadow |
+| `air_fade`, `high` | 0.5, 3 | Darkness lost at that many blocks over the ground |
+| `soften`, `soften_share` | 0.012, 4 | Softness of the edge in tiles, and how faint its copies are |
+| `layer` | 1 | Layer of the cell it is drawn in |
+
+`SilhouetteMasks::with_scale` sets the detail of the outlines that cast; `MASK_SCALE` is 4 pixels of the atlas.
+
+### Round shadows — `lighting::RoundShadowConfig`
+
+Use: its `shadow` method.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `size`, `shrink` | (0.3, 0.125), (0.1, 0.04) | Width and height in tiles, and what they lose high up |
+| `alpha`, `alpha_fade` | 0.28, 0.14 | Darkness on the ground, and what it loses high up |
+| `reference` | 0.34 | Opacity of the light that gives exactly `alpha` |
+| `high` | 3 | Blocks over the ground that count as high up |
+| `stretch` | 0.3 | Share of the stretch of the sun's shadows |
+
 ### Baked shadows — `lighting::GroundBakeConfig`
 
 Use: `GroundBake::with_config`.

@@ -23,11 +23,16 @@ assert_eq!(shaded(8.5), 0.0, "on its sunny side");
 - **Patches.** When something is removed, `patch_of` and `copy_patch` rebake only the columns it could shade.
 - **Volumes.** `ShadowVolume` gives an entity a solid shape. `volume_stamp` turns it into a shadow once per light, which
   every chunk then copies.
+- **Sets of volumes.** `ShadowVolumes` finds the volume of a sprite by the name of its artwork.
 - **Received shadows.** `shade_grid` says how dark each corner of a lattice over an upright sprite is.
 - **Faces.** `terrain_faces` lists the sides of the blocks that show over a lower neighbour, each a `TerrainFace` with its
   material, for `shade_grid` to shade.
 - **Soft spots.** `cast_pieces` is the round shadow under a moving body: an ellipse, sheared away from the light and cut
   to the tops of the cells at its level, which `ground_diamonds` finds.
+- **Round shadows.** `round_shadow` is that ellipse for a body at some height: it shrinks, fades and moves away from
+  the sun as the body goes up.
+- **Silhouettes.** `silhouette_pieces` lays the drawing of a body on the ground, cut by cells. Each piece lies on the top
+  of its cell, and none where a column hides the light.
 - **Phases.** `PhaseLight` is the sun of one phase of the [day](crate::time) and how strongly its shadows read.
 - **Fires.** `fire_projection` and `fire_shadow_strength` do for a point light what `ShadowProjection` does for the sun.
 
@@ -39,6 +44,8 @@ assert_eq!(shaded(8.5), 0.0, "on its sunny side");
 | `GroundRayConfig` | How far terrain casts shadows and how their edge softens | `HeightField::with_config` |
 | `FireShadowConfig` | Reach, length and falloff of the shadows of a fire | its own `projection` and `strength` |
 | `ShadeLatticeSpec` | Resolution and darkness of received shadows | `shade_grid` |
+| `RoundShadowConfig` | Size and darkness of round shadows, and how they change with height | its own `shadow` |
+| `SilhouetteConfig` | How finely the ground around a silhouette is looked at | `silhouette_pieces_with` |
 | `ShadowProjection` | Direction, length and darkness of the sun | everything |
 
 The map's resolution is an argument of `ShadowMap::new`. Its margin defaults to `SHADOW_MAP_MARGIN`; use
