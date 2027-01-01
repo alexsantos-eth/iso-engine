@@ -47,7 +47,8 @@ right (`+x`), green is left (`+y`) and blue is up. A pixel whose normal has no a
 ## The light
 
 `SceneLight` is the light of a frame: take `sun` and `shade` from your day cycle, and `lamps` from the
-[`LightMap`](crate::lights::LightMap) after `paint_aim`. A lamp warms the faces that look at it and darkens the others.
+[`LightMap`](crate::lights::LightMap) after `paint_aim`. A lamp warms the faces that look at it, or cools them if it is
+`cold`, and darkens the others.
 A game without lamps passes `None`, which is cheaper.
 
 Shadows are read from the alpha of the texture given to `load`. A game with none passes a transparent pixel.

@@ -91,7 +91,7 @@ pub fn tint_channels(color: u32) -> (f32, f32, f32) {
 
 /// Size of a clump of variants, in columns: where the plants grow together.
 pub const VARIANT_PATCH_SCALE: f64 = 6.0;
-/// Size of a zone whose clumps are all of one kind (a meadow of yellow flowers, a corner of leaves).
+/// Size of a zone whose clumps are all of one kind.
 pub const VARIANT_KIND_SCALE: f64 = 24.0;
 /// Share of the columns inside a clump that show a variant: a clump is dense but not solid.
 pub const VARIANT_PATCH_FILL: f64 = 0.7;

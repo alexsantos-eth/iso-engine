@@ -2,7 +2,7 @@ use iso_engine_core::projection::{GridPoint, ProjectionConfig, project_grid_poin
 
 use crate::presentation::PhaseGrade;
 
-/// Something that gives light: a campfire, a torch, a bolt.
+/// Something that gives light.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LampSpot {
     /// Where its middle is along `x`, in columns, as the projection given to `LampConfig::lamps` counts them.
@@ -11,7 +11,7 @@ pub struct LampSpot {
     pub y: f64,
     /// The level of the ground under it, in blocks.
     pub ground: f64,
-    /// How much light it gives; 1 is a campfire.
+    /// How much light it gives; 1 is a fire on the ground.
     pub light: f32,
     /// It shines without flickering.
     pub steady: bool,
@@ -63,7 +63,7 @@ impl Lamp {
 pub struct LampConfig {
     /// The most lamps at once; the nearest to the middle of the screen win.
     pub max: usize,
-    /// How far a campfire lights the ground, in tiles.
+    /// How far a lamp of strength 1 lights the ground, in tiles.
     pub radius: f32,
     /// Blocks above the ground the light is at: the middle of the flames.
     pub height: f64,
@@ -82,7 +82,7 @@ pub struct LampConfig {
 }
 
 impl LampConfig {
-    /// Eight campfires, faint by day.
+    /// Eight small fires, faint by day.
     pub const DEFAULT: Self = Self {
         max: 8,
         radius: 3.2,

@@ -150,7 +150,7 @@ fn smoke(at: ScreenPoint, key: DrawKey, scale: f64) -> impl Iterator<Item = Spri
 
 fn has_tree(column: &TerrainColumn) -> bool {
     let WorldCoord { x, y } = column.coord;
-    column.surface == TerrainMaterial::Grass && (x * 7 + y * 13 + x * y).rem_euclid(7) == 3
+    column.surface == BasicMaterial::Cover && (x * 7 + y * 13 + x * y).rem_euclid(7) == 3
 }
 
 fn window() -> mq::Conf {

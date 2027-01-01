@@ -5,14 +5,14 @@ use super::ground::{Ground, level_of};
 use super::rules::{WfcConfig, WfcRules};
 use super::weights::Weights;
 use crate::grid::WorldCoord;
-use crate::terrain::{Material, TerrainColumn, TerrainMaterial, derive_seed, noise};
+use crate::terrain::{BasicMaterial, Material, TerrainColumn, derive_seed, noise};
 
 /// The stream each cell rolls from; changing it grows another world from the same seed.
 const ROLL_LABEL: &str = "wfc-placement:roll";
 
 /// What a solve reads; it must be the same in every step.
 #[derive(Debug)]
-pub struct WfcInput<'a, B, M = TerrainMaterial> {
+pub struct WfcInput<'a, B, M = BasicMaterial> {
     /// The terrain of the chunk.
     pub columns: &'a [TerrainColumn<M>],
     /// Everything that could grow.
@@ -175,7 +175,7 @@ impl WfcSolve {
         self
     }
 
-    /// Multiplies the weight of each blueprint on each column, both by index, such as in a village.
+    /// Multiplies the weight of each blueprint on each column, both by index.
     #[must_use]
     pub fn with_multipliers(mut self, multiplier: impl Fn(usize, usize) -> f64) -> Self {
         self.weights.scale(self.occupied.len(), multiplier);

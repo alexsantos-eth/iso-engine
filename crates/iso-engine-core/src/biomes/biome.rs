@@ -11,7 +11,7 @@ pub struct Species {
 
 /// A region of the world with a nature of its own, described by the game.
 pub trait Biome {
-    /// Its name, which also seeds its groves.
+    /// Its name, which also seeds its clusters.
     fn id(&self) -> &str;
 
     /// How much of the world it covers, next to the shares of the others.

@@ -4,11 +4,11 @@ use serde_json::Value;
 
 use super::save::{SaveError, SaveFormat, SavedChunk, WorldSave};
 use crate::grid::ChunkCoord;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 
 /// Every chunk discovered in a game, including those no longer in memory as terrain.
 #[derive(Clone, Debug)]
-pub struct ChunkArchive<M = TerrainMaterial> {
+pub struct ChunkArchive<M = BasicMaterial> {
     chunks: HashMap<ChunkCoord, SavedChunk<M>>,
 }
 

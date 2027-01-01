@@ -13,15 +13,20 @@ pub(crate) const C: WalkerConfig = WalkerConfig {
 };
 
 /// A small map written by hand.
-#[derive(Default)]
 pub(crate) struct CellGround {
     pub(crate) columns: HashMap<WorldCoord, TerrainColumn>,
     pub(crate) obstacles: HashMap<WorldCoord, Vec<Obstacle>>,
+    /// The grip of every column.
+    pub(crate) grip: f64,
 }
 
 impl CellGround {
     pub(crate) fn new() -> Self {
-        Self::default()
+        Self {
+            columns: HashMap::new(),
+            obstacles: HashMap::new(),
+            grip: 1.0,
+        }
     }
 }
 
@@ -36,6 +41,10 @@ impl Ground for CellGround {
             .cloned()
             .unwrap_or_default()
     }
+
+    fn grip_on(&self, _: &TerrainColumn) -> f64 {
+        self.grip
+    }
 }
 
 /// A map from rows of digits, each the level of its column, with `~` for water.
@@ -46,9 +55,9 @@ pub(crate) fn ground_from(rows: &[&str]) -> CellGround {
             let elevation = ch.to_digit(10).map(|d| d as i32).unwrap_or(0);
             let walkable = ch != '~';
             let surface = if ch == '~' {
-                TerrainMaterial::Water
+                BasicMaterial::Water
             } else {
-                TerrainMaterial::Grass
+                BasicMaterial::Cover
             };
             ground.columns.insert(
                 WorldCoord {

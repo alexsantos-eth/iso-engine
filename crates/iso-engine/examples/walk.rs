@@ -68,7 +68,7 @@ struct Land(TerrainGenerator);
 impl Land {
     fn has_pillar(&self, x: i32, y: i32) -> bool {
         (x * 7 + y * 13).rem_euclid(41) == 5
-            && self.0.column_at(WorldCoord { x, y }).surface != TerrainMaterial::Water
+            && self.0.column_at(WorldCoord { x, y }).surface != BasicMaterial::Water
     }
 }
 
@@ -191,7 +191,7 @@ async fn main() {
         };
         hens.sync(&chunks_around(to_chunk_coord(cell), 1), |chunk| {
             HENS.births(config.seed, chunk, &land, Hen, |_, column| {
-                column.surface == TerrainMaterial::Grass
+                column.surface == BasicMaterial::Cover
             })
         });
         hens.set_threat(hero.running.then_some(cell));

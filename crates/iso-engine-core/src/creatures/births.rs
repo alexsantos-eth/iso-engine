@@ -23,7 +23,7 @@ pub struct BirthRule {
     pub grid: ChunkGrid,
 }
 
-/// Tall things a home needs around it, such as the trees of a wood.
+/// Tall things a home needs around it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cover {
     /// Cells with something tall it needs; `0` asks for none.

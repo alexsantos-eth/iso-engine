@@ -13,7 +13,7 @@ pub enum Collision {
     Whole(f64),
 }
 
-/// A side of its cell a collision stretches to, as a fence does.
+/// A side of its cell a collision stretches to, to join what is beside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CollisionArm {

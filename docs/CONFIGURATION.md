@@ -39,13 +39,13 @@ Use: `TerrainGenerator::new(config)`, which rejects invalid values.
 ### Materials — `terrain::LandSurfaces`, `terrain::RoadSurfaces`
 
 Use: `TerrainGenerator::with_surfaces`, `connect_roads_with`, `pave_with`, `place_stairs_with`. Any type that implements
-`terrain::Material` will do.
+`terrain::Material` will do; the defaults are those of `terrain::BasicMaterial`.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `water`, `shore` | water, sand | Below and at elevation 0 |
-| `bare`, `cover` | ground, grass | Bare patches, and all other land |
-| `road`, `stairs` | path, stairs | Level road, and where it climbs |
+| `water`, `shore` | `Water`, `Shore` | Below and at elevation 0 |
+| `bare`, `cover` | `Bare`, `Cover` | Bare patches, and all other land |
+| `road`, `stairs` | `Road`, `Stairs` | Level road, and where it climbs |
 
 ### Day — `time::DayCycle`
 
@@ -187,7 +187,7 @@ Use: `WorldBiomes::with_config`.
 | --- | ---: | --- |
 | `region_scale` | 200 | About the width of a region, in columns |
 | `region_detail` | 0 | Share of fine noise, which roughens the borders |
-| `groves` | `VariantConfig::DEFAULT` | How the species of a biome gather |
+| `clusters` | `VariantConfig::DEFAULT` | How the species of a biome gather |
 
 ### Patches — `biomes::PatchConfig`
 

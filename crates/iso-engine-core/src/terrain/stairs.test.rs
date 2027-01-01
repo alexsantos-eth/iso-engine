@@ -1,11 +1,9 @@
 use super::stairs_direction;
 use crate::grid::WorldCoord;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 use std::collections::HashMap;
 
-fn world(
-    pairs: &[(i32, i32, TerrainMaterial, i32)],
-) -> HashMap<(i32, i32), (TerrainMaterial, i32)> {
+fn world(pairs: &[(i32, i32, BasicMaterial, i32)]) -> HashMap<(i32, i32), (BasicMaterial, i32)> {
     pairs
         .iter()
         .map(|&(x, y, material, elevation)| ((x, y), (material, elevation)))
@@ -13,7 +11,7 @@ fn world(
 }
 
 fn direction_at(
-    map: &HashMap<(i32, i32), (TerrainMaterial, i32)>,
+    map: &HashMap<(i32, i32), (BasicMaterial, i32)>,
     coord: WorldCoord,
     elevation: i32,
 ) -> Option<WorldCoord> {
@@ -24,8 +22,8 @@ fn direction_at(
 fn a_road_over_a_road_one_block_lower_climbs_away_from_it() {
     for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
         let map = world(&[
-            (0, 0, TerrainMaterial::Path, 3),
-            (dx, dy, TerrainMaterial::Path, 2),
+            (0, 0, BasicMaterial::Road, 3),
+            (dx, dy, BasicMaterial::Road, 2),
         ]);
         assert_eq!(
             direction_at(&map, WorldCoord { x: 0, y: 0 }, 3),
@@ -38,9 +36,9 @@ fn a_road_over_a_road_one_block_lower_climbs_away_from_it() {
 #[test]
 fn a_flat_road_climbs_nowhere() {
     let map = world(&[
-        (0, 0, TerrainMaterial::Path, 1),
-        (1, 0, TerrainMaterial::Path, 1),
-        (-1, 0, TerrainMaterial::Path, 1),
+        (0, 0, BasicMaterial::Road, 1),
+        (1, 0, BasicMaterial::Road, 1),
+        (-1, 0, BasicMaterial::Road, 1),
     ]);
     assert_eq!(direction_at(&map, WorldCoord { x: 0, y: 0 }, 1), None);
 }
@@ -49,8 +47,8 @@ fn a_flat_road_climbs_nowhere() {
 fn only_a_drop_of_exactly_one_block_is_a_flight() {
     for drop in [2, 3] {
         let map = world(&[
-            (0, 0, TerrainMaterial::Path, 4),
-            (1, 0, TerrainMaterial::Path, 4 - drop),
+            (0, 0, BasicMaterial::Road, 4),
+            (1, 0, BasicMaterial::Road, 4 - drop),
         ]);
         assert_eq!(
             direction_at(&map, WorldCoord { x: 0, y: 0 }, 4),
@@ -63,10 +61,10 @@ fn only_a_drop_of_exactly_one_block_is_a_flight() {
 #[test]
 fn ground_below_the_road_is_not_a_flight() {
     let map = world(&[
-        (0, 0, TerrainMaterial::Path, 2),
-        (1, 0, TerrainMaterial::Grass, 1),
-        (0, 1, TerrainMaterial::Sand, 1),
-        (-1, 0, TerrainMaterial::Water, 1),
+        (0, 0, BasicMaterial::Road, 2),
+        (1, 0, BasicMaterial::Cover, 1),
+        (0, 1, BasicMaterial::Shore, 1),
+        (-1, 0, BasicMaterial::Water, 1),
     ]);
     assert_eq!(direction_at(&map, WorldCoord { x: 0, y: 0 }, 2), None);
 }
@@ -74,8 +72,8 @@ fn ground_below_the_road_is_not_a_flight() {
 #[test]
 fn stairs_below_continue_a_flight_of_two_blocks() {
     let map = world(&[
-        (0, 0, TerrainMaterial::Path, 3),
-        (1, 0, TerrainMaterial::Stairs, 2),
+        (0, 0, BasicMaterial::Road, 3),
+        (1, 0, BasicMaterial::Stairs, 2),
     ]);
     assert_eq!(
         direction_at(&map, WorldCoord { x: 0, y: 0 }, 3),
@@ -86,9 +84,9 @@ fn stairs_below_continue_a_flight_of_two_blocks() {
 #[test]
 fn two_lower_roads_pick_the_first_side_in_the_contract_order() {
     let map = world(&[
-        (0, 0, TerrainMaterial::Path, 2),
-        (0, 1, TerrainMaterial::Path, 1),
-        (1, 0, TerrainMaterial::Path, 1),
+        (0, 0, BasicMaterial::Road, 2),
+        (0, 1, BasicMaterial::Road, 1),
+        (1, 0, BasicMaterial::Road, 1),
     ]);
     assert_eq!(
         direction_at(&map, WorldCoord { x: 0, y: 0 }, 2),
@@ -98,6 +96,6 @@ fn two_lower_roads_pick_the_first_side_in_the_contract_order() {
 
 #[test]
 fn a_missing_neighbour_is_not_a_flight() {
-    let map = world(&[(0, 0, TerrainMaterial::Path, 2)]);
+    let map = world(&[(0, 0, BasicMaterial::Road, 2)]);
     assert_eq!(direction_at(&map, WorldCoord { x: 0, y: 0 }, 2), None);
 }

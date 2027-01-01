@@ -40,7 +40,7 @@ meet without seams.
 
 ## Your own materials
 
-`TerrainMaterial` is a ready set: water, sand, ground, grass, path, stairs and ice. A game with other materials writes
+`BasicMaterial` is a plain set named after what each one does: water, shore, bare, cover, road and stairs. A game writes
 its own enum and says how the engine must treat each one:
 
 ```rust
@@ -83,4 +83,4 @@ let volcano = TerrainGenerator::with_surfaces(TerrainConfig::default(), surfaces
 
 `TerrainColumn`, `TerrainBlock`, the masks and the roads work with any `Material`. Its `kind` decides the rules: nobody
 walks on a `Liquid`, and a `Road` or `Stairs` joins the roads beside it. Its `grip` is the share of its acceleration and
-braking an actor keeps on it: `TerrainMaterial::Ice` has `0.2`, everything else `1`.
+braking an actor keeps on it: `1` unless the game says otherwise, and about `0.2` feels like ice.

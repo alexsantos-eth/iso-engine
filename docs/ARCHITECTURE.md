@@ -24,6 +24,11 @@ Before adding something, ask:
 
 Three yeses, and it goes in.
 
+Names follow the same rule. A material is called `Cover` here and grass in a game, and a lamp is not a campfire.
+`.github/scripts/check-game-names.py` fails when the sources of the crates name a plant, an animal, an item or anything
+else a game would bring. Tests, guides and examples are small games, so they can. If a word it rejects really is part of a
+mechanism, take it out of the list in the same pull request and say why.
+
 ## Principles
 
 - **Deterministic.** Anything that feeds the simulation is a pure function of its inputs and gives the same bits

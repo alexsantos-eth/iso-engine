@@ -1,5 +1,5 @@
 use super::columns::TerrainColumn;
-use super::material::{LandSurfaces, Material, TerrainMaterial};
+use super::material::{BasicMaterial, LandSurfaces, Material};
 use super::noise::value_noise;
 use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord};
 
@@ -80,7 +80,7 @@ impl TerrainConfig {
 
 /// Draws the landscape of a seed, any column in any order.
 #[derive(Clone, Debug)]
-pub struct TerrainGenerator<M = TerrainMaterial> {
+pub struct TerrainGenerator<M = BasicMaterial> {
     config: TerrainConfig,
     surfaces: LandSurfaces<M>,
 }

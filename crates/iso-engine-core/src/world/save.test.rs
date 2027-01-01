@@ -18,11 +18,11 @@ fn chunk(cx: i32, cy: i32) -> SavedChunk {
             blocks: vec![
                 SavedBlock {
                     elevation: -1,
-                    material: TerrainMaterial::Ground,
+                    material: BasicMaterial::Bare,
                 },
                 SavedBlock {
                     elevation: 0,
-                    material: TerrainMaterial::Sand,
+                    material: BasicMaterial::Shore,
                 },
             ],
         }],
@@ -198,11 +198,11 @@ fn rejects_a_non_object_entity_state() {
 #[test]
 fn a_column_survives_a_round_trip_through_one_saved_block() {
     for (elevation, surface, walkable) in [
-        (0, TerrainMaterial::Grass, true),
-        (4, TerrainMaterial::Path, true),
-        (-2, TerrainMaterial::Water, false),
-        (1, TerrainMaterial::Sand, true),
-        (3, TerrainMaterial::Stairs, true),
+        (0, BasicMaterial::Cover, true),
+        (4, BasicMaterial::Road, true),
+        (-2, BasicMaterial::Water, false),
+        (1, BasicMaterial::Shore, true),
+        (3, BasicMaterial::Stairs, true),
     ] {
         let column = TerrainColumn {
             coord: WorldCoord { x: 7, y: -3 },
@@ -227,19 +227,19 @@ fn a_save_carrying_the_whole_stack_still_loads() {
         blocks: vec![
             SavedBlock {
                 elevation: -3,
-                material: TerrainMaterial::Ground,
+                material: BasicMaterial::Bare,
             },
             SavedBlock {
                 elevation: -2,
-                material: TerrainMaterial::Ground,
+                material: BasicMaterial::Bare,
             },
             SavedBlock {
                 elevation: -1,
-                material: TerrainMaterial::Ground,
+                material: BasicMaterial::Bare,
             },
             SavedBlock {
                 elevation: 0,
-                material: TerrainMaterial::Grass,
+                material: BasicMaterial::Cover,
             },
         ],
     };
@@ -248,7 +248,7 @@ fn a_save_carrying_the_whole_stack_still_loads() {
         Some(TerrainColumn {
             coord: WorldCoord { x: 7, y: -3 },
             elevation: 0,
-            surface: TerrainMaterial::Grass,
+            surface: BasicMaterial::Cover,
             walkable: true,
         })
     );
@@ -265,7 +265,7 @@ fn valid_value() -> serde_json::Value {
                 "x": 1,
                 "y": 2,
                 "walkable": true,
-                "blocks": [{ "elevation": 0, "material": "grass" }]
+                "blocks": [{ "elevation": 0, "material": "cover" }]
             }],
             "entities": [{
                 "instanceId": "a",

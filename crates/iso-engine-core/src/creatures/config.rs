@@ -19,7 +19,7 @@ pub struct FleeConfig {
     pub radius: i32,
     /// Columns per second it bolts at.
     pub speed: f64,
-    /// Most cells one bolt covers before it looks about again.
+    /// Most cells one dash covers before it looks about again.
     pub cells: i32,
 }
 

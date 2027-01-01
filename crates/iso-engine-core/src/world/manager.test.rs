@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde_json::json;
 
 use super::*;
-use crate::terrain::{TerrainConfig, TerrainGenerator, TerrainMaterial, flat_chunk};
+use crate::terrain::{BasicMaterial, TerrainConfig, TerrainGenerator, flat_chunk};
 use crate::world::{PlacedChunk, PlacementTask, SavedEntity, parse_world_save};
 
 const ORIGIN: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
@@ -49,8 +49,8 @@ impl PlacementTask<Tent> for Pitching {
                 entities: std::mem::take(&mut self.tents),
             });
         };
-        if column.surface != TerrainMaterial::Water {
-            column.surface = TerrainMaterial::Path;
+        if column.surface != BasicMaterial::Water {
+            column.surface = BasicMaterial::Road;
             self.tents.push(Tent {
                 at: column.coord,
                 colour: self.next as u64,
@@ -62,7 +62,7 @@ impl PlacementTask<Tent> for Pitching {
 }
 
 impl WorldContent for Camp {
-    type Material = TerrainMaterial;
+    type Material = BasicMaterial;
     type Entity = Tent;
     type Task = Pitching;
 
@@ -120,7 +120,7 @@ fn manager_at(focus: ChunkCoord, ticks: usize) -> ChunkManager<Camp> {
 /// A chunk made by hand, as an editor would.
 fn plain() -> ChunkManager<Camp> {
     let mut manager = ChunkManager::new(camp());
-    manager.load_columns(ORIGIN, flat_chunk(ORIGIN, 0, TerrainMaterial::Grass));
+    manager.load_columns(ORIGIN, flat_chunk(ORIGIN, 0, BasicMaterial::Cover));
     manager
 }
 
@@ -215,7 +215,7 @@ fn placing_entities_may_change_the_terrain() {
     assert!(!tents.is_empty());
     for tent in tents {
         let column = manager.column_at(tent.at).expect("discovered");
-        assert_eq!(column.surface, TerrainMaterial::Path);
+        assert_eq!(column.surface, BasicMaterial::Road);
     }
 }
 
@@ -368,7 +368,7 @@ fn edits_count_in_the_revision_and_streaming_does_not() {
     manager.settle();
     assert_eq!(manager.revision(), 0);
     let at = WorldCoord { x: 1, y: 1 };
-    let edited = manager.edit_column(at, 2, TerrainMaterial::Grass);
+    let edited = manager.edit_column(at, 2, BasicMaterial::Cover);
     assert_eq!((edited, manager.revision()), (Ok(()), 1));
     assert!(manager.put_entity(tent(1, 1)));
     assert!(manager.set_entities(ORIGIN, Vec::new()));

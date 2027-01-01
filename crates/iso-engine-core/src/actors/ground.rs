@@ -1,6 +1,6 @@
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
-use crate::terrain::{Material, MaterialKind, TerrainColumn, TerrainMaterial, stairs_direction};
+use crate::terrain::{BasicMaterial, Material, MaterialKind, TerrainColumn, stairs_direction};
 
 /// Something standing on a column, as an actor bumps into it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,7 +45,7 @@ impl Obstacle {
 }
 
 /// The world as actors walk on it.
-pub trait Ground<M: Material = TerrainMaterial> {
+pub trait Ground<M: Material = BasicMaterial> {
     /// The column at `(x, y)`, or `None` where there is none.
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn<M>>;
 

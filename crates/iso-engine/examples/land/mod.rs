@@ -22,12 +22,12 @@ pub const LIMITS: CameraLimits = CameraLimits {
     },
 };
 
-fn color(material: TerrainMaterial) -> mq::Color {
+fn color(material: BasicMaterial) -> mq::Color {
     match material {
-        TerrainMaterial::Water => mq::Color::from_rgba(74, 157, 196, 255),
-        TerrainMaterial::Sand => mq::Color::from_rgba(235, 213, 151, 255),
-        TerrainMaterial::Ground => mq::Color::from_rgba(176, 131, 93, 255),
-        TerrainMaterial::Grass => mq::Color::from_rgba(134, 185, 88, 255),
+        BasicMaterial::Water => mq::Color::from_rgba(74, 157, 196, 255),
+        BasicMaterial::Shore => mq::Color::from_rgba(235, 213, 151, 255),
+        BasicMaterial::Bare => mq::Color::from_rgba(176, 131, 93, 255),
+        BasicMaterial::Cover => mq::Color::from_rgba(134, 185, 88, 255),
         _ => mq::Color::from_rgba(204, 196, 180, 255),
     }
 }

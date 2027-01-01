@@ -7,13 +7,13 @@ cell to cell in fixed steps, and the same seed always gives the same ones doing 
 use iso_engine_core::actors::{Ground, Obstacle};
 use iso_engine_core::creatures::{BirthRule, Crowd, FleeConfig, Species, WanderConfig};
 use iso_engine_core::grid::{ChunkCoord, WorldCoord};
-use iso_engine_core::terrain::{TerrainColumn, TerrainMaterial};
+use iso_engine_core::terrain::{TerrainColumn, BasicMaterial};
 
 struct Meadow;
 
 impl Ground for Meadow {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
-        Some(TerrainColumn::new(WorldCoord { x, y }, 0, TerrainMaterial::Grass))
+        Some(TerrainColumn::new(WorldCoord { x, y }, 0, BasicMaterial::Cover))
     }
 
     fn obstacles_at(&self, _: i32, _: i32) -> Vec<Obstacle> {
@@ -47,12 +47,12 @@ const HENS: BirthRule = BirthRule { label: "hens", id_bits: 1 << 43, ..BirthRule
 let seed = 7;
 let live = [ChunkCoord { cx: 0, cy: 0 }, ChunkCoord { cx: 1, cy: 0 }];
 let player = WorldCoord { x: 3, y: 3 };
-let on_grass = |_, column: &TerrainColumn| column.surface == TerrainMaterial::Grass;
+let on_cover = |_, column: &TerrainColumn| column.surface == BasicMaterial::Cover;
 
 let mut crowd = Crowd::default();
 crowd.sync(&live, |chunk| {
-    let mut born = SHEEP.births(seed, chunk, &Meadow, Animal::Sheep, on_grass);
-    born.extend(HENS.births(seed, chunk, &Meadow, Animal::Hen, on_grass));
+    let mut born = SHEEP.births(seed, chunk, &Meadow, Animal::Sheep, on_cover);
+    born.extend(HENS.births(seed, chunk, &Meadow, Animal::Hen, on_cover));
     born
 });
 crowd.set_threat(Some(player));

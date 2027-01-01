@@ -8,14 +8,14 @@ use iso_engine_core::actors::{
 };
 use iso_engine_core::grid::WorldCoord;
 use iso_engine_core::projection::GridPoint;
-use iso_engine_core::terrain::{TerrainColumn, TerrainMaterial};
+use iso_engine_core::terrain::{TerrainColumn, BasicMaterial};
 
 // A meadow with a rock on column (4, 0).
 struct Meadow;
 
 impl Ground for Meadow {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
-        Some(TerrainColumn::new(WorldCoord { x, y }, 0, TerrainMaterial::Grass))
+        Some(TerrainColumn::new(WorldCoord { x, y }, 0, BasicMaterial::Cover))
     }
 
     fn obstacles_at(&self, x: i32, y: i32) -> Vec<Obstacle> {

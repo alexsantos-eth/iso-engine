@@ -52,87 +52,67 @@ pub struct RoadSurfaces<M> {
     pub stairs: M,
 }
 
-/// The engine's own materials, for a game that needs no others.
+/// Plain materials named after what they do, for a game that needs no others.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum TerrainMaterial {
+pub enum BasicMaterial {
     /// Water, below the shore.
     Water,
-    /// Sand, at the shore.
-    Sand,
-    /// Bare earth.
-    Ground,
-    /// Grass.
-    Grass,
-    /// A road.
-    Path,
+    /// The ground at the shore.
+    Shore,
+    /// Ground where nothing grows, and what is under every other material.
+    Bare,
+    /// What covers the rest of the land.
+    Cover,
+    /// A level road.
+    Road,
     /// A flight of steps carrying the road from the level below up to this block's own top.
     Stairs,
-    /// A frozen lake in a snowy biome: walkable, and slippery underfoot.
-    Ice,
 }
 
-impl TerrainMaterial {
-    /// Whether anything may stand on a block of this material.
-    pub fn bears_entities(self) -> bool {
-        !matches!(self, TerrainMaterial::Stairs | TerrainMaterial::Ice)
-    }
-}
-
-impl Material for TerrainMaterial {
+impl Material for BasicMaterial {
     fn kind(self) -> MaterialKind {
         match self {
             Self::Water => MaterialKind::Liquid,
-            Self::Path => MaterialKind::Road,
+            Self::Road => MaterialKind::Road,
             Self::Stairs => MaterialKind::Stairs,
-            Self::Sand | Self::Ground | Self::Grass | Self::Ice => MaterialKind::Solid,
+            Self::Shore | Self::Bare | Self::Cover => MaterialKind::Solid,
         }
     }
 
     fn below(self) -> Self {
         match self {
             Self::Water => Self::Water,
-            _ => Self::Ground,
-        }
-    }
-
-    fn bears_entities(self) -> bool {
-        Self::bears_entities(self)
-    }
-
-    fn grip(self) -> f64 {
-        match self {
-            Self::Ice => 0.2,
-            _ => 1.0,
+            _ => Self::Bare,
         }
     }
 }
 
-impl LandSurfaces<TerrainMaterial> {
+impl LandSurfaces<BasicMaterial> {
     /// The engine's own values.
     pub const DEFAULT: Self = Self {
-        water: TerrainMaterial::Water,
-        shore: TerrainMaterial::Sand,
-        bare: TerrainMaterial::Ground,
-        cover: TerrainMaterial::Grass,
+        water: BasicMaterial::Water,
+        shore: BasicMaterial::Shore,
+        bare: BasicMaterial::Bare,
+        cover: BasicMaterial::Cover,
     };
 }
 
-impl Default for LandSurfaces<TerrainMaterial> {
+impl Default for LandSurfaces<BasicMaterial> {
     fn default() -> Self {
         Self::DEFAULT
     }
 }
 
-impl RoadSurfaces<TerrainMaterial> {
+impl RoadSurfaces<BasicMaterial> {
     /// The engine's own values.
     pub const DEFAULT: Self = Self {
-        road: TerrainMaterial::Path,
-        stairs: TerrainMaterial::Stairs,
+        road: BasicMaterial::Road,
+        stairs: BasicMaterial::Stairs,
     };
 }
 
-impl Default for RoadSurfaces<TerrainMaterial> {
+impl Default for RoadSurfaces<BasicMaterial> {
     fn default() -> Self {
         Self::DEFAULT
     }

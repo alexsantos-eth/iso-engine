@@ -1,7 +1,7 @@
 use super::*;
 use crate::actors::ground::tests::*;
 use crate::actors::{Obstacle, ScreenDirections};
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 
 /// Walks the walker straight along `+y` into the middle of `(1, 1)` and reports where it came to
 /// rest.
@@ -55,10 +55,10 @@ fn a_whole_block_collision_keeps_the_walker_off_the_cell() {
 fn stairs_ground() -> CellGround {
     let mut ground = ground_from(&["00111", "00111", "00111"]);
     if let Some(column) = ground.columns.get_mut(&WorldCoord { x: 2, y: 1 }) {
-        column.surface = TerrainMaterial::Stairs;
+        column.surface = BasicMaterial::Stairs;
     }
     if let Some(column) = ground.columns.get_mut(&WorldCoord { x: 1, y: 1 }) {
-        column.surface = TerrainMaterial::Path;
+        column.surface = BasicMaterial::Road;
     }
     ground
 }
@@ -301,11 +301,11 @@ fn walking_off_a_plain_ledge_is_still_a_drop() {
 fn flight_with_open_sides() -> CellGround {
     let mut ground = ground_from(&["00000", "00111", "00000"]);
     if let Some(column) = ground.columns.get_mut(&WorldCoord { x: 2, y: 1 }) {
-        column.surface = TerrainMaterial::Stairs;
+        column.surface = BasicMaterial::Stairs;
     }
     for coord in [WorldCoord { x: 1, y: 1 }, WorldCoord { x: 3, y: 1 }] {
         if let Some(column) = ground.columns.get_mut(&coord) {
-            column.surface = TerrainMaterial::Path;
+            column.surface = BasicMaterial::Road;
         }
     }
     ground
@@ -372,12 +372,12 @@ fn a_walker_dropped_on_a_flights_corner_walks_back_off_it() {
         .columns
         .get_mut(&WorldCoord { x: 1, y: 1 })
         .unwrap()
-        .surface = TerrainMaterial::Stairs;
+        .surface = BasicMaterial::Stairs;
     ground
         .columns
         .get_mut(&WorldCoord { x: 1, y: 0 })
         .unwrap()
-        .surface = TerrainMaterial::Path;
+        .surface = BasicMaterial::Road;
     let mut walker = C.spawn(&ground, GridPoint { x: 1.5, y: 0.5 });
     walker.elevation = 0.0;
     walker.height = 2.0;
@@ -641,10 +641,13 @@ fn a_flight_side_is_cleared_with_a_double_jump() {
     assert_eq!(walker.height, 0.0);
 }
 
-/// Runs the walker along +x on a strip of `material` for `ticks` ticks, then lets go of the keys for
+/// Runs the walker along +x on a strip with `grip` for `ticks` ticks, then lets go of the keys for
 /// `coast` more, and says how far it slid after letting go.
-fn slide_after_release(material: TerrainMaterial, ticks: usize, coast: usize) -> f64 {
-    let mut ground = CellGround::new();
+fn slide_after_release(grip: f64, ticks: usize, coast: usize) -> f64 {
+    let mut ground = CellGround {
+        grip,
+        ..CellGround::new()
+    };
     for x in 0..40 {
         for y in 0..3 {
             ground.columns.insert(
@@ -652,7 +655,7 @@ fn slide_after_release(material: TerrainMaterial, ticks: usize, coast: usize) ->
                 TerrainColumn {
                     coord: WorldCoord { x, y },
                     elevation: 0,
-                    surface: material,
+                    surface: BasicMaterial::Cover,
                     walkable: true,
                 },
             );
@@ -673,8 +676,8 @@ fn slide_after_release(material: TerrainMaterial, ticks: usize, coast: usize) ->
 
 #[test]
 fn the_walker_slides_further_on_ice_than_on_grass() {
-    let grass = slide_after_release(TerrainMaterial::Grass, 30, 60);
-    let ice = slide_after_release(TerrainMaterial::Ice, 30, 60);
+    let grass = slide_after_release(1.0, 30, 60);
+    let ice = slide_after_release(0.2, 30, 60);
     assert!(ice > grass * 2.0, "ice {ice} grass {grass}");
 }
 

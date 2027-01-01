@@ -24,7 +24,7 @@ pub struct SpriteAnchor {
     pub y: f64,
 }
 
-/// Wind sway parameters for a sprite (trees).
+/// How the wind sways a sprite.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SwayParams {
     /// Height of the artwork's bend, as a fraction from its top.

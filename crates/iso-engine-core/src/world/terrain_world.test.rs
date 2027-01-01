@@ -5,7 +5,7 @@ const ORIGIN: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 const WEST: ChunkCoord = ChunkCoord { cx: -1, cy: 0 };
 
 fn meadow(chunk: ChunkCoord) -> Vec<TerrainColumn> {
-    flat_chunk(chunk, 1, TerrainMaterial::Grass)
+    flat_chunk(chunk, 1, BasicMaterial::Cover)
 }
 
 fn world() -> TerrainWorld {
@@ -28,7 +28,7 @@ fn a_chunk_is_made_once_and_shown_apart() {
 #[test]
 fn a_loaded_chunk_wins_over_the_one_that_was_there() {
     let mut world = world();
-    assert!(!world.load_chunk(ORIGIN, flat_chunk(ORIGIN, 3, TerrainMaterial::Sand)));
+    assert!(!world.load_chunk(ORIGIN, flat_chunk(ORIGIN, 3, BasicMaterial::Shore)));
     assert!(world.load_chunk(WEST, meadow(WEST)));
     let column = world.column_at(WorldCoord { x: 4, y: 5 });
     assert_eq!(column.map(|column| column.elevation), Some(3));
@@ -51,11 +51,11 @@ fn unloading_hands_the_terrain_over() {
 fn an_edit_changes_one_column_and_whether_it_can_be_walked() {
     let mut world = world();
     let at = WorldCoord { x: 31, y: 0 };
-    assert_eq!(world.edit_column(at, -1, TerrainMaterial::Water), Ok(()));
+    assert_eq!(world.edit_column(at, -1, BasicMaterial::Water), Ok(()));
     let edited = *world.column_at(at).expect("discovered");
     assert_eq!(
         edited,
-        TerrainColumn::new(at, -1, TerrainMaterial::Water),
+        TerrainColumn::new(at, -1, BasicMaterial::Water),
         "the column was replaced"
     );
     assert!(!edited.walkable);
@@ -67,13 +67,13 @@ fn an_edit_changes_one_column_and_whether_it_can_be_walked() {
 fn an_edit_that_makes_no_sense_is_refused() {
     let mut world = world();
     let here = WorldCoord { x: 0, y: 0 };
-    let dry_pit = world.edit_column(here, -1, TerrainMaterial::Grass);
-    let high_water = world.edit_column(here, 0, TerrainMaterial::Water);
+    let dry_pit = world.edit_column(here, -1, BasicMaterial::Cover);
+    let high_water = world.edit_column(here, 0, BasicMaterial::Water);
     assert_eq!(dry_pit, Err(EditError::InvalidSurface));
     assert_eq!(high_water, Err(EditError::InvalidSurface));
 
     let away = WorldCoord { x: -1, y: 0 };
-    let undiscovered = world.edit_column(away, 0, TerrainMaterial::Grass);
+    let undiscovered = world.edit_column(away, 0, BasicMaterial::Cover);
     assert_eq!(undiscovered, Err(EditError::Undiscovered(WEST)));
     assert!(EditError::InvalidSurface.to_string().contains("liquid"));
     assert!(
@@ -83,7 +83,7 @@ fn an_edit_that_makes_no_sense_is_refused() {
     );
 
     world.replace_columns(ORIGIN, Vec::new());
-    let missing = world.edit_column(here, 0, TerrainMaterial::Grass);
+    let missing = world.edit_column(here, 0, BasicMaterial::Cover);
     assert_eq!(missing, Err(EditError::Undiscovered(ORIGIN)));
 }
 
@@ -92,7 +92,7 @@ fn the_size_of_its_chunks_can_change() {
     let grid = ChunkGrid::new(8).expect("eight columns");
     let mut world = TerrainWorld::new(grid);
     let east = ChunkCoord { cx: 1, cy: 0 };
-    world.load_chunk(east, flat_chunk_with(grid, east, 2, TerrainMaterial::Grass));
+    world.load_chunk(east, flat_chunk_with(grid, east, 2, BasicMaterial::Cover));
     assert_eq!(world.grid(), grid);
     let at = WorldCoord { x: 9, y: 7 };
     assert_eq!(world.column_at(at).map(|column| column.coord), Some(at));

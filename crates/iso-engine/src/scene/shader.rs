@@ -254,7 +254,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     colour *= mix(vec3(1.0), hue, Shade.a * (1.0 - sunlit));
     vec3 lit = colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
     float ember = clamp(warmth * FIRE_TINT, 0.0, 1.0) * heat;
-    return mix(lit, mix(FIRE_COLOUR, BOLT_COLOUR, cold) * (0.45 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
+    return mix(lit, mix(FIRE_COLOUR, COLD_COLOUR, cold) * (0.45 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
 }
 
 vec2 normal_at(vec2 at) {
@@ -361,7 +361,7 @@ fn constants(config: &SceneConfig) -> String {
         ("MOON_DIR", light.moon_direction),
         ("MOON_TINT", light.moon_colour),
         ("FIRE_COLOUR", light.fire_colour),
-        ("BOLT_COLOUR", light.cold_colour),
+        ("COLD_COLOUR", light.cold_colour),
         ("SHALLOW", water.shallow),
         ("MIDDLE", water.middle),
         ("DEEP", water.deep),

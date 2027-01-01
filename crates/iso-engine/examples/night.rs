@@ -53,7 +53,7 @@ const LAMPS: LampConfig = LampConfig {
 /// Whether there is a campfire on this column of dry land.
 fn has_fire(column: &TerrainColumn) -> bool {
     let WorldCoord { x, y } = column.coord;
-    (x * 5 + y * 11).rem_euclid(67) == 1 && column.surface != TerrainMaterial::Water
+    (x * 5 + y * 11).rem_euclid(67) == 1 && column.surface != BasicMaterial::Water
 }
 
 fn window() -> mq::Conf {

@@ -1,26 +1,26 @@
 use super::*;
 use crate::grid::WorldCoord;
-use crate::terrain::{TerrainColumn, TerrainMaterial};
+use crate::terrain::{BasicMaterial, TerrainColumn};
 
-fn column(x: i32, y: i32, surface: TerrainMaterial) -> TerrainColumn {
+fn column(x: i32, y: i32, surface: BasicMaterial) -> TerrainColumn {
     TerrainColumn {
         coord: WorldCoord { x, y },
         elevation: 0,
         surface,
-        walkable: surface != TerrainMaterial::Water,
+        walkable: surface != BasicMaterial::Water,
     }
 }
 
 #[test]
 fn connects_every_access_point_without_crossing_water_or_occupied_cells() {
     let mut columns: Vec<_> = (0..7)
-        .flat_map(|x| (0..5).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .flat_map(|x| (0..5).map(move |y| column(x, y, BasicMaterial::Cover)))
         .collect();
     for column in columns
         .iter_mut()
         .filter(|column| column.coord == WorldCoord { x: 3, y: 2 })
     {
-        column.surface = TerrainMaterial::Water;
+        column.surface = BasicMaterial::Water;
         column.walkable = false;
     }
     let connectors = [
@@ -33,14 +33,14 @@ fn connects_every_access_point_without_crossing_water_or_occupied_cells() {
     let carved = connect_roads(&mut columns, &connectors, &occupied);
 
     assert_eq!(carved, 3);
-    assert_eq!(surface_at(&columns, 3, 2), Some(TerrainMaterial::Water));
-    assert_eq!(surface_at(&columns, 2, 2), Some(TerrainMaterial::Grass));
+    assert_eq!(surface_at(&columns, 3, 2), Some(BasicMaterial::Water));
+    assert_eq!(surface_at(&columns, 2, 2), Some(BasicMaterial::Cover));
     for connector in connectors {
         assert!(
             connector
                 .access_cells()
                 .iter()
-                .any(|cell| surface_at(&columns, cell.x, cell.y) == Some(TerrainMaterial::Path))
+                .any(|cell| surface_at(&columns, cell.x, cell.y) == Some(BasicMaterial::Road))
         );
     }
 }
@@ -48,7 +48,7 @@ fn connects_every_access_point_without_crossing_water_or_occupied_cells() {
 #[test]
 fn is_repeatable_when_connectors_are_supplied_in_another_order() {
     let columns: Vec<_> = (0..5)
-        .flat_map(|x| (0..5).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .flat_map(|x| (0..5).map(move |y| column(x, y, BasicMaterial::Cover)))
         .collect();
     let connectors = [
         RoadConnector::new(WorldCoord { x: 1, y: 1 }, [WorldCoord { x: 1, y: 1 }]),
@@ -68,7 +68,7 @@ fn is_repeatable_when_connectors_are_supplied_in_another_order() {
     assert_eq!(first, second);
 }
 
-fn surface_at(columns: &[TerrainColumn], x: i32, y: i32) -> Option<TerrainMaterial> {
+fn surface_at(columns: &[TerrainColumn], x: i32, y: i32) -> Option<BasicMaterial> {
     columns
         .iter()
         .find(|column| column.coord == WorldCoord { x, y })
@@ -79,7 +79,7 @@ fn road(x: i32, y: i32, elevation: i32) -> TerrainColumn {
     TerrainColumn {
         coord: WorldCoord { x, y },
         elevation,
-        surface: TerrainMaterial::Path,
+        surface: BasicMaterial::Road,
         walkable: true,
     }
 }
@@ -91,9 +91,9 @@ fn a_road_block_over_the_road_beside_it_becomes_a_flight() {
     let laid = place_stairs(&mut columns);
 
     assert_eq!(laid, 1);
-    assert_eq!(columns[0].surface, TerrainMaterial::Path);
-    assert_eq!(columns[1].surface, TerrainMaterial::Stairs);
-    assert_eq!(columns[2].surface, TerrainMaterial::Path);
+    assert_eq!(columns[0].surface, BasicMaterial::Road);
+    assert_eq!(columns[1].surface, BasicMaterial::Stairs);
+    assert_eq!(columns[2].surface, BasicMaterial::Road);
 }
 
 #[test]
@@ -102,8 +102,8 @@ fn flights_that_touch_never_climb_along_different_axes() {
     let mut columns = vec![road(0, 0, 0), road(1, 0, 1), road(1, 1, 1), road(1, 2, 0)];
 
     assert_eq!(place_stairs(&mut columns), 1);
-    assert_eq!(columns[1].surface, TerrainMaterial::Stairs);
-    assert_eq!(columns[2].surface, TerrainMaterial::Path);
+    assert_eq!(columns[1].surface, BasicMaterial::Stairs);
+    assert_eq!(columns[2].surface, BasicMaterial::Road);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn a_second_pass_does_not_lay_a_flight_beside_one_already_laid() {
     assert_eq!(place_stairs(&mut columns), 0);
     let flights = columns
         .iter()
-        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .filter(|column| column.surface == BasicMaterial::Stairs)
         .count();
     assert_eq!(flights, 1);
 }
@@ -131,8 +131,8 @@ fn a_climb_of_two_levels_lays_one_flight_per_level() {
     let mut columns = vec![road(0, 0, 0), road(1, 0, 1), road(2, 0, 2)];
 
     assert_eq!(place_stairs(&mut columns), 2);
-    assert_eq!(columns[1].surface, TerrainMaterial::Stairs);
-    assert_eq!(columns[2].surface, TerrainMaterial::Stairs);
+    assert_eq!(columns[1].surface, BasicMaterial::Stairs);
+    assert_eq!(columns[2].surface, BasicMaterial::Stairs);
 }
 
 #[test]
@@ -143,7 +143,7 @@ fn a_level_road_and_plain_ground_lay_no_flight() {
         TerrainColumn {
             coord: WorldCoord { x: 2, y: 0 },
             elevation: -1,
-            surface: TerrainMaterial::Grass,
+            surface: BasicMaterial::Cover,
             walkable: true,
         },
     ];
@@ -152,7 +152,7 @@ fn a_level_road_and_plain_ground_lay_no_flight() {
     assert!(
         columns
             .iter()
-            .all(|column| column.surface != TerrainMaterial::Stairs)
+            .all(|column| column.surface != BasicMaterial::Stairs)
     );
 }
 
@@ -162,7 +162,7 @@ fn carving_a_road_up_a_slope_lays_its_flights() {
         .map(|x| TerrainColumn {
             coord: WorldCoord { x, y: 0 },
             elevation: i32::from(x >= 3),
-            surface: TerrainMaterial::Grass,
+            surface: BasicMaterial::Cover,
             walkable: true,
         })
         .collect();
@@ -173,18 +173,18 @@ fn carving_a_road_up_a_slope_lays_its_flights() {
 
     connect_roads(&mut columns, &connectors, &[]);
 
-    assert_eq!(surface_at(&columns, 2, 0), Some(TerrainMaterial::Path));
-    assert_eq!(surface_at(&columns, 3, 0), Some(TerrainMaterial::Stairs));
-    assert_eq!(surface_at(&columns, 4, 0), Some(TerrainMaterial::Path));
+    assert_eq!(surface_at(&columns, 2, 0), Some(BasicMaterial::Road));
+    assert_eq!(surface_at(&columns, 3, 0), Some(BasicMaterial::Stairs));
+    assert_eq!(surface_at(&columns, 4, 0), Some(BasicMaterial::Road));
 }
 
 #[test]
 fn a_road_already_paved_joins_the_network_before_any_connector() {
     let mut columns: Vec<_> = (0..7)
-        .flat_map(|x| (0..5).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .flat_map(|x| (0..5).map(move |y| column(x, y, BasicMaterial::Cover)))
         .collect();
     for column in columns.iter_mut().filter(|column| column.coord.x == 0) {
-        column.surface = TerrainMaterial::Path;
+        column.surface = BasicMaterial::Road;
     }
     let connectors = [
         RoadConnector::new(WorldCoord { x: 1, y: 1 }, [WorldCoord { x: 1, y: 1 }]),
@@ -196,23 +196,21 @@ fn a_road_already_paved_joins_the_network_before_any_connector() {
     assert_eq!(carved, 2);
     let paths = columns
         .iter()
-        .filter(|column| column.surface == TerrainMaterial::Path && column.coord.x > 0)
+        .filter(|column| column.surface == BasicMaterial::Road && column.coord.x > 0)
         .count();
     assert_eq!(
         paths,
         1 + 3,
         "each connector takes the shortest way to the paved road"
     );
-    assert_eq!(surface_at(&columns, 3, 3), Some(TerrainMaterial::Path));
-    assert_eq!(surface_at(&columns, 1, 3), Some(TerrainMaterial::Path));
+    assert_eq!(surface_at(&columns, 3, 3), Some(BasicMaterial::Road));
+    assert_eq!(surface_at(&columns, 1, 3), Some(BasicMaterial::Road));
 }
 
 #[test]
 fn paving_turns_every_marked_land_column_into_road_and_skips_water() {
-    let mut columns: Vec<_> = (0..4)
-        .map(|x| column(x, 0, TerrainMaterial::Grass))
-        .collect();
-    columns[2].surface = TerrainMaterial::Water;
+    let mut columns: Vec<_> = (0..4).map(|x| column(x, 0, BasicMaterial::Cover)).collect();
+    columns[2].surface = BasicMaterial::Water;
     columns[2].walkable = false;
     columns[2].elevation = -1;
     columns[3].elevation = 1;
@@ -220,29 +218,27 @@ fn paving_turns_every_marked_land_column_into_road_and_skips_water() {
     let paved = pave(&mut columns, &[true, true, true, false]);
 
     assert_eq!(paved, 2);
-    assert_eq!(columns[0].surface, TerrainMaterial::Path);
-    assert_eq!(columns[1].surface, TerrainMaterial::Path);
-    assert_eq!(columns[2].surface, TerrainMaterial::Water);
-    assert_eq!(columns[3].surface, TerrainMaterial::Grass);
+    assert_eq!(columns[0].surface, BasicMaterial::Road);
+    assert_eq!(columns[1].surface, BasicMaterial::Road);
+    assert_eq!(columns[2].surface, BasicMaterial::Water);
+    assert_eq!(columns[3].surface, BasicMaterial::Cover);
 }
 
 #[test]
 fn paving_a_climb_lays_its_stairs() {
-    let mut columns: Vec<_> = (0..3)
-        .map(|x| column(x, 0, TerrainMaterial::Grass))
-        .collect();
+    let mut columns: Vec<_> = (0..3).map(|x| column(x, 0, BasicMaterial::Cover)).collect();
     columns[2].elevation = 1;
 
     let _ = pave(&mut columns, &[true, true, true]);
 
-    assert_eq!(columns[1].surface, TerrainMaterial::Path);
-    assert_eq!(columns[2].surface, TerrainMaterial::Stairs);
+    assert_eq!(columns[1].surface, BasicMaterial::Road);
+    assert_eq!(columns[2].surface, BasicMaterial::Stairs);
 }
 
 #[test]
 fn a_climb_two_columns_wide_gets_one_flight_not_two_side_by_side() {
     let mut columns: Vec<_> = (0..3)
-        .flat_map(|x| (0..2).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .flat_map(|x| (0..2).map(move |y| column(x, y, BasicMaterial::Cover)))
         .collect();
     for column in columns.iter_mut().filter(|column| column.coord.x == 2) {
         column.elevation = 1;
@@ -252,7 +248,7 @@ fn a_climb_two_columns_wide_gets_one_flight_not_two_side_by_side() {
 
     let flights = columns
         .iter()
-        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .filter(|column| column.surface == BasicMaterial::Stairs)
         .count();
     assert_eq!(flights, 1);
 }
@@ -260,7 +256,7 @@ fn a_climb_two_columns_wide_gets_one_flight_not_two_side_by_side() {
 #[test]
 fn the_main_road_only_widens_on_level_ground_so_no_flights_run_side_by_side() {
     let mut columns: Vec<_> = (0..8)
-        .flat_map(|x| (0..2).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .flat_map(|x| (0..2).map(move |y| column(x, y, BasicMaterial::Cover)))
         .collect();
     for column in columns.iter_mut().filter(|column| column.coord.x >= 5) {
         column.elevation = 1;
