@@ -36,6 +36,30 @@ pub fn get_draw_depth(
         }) * 0.0001
 }
 
+/// The key of something that stands on the cell whose centre is `(x, y)`, counted in cells from a corner.
+pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
+    DrawKey {
+        depth: get_draw_depth(
+            -(tile_height / 2.0) * (x + y),
+            elevation,
+            x,
+            tile_height,
+            0,
+            LengthAxis::X,
+        ),
+        layer,
+    }
+}
+
+/// The key of the surface of that cell, and of what is painted on it: half a tile behind what stands there.
+pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
+    let key = scene_key(x, y, elevation, layer, tile_height);
+    DrawKey {
+        depth: key.depth - tile_height / 2.0,
+        ..key
+    }
+}
+
 /// Ordering for stable sort. Inputs are finite projected depths from the scene.
 pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {
     settled(a.depth)

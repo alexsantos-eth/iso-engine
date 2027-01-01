@@ -17,5 +17,13 @@ let screen = project_grid_point(GridPoint { x: 1.0, y: 0.0 }, view);
 assert_eq!((screen.x, screen.y), (32.0, -16.0));
 ```
 
-The renderer is being moved here from the game the engine was born in; the
+On top of the logic, this crate has:
+
+| Module | What it gives you |
+| --- | --- |
+| `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
+| `lights` | Lamps, windows and the light they throw |
+| `gpu` | Loading shaders, and testing what they draw |
+
+The rest of the renderer is being moved here from the game the engine was born in; the
 [roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.

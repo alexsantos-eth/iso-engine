@@ -317,6 +317,77 @@ Use: `BirthRule::births` and `Cover::stands_around`.
 | `Cover::cells`, `Cover::reach` | 4, 3 | Cells with something tall a home needs, and how far they count |
 | `Cover::height` | 1.5 | Blocks from which something is tall |
 
+### Last pass — `presentation::GradeConfig`
+
+Use: `GradeMaterial::load`. Distances are shares of the height of the screen.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `saturation` | 0.93 | Share of the saturation of each phase that reaches the screen |
+| `depth.focal_half_height` | 0.2 | Half the height of the sharp band |
+| `depth.transition` | 0.34 | How far past it the blur takes to be complete |
+| `depth.max_blur`, `depth.min_blur_px` | 0.009, 4 | Radius of the complete blur, and its floor in pixels |
+| `depth.map_scale` | 0.5 | Size of the depth map, next to the scene's: `DepthMap::with_config` |
+| `depth.cover_tiles` | 0.2 | How much nearer something must be to cover a light, in tiles: `DepthFrame::with_config` |
+| `lens.taps` | 24 | Samples of the blur |
+| `lens.highlight` | 2 | How much more bright points weigh in it |
+| `lens.saturation`, `lens.focus_saturation` | 0, 0.02 | Saturation added everywhere, and in focus |
+| `lens.vignette_start`, `lens.vignette` | 0.55, 0.14 | Where the corners start to darken, and how much |
+| `haze.start`, `haze.ramp` | 0.1, 0.5 | Where the haze starts behind the subject, and how long it takes to thicken |
+| `moon.shade`, `moon.lit` | blue, pale blue | Colours that dark and lit parts turn to at night |
+| `moon.strength` | 0.4 | How much they turn |
+| `fire.warm`, `fire.bloom`, `fire.cold` | orange, yellow, blue | Colours of a lamp, of its bloom and of a cold one |
+| `fire.pool_gain`, `fire.halo_gain` | 1.5, 0.11 | Strength of the pool on the ground and of the halo |
+| `fire.bloom_gain`, `fire.ember_gain` | 0.2, 0.1 | Strength of the bloom, and of warm things near a lamp |
+| `lights` | `LightMapConfig::DEFAULT` | The one your `LightMap` has |
+
+`GradeTransition::with_seconds` sets how long a change of phase takes (0.6 seconds), and `BlurFade` the blur behind a menu:
+a `radius` of 7 pixels in a `fade_ms` of 180. `PhaseGrade::NEUTRAL` leaves the scene as it was painted, without haze.
+
+### Lamps — `lights::LampConfig`
+
+Use: its `response`, `flicker` and `lamps` methods.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `max` | 8 | Most lamps at once |
+| `radius` | 3.2 | Tiles a campfire lights |
+| `height` | 0.28 | Blocks above the ground the light is at |
+| `day`, `gain` | 0.12, 1.7 | What a lamp gives by day, and how fast it grows as the day darkens |
+| `strength` | 0.3 | Strength of all of it |
+| `margin`, `fade` | 9, 4 | Tiles off the screen a lamp counts, and in which it fades in |
+| `flicker` | 0.12, 0.08 | Slow and fast swing of a flame |
+
+### Light maps — `lights::LightMapConfig`
+
+Use: `LightMap::with_config`, and the same value in `GradeConfig::lights`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `side` | 96 | Side of the maps, in texels |
+| `height` | 0.4 | Tiles over the ground the light comes from |
+| `halo_falloff`, `bloom_falloff` | 14, 9 | How fast the halo and the bloom die |
+| `ember_reach` | 8 | How soon warm things keep their colour at night |
+| `pane_top` | 0.5 | Light of a window that falls from above |
+| `aim_range`, `wash_range`, `bloom_range` | 0.6, 0.5, 1.5 | The strongest light that fits in the maps |
+
+### Performance log — `perf::PerfConfig`
+
+Use: `PerfLog::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `window` | 300 | Frames kept |
+| `dropped_ms` | 33.4 | Milliseconds over which a frame was dropped |
+| `cpu_dropped_ms` | 16.7 | Milliseconds of its own work that put the blame on the loop |
+
+### Tests that draw — `gpu::GpuSuite`
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `child`, `required` | `ISO_ENGINE_GPU_SUITE`, `ISO_ENGINE_GPU_REQUIRED` | Names of its environment variables |
+| `window` | 320 × 200 | Size of the window, in pixels |
+
 ### Pieces and debris — `debris::DebrisConfig`
 
 Use: its `blast`, `settle`, `pose_at` and `build_pose_at` methods. Lengths are columns and heights are blocks.
@@ -357,4 +428,5 @@ each one opens up.
 | `assets::ATLAS_PAGE_*` | 4096 × 4095 | Shared with the tool that packs the atlas |
 | `assets::MANIFEST_SCHEMA_VERSION` | 2 | File format |
 | `lighting::MAX_SHADOW_STRETCH` | 4 | `shadow_reach_with` already takes another |
+| `presentation::DEPTH_MIN`, `DEPTH_SPAN` | −1, 3 | How depths are packed in two bytes of the map |
 | `water::BLUR_TAPS` | 5 | Length of an array |

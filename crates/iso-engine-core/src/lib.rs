@@ -24,6 +24,8 @@ pub mod grid;
 pub mod lighting;
 #[doc = include_str!("paths/mod.md")]
 pub mod paths;
+#[doc = include_str!("perf/mod.md")]
+pub mod perf;
 #[doc = include_str!("projection/mod.md")]
 pub mod projection;
 #[doc = include_str!("random/mod.md")]
