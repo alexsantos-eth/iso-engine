@@ -21,6 +21,8 @@ assert_eq!(chunk[0], generator.column_at(WorldCoord { x: 0, y: 0 }));
 Noise is sampled at absolute coordinates, so a chunk is the same whichever order the world is explored in, and chunks
 meet without seams.
 
+`generate_chunk_with` and `flat_chunk_with` take a `ChunkGrid`, for chunks of another size. The landscape is the same.
+
 ## Parts
 
 - `TerrainColumn` is the top of a column; `blocks_from` expands it into the blocks below.
