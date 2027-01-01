@@ -78,6 +78,27 @@ for _ in 0..stepper.consume_frame(elapsed_ms) {
 draw_the_game(stepper.interpolation_alpha());
 ```
 
+## Walk around
+
+Say what the ground is like, and the engine moves the character:
+
+```rust
+impl Ground for MyWorld {
+    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> { /* … */ }
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<Obstacle> { /* … */ }
+}
+
+const HERO: WalkerConfig = WalkerConfig { run_speed: 6.0, ..WalkerConfig::DEFAULT };
+let mut hero = HERO.spawn(&my_world, GridPoint { x: 0.0, y: 0.0 });
+
+// Every frame:
+hero.walk = ScreenDirections { up: true, ..Default::default() }.on_ground();
+HERO.step(&mut hero, &my_world, &mut NoMoves, steps);
+draw(hero.render_position(stepper.interpolation_alpha()));
+```
+
+The [walk example](../crates/iso-engine/examples/walk.rs) is a character you can play with.
+
 The [terrain example](../crates/iso-engine/examples/terrain.rs) puts all of this together in one file.
 
 ## Ship it to the web

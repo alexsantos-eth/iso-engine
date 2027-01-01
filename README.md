@@ -12,6 +12,8 @@ cargo run --example terrain
 
 Move with WASD or the arrow keys, zoom with the wheel, press space for another world and hold T to make time fly.
 
+`cargo run --example walk` puts a character on it, who runs, jumps and climbs.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) has landed; the

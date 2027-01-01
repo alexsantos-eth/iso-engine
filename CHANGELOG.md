@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- `actors`: `Walker`, an actor that walks, runs, jumps, takes stairs, climbs ledges, bumps into things and never gets
+  lost. `WalkerConfig` has every value, `Ground` is the world under its feet and `Moves` is for the game's own moves,
+  such as swimming or flying.
+- `terrain`: `Material::grip`, for slippery ground. Ice has a fifth of the grip of anything else.
+- The `walk` example.
+
 ## 0.5.0
 
 - `world`: `ChunkManager` makes, fills, shows and lets go of the chunks around the player, on threads or within a time

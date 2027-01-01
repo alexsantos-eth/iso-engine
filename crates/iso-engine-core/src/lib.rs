@@ -2,6 +2,8 @@
 #![deny(missing_docs)]
 #![doc = include_str!("../README.md")]
 
+#[doc = include_str!("actors/mod.md")]
+pub mod actors;
 #[doc = include_str!("assets/mod.md")]
 pub mod assets;
 #[doc = include_str!("biomes/mod.md")]

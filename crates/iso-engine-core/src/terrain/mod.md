@@ -82,4 +82,5 @@ let volcano = TerrainGenerator::with_surfaces(TerrainConfig::default(), surfaces
 ```
 
 `TerrainColumn`, `TerrainBlock`, the masks and the roads work with any `Material`. Its `kind` decides the rules: nobody
-walks on a `Liquid`, and a `Road` or `Stairs` joins the roads beside it.
+walks on a `Liquid`, and a `Road` or `Stairs` joins the roads beside it. Its `grip` is the share of its acceleration and
+braking an actor keeps on it: `TerrainMaterial::Ice` has `0.2`, everything else `1`.
