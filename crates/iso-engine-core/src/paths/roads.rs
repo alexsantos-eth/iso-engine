@@ -31,7 +31,7 @@ impl RoadConnector {
     }
 }
 
-/// Carves a stable road tree across `columns`, returning the number of connected structures.
+/// Carves a stable network of roads across `columns`, returning the number of connected structures.
 pub fn connect_roads(
     columns: &mut [TerrainColumn],
     connectors: &[RoadConnector],

@@ -11,13 +11,10 @@ fn generator_has_varied_heights_and_all_fundamental_materials() {
             for column in generator.generate_chunk(ChunkCoord { cx, cy }) {
                 elevations.insert(column.elevation);
                 materials.insert(column.surface);
-                assert_eq!(column.walkable, column.surface != TerrainMaterial::Water);
-                assert_eq!(
-                    column.surface == TerrainMaterial::Water,
-                    column.elevation < 0
-                );
+                assert_eq!(column.walkable, column.surface != BasicMaterial::Water);
+                assert_eq!(column.surface == BasicMaterial::Water, column.elevation < 0);
                 assert_eq!(column.material_at(column.elevation), Some(column.surface));
-                if column.surface == TerrainMaterial::Sand {
+                if column.surface == BasicMaterial::Shore {
                     assert!((0..=1).contains(&column.elevation));
                 }
             }
@@ -25,10 +22,10 @@ fn generator_has_varied_heights_and_all_fundamental_materials() {
     }
     assert!(elevations.len() >= 3, "heights must vary");
     for material in [
-        TerrainMaterial::Sand,
-        TerrainMaterial::Water,
-        TerrainMaterial::Ground,
-        TerrainMaterial::Grass,
+        BasicMaterial::Shore,
+        BasicMaterial::Water,
+        BasicMaterial::Bare,
+        BasicMaterial::Cover,
     ] {
         assert!(materials.contains(&material), "missing {material:?}");
     }
@@ -141,7 +138,7 @@ fn columns_stand_on_the_raw_height_field() {
 #[test]
 fn a_flat_chunk_holds_one_column_per_cell_in_the_generator_order() {
     let chunk = ChunkCoord { cx: 1, cy: -2 };
-    let flat = flat_chunk(chunk, 0, TerrainMaterial::Grass);
+    let flat = flat_chunk(chunk, 0, BasicMaterial::Cover);
     let generated = TerrainGenerator::new(TerrainConfig::default())
         .expect("default config is valid")
         .generate_chunk(chunk);
@@ -153,18 +150,18 @@ fn a_flat_chunk_holds_one_column_per_cell_in_the_generator_order() {
 
 #[test]
 fn a_flat_chunk_is_level_and_walkable_on_dry_land() {
-    let flat = flat_chunk(ChunkCoord { cx: 0, cy: 0 }, 2, TerrainMaterial::Grass);
+    let flat = flat_chunk(ChunkCoord { cx: 0, cy: 0 }, 2, BasicMaterial::Cover);
     assert!(flat.iter().all(|column| column.elevation == 2));
     assert!(
         flat.iter()
-            .all(|column| column.surface == TerrainMaterial::Grass)
+            .all(|column| column.surface == BasicMaterial::Cover)
     );
     assert!(flat.iter().all(|column| column.walkable));
 }
 
 #[test]
 fn a_flat_chunk_of_water_is_not_walkable() {
-    let flat = flat_chunk(ChunkCoord { cx: 0, cy: 0 }, -1, TerrainMaterial::Water);
+    let flat = flat_chunk(ChunkCoord { cx: 0, cy: 0 }, -1, BasicMaterial::Water);
     assert!(flat.iter().all(|column| !column.walkable));
 }
 
@@ -175,7 +172,7 @@ fn all_the_water_lies_at_one_level() {
     for cx in -3..=3 {
         for cy in -3..=3 {
             for column in generator.generate_chunk(ChunkCoord { cx, cy }) {
-                if column.surface == TerrainMaterial::Water {
+                if column.surface == BasicMaterial::Water {
                     water += 1;
                     assert_eq!(column.elevation, WATER_LEVEL);
                 }
@@ -194,7 +191,7 @@ fn water_lies_at_the_level_the_game_asks_for() {
     let generator = TerrainGenerator::new(config).expect("a level above the lowest ground");
     let water = (0..400)
         .map(|x| generator.column_at(WorldCoord { x, y: 0 }))
-        .find(|column| column.surface == TerrainMaterial::Water)
+        .find(|column| column.surface == BasicMaterial::Water)
         .expect("four hundred columns cross some water");
 
     assert_eq!(water.elevation, -2);

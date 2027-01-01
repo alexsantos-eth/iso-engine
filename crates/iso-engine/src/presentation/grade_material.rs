@@ -159,7 +159,7 @@ pub struct FireLook {
 }
 
 impl FireLook {
-    /// A wood fire, and blue lightning.
+    /// Orange fires and blue cold lamps.
     pub const DEFAULT: Self = Self {
         warm: [1.0, 0.42, 0.12],
         bloom: [1.0, 0.78, 0.18],

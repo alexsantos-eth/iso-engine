@@ -6,14 +6,14 @@ cells with the fewest options first, and each thing that grows takes options awa
 ```rust
 use iso_engine_core::footprint::{Footprint, FootprintAxis};
 use iso_engine_core::grid::WorldCoord;
-use iso_engine_core::terrain::{TerrainColumn, TerrainMaterial};
+use iso_engine_core::terrain::{TerrainColumn, BasicMaterial};
 use iso_engine_core::wfc::{SimpleBlueprint, WfcConfig, WfcInput, WfcRules, solve_chunk};
 
 let meadow: Vec<TerrainColumn> = (0..16 * 16)
     .map(|index| TerrainColumn {
         coord: WorldCoord { x: index / 16, y: index % 16 },
         elevation: 0,
-        surface: TerrainMaterial::Grass,
+        surface: BasicMaterial::Cover,
         walkable: true,
     })
     .collect();
@@ -21,7 +21,7 @@ let meadow: Vec<TerrainColumn> = (0..16 * 16)
 let grows_on_grass = |id: &str, length| SimpleBlueprint {
     id: id.to_owned(),
     footprint: Footprint::new(length, 1, FootprintAxis::X),
-    surfaces: vec![TerrainMaterial::Grass],
+    surfaces: vec![BasicMaterial::Cover],
 };
 let blueprints = [grows_on_grass("log", 2), grows_on_grass("bush", 1)];
 

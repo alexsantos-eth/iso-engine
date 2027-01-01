@@ -1,8 +1,8 @@
 use crate::footprint::Footprint;
-use crate::terrain::{Material, TerrainMaterial};
+use crate::terrain::{BasicMaterial, Material};
 
 /// A kind of thing the solver can grow, described by the game.
-pub trait Blueprint<M: Material = TerrainMaterial> {
+pub trait Blueprint<M: Material = BasicMaterial> {
     /// The name the rules know it by.
     fn id(&self) -> &str;
 
@@ -20,7 +20,7 @@ pub trait Blueprint<M: Material = TerrainMaterial> {
 
 /// A blueprint for games that need nothing else: the same surface under every cell.
 #[derive(Clone, Debug, PartialEq)]
-pub struct SimpleBlueprint<M = TerrainMaterial> {
+pub struct SimpleBlueprint<M = BasicMaterial> {
     /// The name the rules know it by.
     pub id: String,
     /// The cells it covers from its anchor.

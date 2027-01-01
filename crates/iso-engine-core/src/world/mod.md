@@ -30,7 +30,7 @@ Implement `WorldEntity` for whatever stands on your world, and `WorldContent` to
 
 ```rust
 use iso_engine_core::grid::{ChunkCoord, ChunkGrid, WorldCoord};
-use iso_engine_core::terrain::{TerrainColumn, TerrainConfig, TerrainGenerator, TerrainMaterial};
+use iso_engine_core::terrain::{TerrainColumn, TerrainConfig, TerrainGenerator, BasicMaterial};
 use iso_engine_core::world::{ChunkManager, PlacedAtOnce, SavedEntity, WorldContent, WorldEntity};
 
 struct Tree(WorldCoord);
@@ -44,7 +44,7 @@ impl WorldEntity for Tree {
 struct Forest(TerrainGenerator);
 
 impl WorldContent for Forest {
-    type Material = TerrainMaterial;
+    type Material = BasicMaterial;
     type Entity = Tree;
     type Task = PlacedAtOnce<Tree>;
 
@@ -53,8 +53,8 @@ impl WorldContent for Forest {
     }
 
     fn place(&self, _: ChunkCoord, columns: Vec<TerrainColumn>) -> Self::Task {
-        let grass = columns.iter().filter(|column| column.surface == TerrainMaterial::Grass);
-        let trees = grass.step_by(7).map(|column| Tree(column.coord)).collect();
+        let cover = columns.iter().filter(|column| column.surface == BasicMaterial::Cover);
+        let trees = cover.step_by(7).map(|column| Tree(column.coord)).collect();
         PlacedAtOnce::new(columns, trees)
     }
 

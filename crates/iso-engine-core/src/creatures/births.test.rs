@@ -1,6 +1,6 @@
 use super::super::step::tests::{Beast, ground_from};
 use super::*;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 const RULE: BirthRule = BirthRule {
@@ -17,7 +17,7 @@ fn rows(ch: &str) -> Vec<String> {
 fn born(rule: BirthRule, seed: u64, rows: &[String]) -> Vec<Creature<Beast>> {
     let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
     rule.births(seed, HOME, &ground_from(&rows), Beast::Crab, |_, column| {
-        column.surface == TerrainMaterial::Sand
+        column.surface == BasicMaterial::Shore
     })
 }
 

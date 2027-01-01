@@ -11,6 +11,7 @@ xvfb-run -a cargo test --workspace
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 .github/scripts/check-tests-layout.sh
 python3 -I .github/scripts/check-code-docs.py
+python3 -I .github/scripts/check-game-names.py
 ```
 
 On a desktop, run `cargo test` without `xvfb-run`. Without a display, the tests that draw are skipped; CI runs them with
@@ -27,7 +28,7 @@ goes up. Require `CI` and `Format` in the branch rule.
 - **Guides.** Each module folder has a `mod.md`. When its code changes, so does the guide.
 - **Defaults.** A new tuning value is a field of the module's configuration, with its default, a test that overrides
   it and a row in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
-- **No game content.** See [what belongs in the engine](docs/ARCHITECTURE.md#what-belongs-in-the-engine).
+- **No game content,** not even in names: `check-game-names.py` looks for it. See [what belongs in the engine](docs/ARCHITECTURE.md#what-belongs-in-the-engine).
 
 ## Pull requests
 

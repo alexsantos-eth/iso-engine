@@ -1,14 +1,14 @@
 use super::*;
 use crate::footprint::Footprint;
 use crate::grid::WorldCoord;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 use crate::wfc::SimpleBlueprint;
 
 fn kind(id: &str) -> SimpleBlueprint {
     SimpleBlueprint {
         id: id.to_owned(),
         footprint: Footprint::default(),
-        surfaces: vec![TerrainMaterial::Grass],
+        surfaces: vec![BasicMaterial::Cover],
     }
 }
 
@@ -17,7 +17,7 @@ fn row(length: i32) -> Vec<TerrainColumn> {
         .map(|x| TerrainColumn {
             coord: WorldCoord { x, y: 0 },
             elevation: 0,
-            surface: TerrainMaterial::Grass,
+            surface: BasicMaterial::Cover,
             walkable: true,
         })
         .collect()

@@ -148,9 +148,9 @@ fn is_water(x: i32, y: i32) -> bool {
 fn column(x: i32, y: i32) -> TerrainColumn {
     let beach = (-1..=1).any(|dx| (-1..=1).any(|dy| is_water(x + dx, y + dy)));
     let (elevation, surface) = match (is_water(x, y), beach) {
-        (true, _) => (WATER, TerrainMaterial::Water),
-        (false, true) => (0, TerrainMaterial::Sand),
-        (false, false) => (0, TerrainMaterial::Grass),
+        (true, _) => (WATER, BasicMaterial::Water),
+        (false, true) => (0, BasicMaterial::Shore),
+        (false, false) => (0, BasicMaterial::Cover),
     };
     TerrainColumn {
         coord: WorldCoord { x, y },
@@ -278,7 +278,7 @@ async fn main() {
             for x in (depth - WORLD).max(-WORLD)..=(depth + WORLD).min(WORLD) {
                 let y = depth - x;
                 let column = column(x, y);
-                if column.surface != TerrainMaterial::Water || scene.is_none() {
+                if column.surface != BasicMaterial::Water || scene.is_none() {
                     let drop = |x, y| if is_water(x, y) { 1 } else { 0 };
                     draw_column(column, view, mq::WHITE, [drop(x - 1, y), drop(x, y - 1)]);
                     continue;

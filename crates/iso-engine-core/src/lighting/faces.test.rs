@@ -1,6 +1,6 @@
 use super::*;
 
-const GRASS: TerrainMaterial = TerrainMaterial::Grass;
+const GRASS: BasicMaterial = BasicMaterial::Cover;
 
 fn levels(map: &[(i32, i32, f64)]) -> impl Fn(i32, i32) -> Option<f64> + '_ {
     move |x, y| {

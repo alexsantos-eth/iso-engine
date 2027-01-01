@@ -1,7 +1,7 @@
 use super::biome::{Biome, BiomeError, check_biomes};
 use crate::terrain::{NoiseField, VariantConfig, VariantPicker, quantile, sorted_samples};
 
-/// The stream of the groves of each biome; changing it reshuffles them.
+/// The stream of the clusters of each biome; changing it reshuffles them.
 const FORMATION_LABEL: &str = "biomes-formations";
 /// The stream the regions are cut from; changing it repaints every world.
 const FIELD_LABEL: &str = "biomes-field";
@@ -13,8 +13,8 @@ pub struct BiomeConfig {
     pub region_scale: f64,
     /// Share of fine noise in the borders, which roughens them.
     pub region_detail: f64,
-    /// How the species of a biome gather in groves.
-    pub groves: VariantConfig,
+    /// How the species of a biome gather in clusters.
+    pub clusters: VariantConfig,
 }
 
 impl BiomeConfig {
@@ -22,7 +22,7 @@ impl BiomeConfig {
     pub const DEFAULT: Self = Self {
         region_scale: 200.0,
         region_detail: 0.0,
-        groves: VariantConfig::DEFAULT,
+        clusters: VariantConfig::DEFAULT,
     };
 }
 
@@ -39,7 +39,7 @@ pub struct WorldBiomes<B> {
     field: NoiseField,
     /// Where the field hands over from each biome to the next, ascending.
     borders: Vec<f64>,
-    groves: Vec<Option<VariantPicker>>,
+    clusters: Vec<Option<VariantPicker>>,
 }
 
 impl<B: Biome> WorldBiomes<B> {
@@ -62,15 +62,15 @@ impl<B: Biome> WorldBiomes<B> {
                 quantile(&samples, covered)
             })
             .collect();
-        let groves = biomes
+        let clusters = biomes
             .iter()
-            .map(|biome| groves_of(seed, biome, config.groves))
+            .map(|biome| clusters_of(seed, biome, config.clusters))
             .collect();
         Ok(Self {
             biomes,
             field,
             borders,
-            groves,
+            clusters,
         })
     }
 
@@ -95,7 +95,7 @@ impl<B: Biome> WorldBiomes<B> {
 
     /// The index of the species that grows on column `(x, y)`, among those of its biome, if any does.
     pub fn formation(&self, x: i32, y: i32) -> Option<usize> {
-        self.groves[self.biome_index(x, y)].as_ref()?.pick(x, y)
+        self.clusters[self.biome_index(x, y)].as_ref()?.pick(x, y)
     }
 
     /// Where `blueprint` grows: the index of each biome that has it, and its index among the species there.
@@ -112,8 +112,8 @@ impl<B: Biome> WorldBiomes<B> {
     }
 }
 
-/// The groves of `biome`, each of one species, or `None` when it grows nothing.
-fn groves_of<B: Biome>(seed: u64, biome: &B, config: VariantConfig) -> Option<VariantPicker> {
+/// The clusters of `biome`, each of one species, or `None` when it grows nothing.
+fn clusters_of<B: Biome>(seed: u64, biome: &B, config: VariantConfig) -> Option<VariantPicker> {
     let total: f64 = biome.species().iter().map(|one| one.weight).sum();
     let chances: Vec<f64> = biome
         .species()

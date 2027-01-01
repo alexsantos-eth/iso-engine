@@ -1,5 +1,5 @@
 use super::*;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 
 const AT: ChunkCoord = ChunkCoord { cx: 2, cy: 3 };
 
@@ -38,7 +38,7 @@ impl PlacementTask<u32> for Broken {
     }
 }
 
-fn entities(outcome: Outcome<u32, TerrainMaterial>) -> Vec<u32> {
+fn entities(outcome: Outcome<u32, BasicMaterial>) -> Vec<u32> {
     outcome.expect("a chunk").entities
 }
 

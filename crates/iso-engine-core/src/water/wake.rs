@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-/// Points of a wake: the swimmer and the trail behind.
+/// Points of a wake: the body and the trail behind.
 pub const WAKE_POINTS: usize = 6;
 
 /// The weakest a point of the wake is, so that the shader still joins it to the next.
@@ -11,24 +11,24 @@ const MIN_STRENGTH: f32 = 0.001;
 pub struct WakeConfig {
     /// How long a stretch of wake lasts, in milliseconds.
     pub life_ms: f32,
-    /// Columns the swimmer moves before the wake leaves another point behind.
+    /// Columns the body moves before the wake leaves another point behind.
     pub spacing: f32,
     /// Speed at which the wake is at its fullest, in columns per second.
     pub full_speed: f32,
-    /// Strength of the ring around a swimmer who floats still, from 0 to 1.
+    /// Strength of the ring around a body that floats still, from 0 to 1.
     pub still: f32,
-    /// How long that ring takes to fade once the swimmer leaves the water, in milliseconds.
+    /// How long that ring takes to fade once the body leaves the water, in milliseconds.
     pub fade_ms: f32,
     /// Columns the wake is moved towards the camera.
     pub near: f32,
-    /// Columns behind the swimmer it starts.
+    /// Columns behind the body it starts.
     pub behind: f32,
-    /// Share of that distance kept when swimming across the screen.
+    /// Share of that distance kept when moving across the screen.
     pub across: f32,
 }
 
 impl WakeConfig {
-    /// The wake of someone who swims a little over three columns per second.
+    /// The wake of something that moves a little over three columns per second.
     pub const DEFAULT: Self = Self {
         life_ms: 3200.0,
         spacing: 0.42,
@@ -56,7 +56,7 @@ struct Trail {
     age_ms: f32,
 }
 
-/// The swell and foam a swimmer stirs up: a ring around it and the trail it leaves.
+/// The swell and foam a body stirs up: a ring around it and the trail it leaves.
 #[derive(Clone, Debug, Default)]
 pub struct Wake {
     config: WakeConfig,
@@ -64,7 +64,7 @@ pub struct Wake {
     heading: (f32, f32),
     head_power: f32,
     last: Option<(f32, f32)>,
-    /// How far the swimmer is towards dropping the next trail point, `0..1`.
+    /// How far the body is towards dropping the next trail point, `0..1`.
     progress: f32,
     trail: VecDeque<Trail>,
 }
@@ -78,9 +78,9 @@ impl Wake {
         }
     }
 
-    /// Moves the wake on by `frame_ms`; `swimmer` is where the body swims, in columns, or `None` out of the water.
-    pub fn advance(&mut self, frame_ms: f32, swimmer: Option<(f32, f32)>) {
-        let swimmer = swimmer.map(|(x, y)| (x - self.config.near, y - self.config.near));
+    /// Moves the wake on by `frame_ms`; `body` is where it is, in columns, or `None` out of the water.
+    pub fn advance(&mut self, frame_ms: f32, body: Option<(f32, f32)>) {
+        let body = body.map(|(x, y)| (x - self.config.near, y - self.config.near));
         for point in &mut self.trail {
             point.age_ms += frame_ms;
         }
@@ -91,7 +91,7 @@ impl Wake {
         {
             self.trail.pop_front();
         }
-        let Some((x, y)) = swimmer else {
+        let Some((x, y)) = body else {
             self.last = None;
             self.progress = 0.0;
             self.head_power = (self.head_power - frame_ms * (1.0 / self.config.fade_ms)).max(0.0);
@@ -104,8 +104,8 @@ impl Wake {
             .head
             .filter(|_| frame_ms > 0.0)
             .map_or(0.0, |(hx, hy)| (x - hx).hypot(y - hy) / frame_ms * 1000.0);
-        let swimming = (speed / self.config.full_speed).clamp(0.0, 1.0);
-        let target = self.config.still + (1.0 - self.config.still) * swimming;
+        let pace = (speed / self.config.full_speed).clamp(0.0, 1.0);
+        let target = self.config.still + (1.0 - self.config.still) * pace;
         self.head_power += (target - self.head_power) * 0.2;
         if let Some((hx, hy)) = self.head {
             let (dx, dy) = (x - hx, y - hy);
@@ -139,7 +139,7 @@ impl Wake {
         }
     }
 
-    /// How far behind the swimmer the wake starts, in world cells.
+    /// How far behind the body the wake starts, in world cells.
     fn behind(&self) -> (f32, f32) {
         let (x, y) = (
             self.heading.0 * self.config.behind,
@@ -149,7 +149,7 @@ impl Wake {
         (depth + across, depth - across)
     }
 
-    /// The points for a shader, `(x, y, strength, age)` each: first the swimmer and then the trail, newest first.
+    /// The points for a shader, `(x, y, strength, age)` each: first the body and then the trail, newest first.
     pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
         let mut out = [[0.0; 4]; WAKE_POINTS];
         if let Some((x, y)) = self.head {

@@ -1,9 +1,9 @@
-use super::material::{Material, MaterialKind, TerrainMaterial};
+use super::material::{BasicMaterial, Material, MaterialKind};
 use crate::grid::WorldCoord;
 
 /// Top of one terrain column. Elevation zero is the sea-level shore.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TerrainColumn<M = TerrainMaterial> {
+pub struct TerrainColumn<M = BasicMaterial> {
     /// Where the column is.
     pub coord: WorldCoord,
     /// Height of its top block.
@@ -48,7 +48,7 @@ impl<M: Material> TerrainColumn<M> {
 
 /// One block of a column.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TerrainBlock<M = TerrainMaterial> {
+pub struct TerrainBlock<M = BasicMaterial> {
     /// The column it belongs to.
     pub coord: WorldCoord,
     /// Its height.

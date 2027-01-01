@@ -29,6 +29,10 @@ impl Material for Volcano {
             _ => Self::Basalt,
         }
     }
+
+    fn grip(self) -> f64 {
+        if self == Self::Ash { 0.5 } else { 1.0 }
+    }
 }
 
 const SURFACES: LandSurfaces<Volcano> = LandSurfaces {
@@ -41,25 +45,24 @@ const SURFACES: LandSurfaces<Volcano> = LandSurfaces {
 #[test]
 fn the_engines_materials_fill_their_columns_with_earth_or_water() {
     for material in [
-        TerrainMaterial::Sand,
-        TerrainMaterial::Ground,
-        TerrainMaterial::Grass,
-        TerrainMaterial::Path,
-        TerrainMaterial::Stairs,
-        TerrainMaterial::Ice,
+        BasicMaterial::Shore,
+        BasicMaterial::Bare,
+        BasicMaterial::Cover,
+        BasicMaterial::Road,
+        BasicMaterial::Stairs,
     ] {
-        assert_eq!(material.below(), TerrainMaterial::Ground);
+        assert_eq!(material.below(), BasicMaterial::Bare);
         assert_ne!(material.kind(), MaterialKind::Liquid);
     }
-    assert_eq!(TerrainMaterial::Water.below(), TerrainMaterial::Water);
-    assert_eq!(TerrainMaterial::Water.kind(), MaterialKind::Liquid);
+    assert_eq!(BasicMaterial::Water.below(), BasicMaterial::Water);
+    assert_eq!(BasicMaterial::Water.kind(), MaterialKind::Liquid);
 }
 
 #[test]
-fn nothing_stands_on_stairs_or_ice() {
-    let bears = |material| <TerrainMaterial as Material>::bears_entities(material);
-    assert!(!bears(TerrainMaterial::Stairs) && !bears(TerrainMaterial::Ice));
-    assert!(bears(TerrainMaterial::Grass) && bears(TerrainMaterial::Path));
+fn nothing_stands_on_stairs() {
+    let bears = |material| <BasicMaterial as Material>::bears_entities(material);
+    assert!(!bears(BasicMaterial::Stairs));
+    assert!(bears(BasicMaterial::Cover) && bears(BasicMaterial::Road));
     assert!(Volcano::Moss.bears_entities() && !Volcano::Ladder.bears_entities());
 }
 
@@ -74,9 +77,9 @@ fn a_game_lays_its_own_materials_over_the_same_landscape() {
             let coord = WorldCoord { x, y };
             let (our, their) = (ours.column_at(coord), engines.column_at(coord));
             let expected = match their.surface {
-                TerrainMaterial::Water => Volcano::Lava,
-                TerrainMaterial::Sand => Volcano::Ash,
-                TerrainMaterial::Ground => Volcano::Basalt,
+                BasicMaterial::Water => Volcano::Lava,
+                BasicMaterial::Shore => Volcano::Ash,
+                BasicMaterial::Bare => Volcano::Basalt,
                 _ => Volcano::Moss,
             };
             assert_eq!(our.surface, expected);
@@ -119,11 +122,12 @@ fn the_games_roads_join_like_the_engines() {
 fn the_defaults_are_the_engines_own_materials() {
     assert_eq!(LandSurfaces::default(), LandSurfaces::DEFAULT);
     assert_eq!(RoadSurfaces::default(), RoadSurfaces::DEFAULT);
-    assert_eq!(RoadSurfaces::DEFAULT.stairs, TerrainMaterial::Stairs);
+    assert_eq!(RoadSurfaces::DEFAULT.stairs, BasicMaterial::Stairs);
 }
 
 #[test]
-fn only_ice_is_slippery() {
-    assert_eq!(TerrainMaterial::Ice.grip(), 0.2);
-    assert_eq!(TerrainMaterial::Grass.grip(), 1.0);
+fn a_material_is_slippery_only_when_the_game_says_so() {
+    assert_eq!(Volcano::Ash.grip(), 0.5);
+    assert_eq!(Volcano::Moss.grip(), 1.0);
+    assert_eq!(BasicMaterial::Cover.grip(), 1.0);
 }

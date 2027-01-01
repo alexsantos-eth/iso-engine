@@ -4,11 +4,11 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord, chunk_key};
-use crate::terrain::{TerrainColumn, TerrainMaterial};
+use crate::terrain::{BasicMaterial, TerrainColumn};
 
 /// One saved terrain block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct SavedBlock<M = TerrainMaterial> {
+pub struct SavedBlock<M = BasicMaterial> {
     /// Its height.
     pub elevation: i32,
     /// What it is made of.
@@ -17,7 +17,7 @@ pub struct SavedBlock<M = TerrainMaterial> {
 
 /// One saved terrain column.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct SavedColumn<M = TerrainMaterial> {
+pub struct SavedColumn<M = BasicMaterial> {
     /// World `x`.
     pub x: i32,
     /// World `y`.
@@ -49,7 +49,7 @@ pub struct SavedEntity {
 
 /// One saved chunk.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct SavedChunk<M = TerrainMaterial> {
+pub struct SavedChunk<M = BasicMaterial> {
     /// Position in chunks along world `x`.
     pub cx: i32,
     /// Position in chunks along world `y`.
@@ -64,7 +64,7 @@ pub struct SavedChunk<M = TerrainMaterial> {
 
 /// A saved game: its world, its player and its systems.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct WorldSave<M = TerrainMaterial> {
+pub struct WorldSave<M = BasicMaterial> {
     /// Name of the format.
     pub format: String,
     /// Version of the format.

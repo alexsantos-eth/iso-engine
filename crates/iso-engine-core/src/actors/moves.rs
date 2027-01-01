@@ -11,7 +11,7 @@ pub struct Gait {
     pub brake: f64,
 }
 
-/// A push upwards, such as the one of a jetpack.
+/// A push upwards, against gravity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Lift {
     /// Blocks per tick gained each tick.

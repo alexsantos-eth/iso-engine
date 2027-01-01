@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use super::*;
 use crate::actors::{Obstacle, RenderPosition};
 use crate::creatures::{CreatureMotion, FleeConfig, HopConfig, LookRule, StepConfig};
-use crate::terrain::{TerrainColumn, TerrainMaterial};
+use crate::terrain::{BasicMaterial, TerrainColumn};
 
 /// The species of these tests.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -100,10 +100,10 @@ pub(in crate::creatures) fn ground_from(rows: &[&str]) -> CellGround {
                 y: y as i32,
             };
             let surface = match ch {
-                '~' => TerrainMaterial::Water,
-                's' => TerrainMaterial::Stairs,
-                '.' => TerrainMaterial::Sand,
-                _ => TerrainMaterial::Grass,
+                '~' => BasicMaterial::Water,
+                's' => BasicMaterial::Stairs,
+                '.' => BasicMaterial::Shore,
+                _ => BasicMaterial::Cover,
             };
             ground.columns.insert(
                 coord,
@@ -141,9 +141,9 @@ fn pave(ground: &mut CellGround, cells: &[(i32, i32, i32, bool)]) {
                 coord,
                 elevation,
                 surface: if stairs {
-                    TerrainMaterial::Stairs
+                    BasicMaterial::Stairs
                 } else {
-                    TerrainMaterial::Path
+                    BasicMaterial::Road
                 },
                 walkable: true,
             },

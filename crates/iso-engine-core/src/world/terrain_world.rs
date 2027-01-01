@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord};
-use crate::terrain::{Material, MaterialKind, TerrainColumn, TerrainMaterial};
+use crate::terrain::{BasicMaterial, Material, MaterialKind, TerrainColumn};
 
 /// Why a column could not be edited.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,7 +29,7 @@ impl std::error::Error for EditError {}
 
 /// The terrain discovered so far, and which of its chunks are being shown.
 #[derive(Clone, Debug)]
-pub struct TerrainWorld<M = TerrainMaterial> {
+pub struct TerrainWorld<M = BasicMaterial> {
     grid: ChunkGrid,
     discovered: HashMap<ChunkCoord, Vec<TerrainColumn<M>>>,
     visible: HashSet<ChunkCoord>,

@@ -20,7 +20,7 @@ fn an_entity_stands_on_one_cell_unless_it_says_otherwise() {
 
 #[test]
 fn a_chunk_placed_at_once_takes_one_step_and_is_handed_over_once() {
-    let columns = flat_chunk(ORIGIN, 1, TerrainMaterial::Grass);
+    let columns = flat_chunk(ORIGIN, 1, BasicMaterial::Cover);
     let chest = Chest(WorldCoord { x: 1, y: 1 });
     let mut task = PlacedAtOnce::new(columns.clone(), vec![chest]);
     let placed = task.step().expect("a single step");

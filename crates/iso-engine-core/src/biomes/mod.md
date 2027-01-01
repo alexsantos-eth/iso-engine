@@ -49,11 +49,11 @@ if here.snow {
 
 - Three quarters of this world are forest: shares only count next to each other. Biomes that follow one another in the
   list are also neighbours on the map.
-- Species grow in groves of one kind, with clearings between them. `coverage` is how much of the biome they take.
+- Species grow in clusters of one kind, such as groves, with clearings between them. `coverage` is how much of the biome they take.
 - Everything comes from the seed and the coordinates, so there is nothing to save and chunks always match.
 - `Patches` scatters spots over the world, such as frozen lakes: check them together with the biome.
 
-`BiomeConfig` sets the size of the regions and of the groves, and `PatchConfig` that of the patches.
+`BiomeConfig` sets the size of the regions and of the `clusters`, and `PatchConfig` that of the patches.
 
-Biomes place what grows in groves, and [`wfc`](crate::wfc) the rest. `WfcSolve::with_excluded` keeps them from placing
+Biomes place what grows in clusters, and [`wfc`](crate::wfc) the rest. `WfcSolve::with_excluded` keeps them from placing
 the same thing twice.

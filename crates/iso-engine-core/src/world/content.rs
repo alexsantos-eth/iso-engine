@@ -1,6 +1,6 @@
 use super::save::SavedEntity;
 use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord};
-use crate::terrain::{Material, TerrainColumn, TerrainGenerator, TerrainMaterial};
+use crate::terrain::{BasicMaterial, Material, TerrainColumn, TerrainGenerator};
 
 /// Something that stands on the world, usually a type of the game's own.
 pub trait WorldEntity: Send + 'static {
@@ -15,15 +15,15 @@ pub trait WorldEntity: Send + 'static {
 
 /// A chunk once its entities are placed.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct PlacedChunk<E, M = TerrainMaterial> {
-    /// Its columns, which placing entities may have changed: a road to a house, say.
+pub struct PlacedChunk<E, M = BasicMaterial> {
+    /// Its columns, which placing entities may have changed: to lay a road, say.
     pub columns: Vec<TerrainColumn<M>>,
     /// What stands on it.
     pub entities: Vec<E>,
 }
 
 /// The placing of the entities of one chunk, in steps short enough to fit in a frame.
-pub trait PlacementTask<E, M = TerrainMaterial>: Send + 'static {
+pub trait PlacementTask<E, M = BasicMaterial>: Send + 'static {
     /// Does a little more, and hands the chunk over when it is finished.
     fn step(&mut self) -> Option<PlacedChunk<E, M>>;
 }
@@ -52,7 +52,7 @@ pub trait WorldContent {
 
 /// A chunk placed in a single step.
 #[derive(Clone, Debug)]
-pub struct PlacedAtOnce<E, M = TerrainMaterial>(Option<PlacedChunk<E, M>>);
+pub struct PlacedAtOnce<E, M = BasicMaterial>(Option<PlacedChunk<E, M>>);
 
 impl<E, M> PlacedAtOnce<E, M> {
     /// A task that hands over `columns` and `entities` in its first step.

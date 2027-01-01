@@ -1,9 +1,9 @@
 use super::*;
 use crate::footprint::{Footprint, FootprintAxis};
 use crate::wfc::{ClusterRule, SimpleBlueprint};
-use TerrainMaterial::{Grass, Sand, Water};
+use BasicMaterial::{Cover, Shore, Water};
 
-fn kind(id: &str, length: i32, surfaces: &[TerrainMaterial]) -> SimpleBlueprint {
+fn kind(id: &str, length: i32, surfaces: &[BasicMaterial]) -> SimpleBlueprint {
     SimpleBlueprint {
         id: id.to_owned(),
         footprint: Footprint::new(length, 1, FootprintAxis::X),
@@ -13,13 +13,13 @@ fn kind(id: &str, length: i32, surfaces: &[TerrainMaterial]) -> SimpleBlueprint 
 
 fn kinds() -> Vec<SimpleBlueprint> {
     vec![
-        kind("house", 2, &[Grass]),
-        kind("bush", 1, &[Grass]),
-        kind("rock", 1, &[Grass, Sand]),
+        kind("house", 2, &[Cover]),
+        kind("bush", 1, &[Cover]),
+        kind("rock", 1, &[Cover, Shore]),
     ]
 }
 
-fn field(side: i32, surface: impl Fn(i32, i32) -> TerrainMaterial) -> Vec<TerrainColumn> {
+fn field(side: i32, surface: impl Fn(i32, i32) -> BasicMaterial) -> Vec<TerrainColumn> {
     (0..side)
         .flat_map(|x| (0..side).map(move |y| (x, y)))
         .map(|(x, y)| TerrainColumn {
@@ -61,7 +61,7 @@ fn busy() -> WfcRules {
 
 #[test]
 fn a_seed_always_grows_the_same() {
-    let (columns, kinds, rules) = (field(24, |_, _| Grass), kinds(), busy());
+    let (columns, kinds, rules) = (field(24, |_, _| Cover), kinds(), busy());
     let grow = |seed| solve_chunk(input(&columns, &kinds, &rules, seed));
     assert!(!grow(9).is_empty());
     assert_eq!(grow(9), grow(9));
@@ -70,7 +70,7 @@ fn a_seed_always_grows_the_same() {
 
 #[test]
 fn nothing_overlaps_and_the_same_kind_keeps_its_gap() {
-    let (columns, kinds, rules) = (field(24, |_, _| Grass), kinds(), busy());
+    let (columns, kinds, rules) = (field(24, |_, _| Cover), kinds(), busy());
     let apart = |config: WfcConfig| {
         let grown = solve_chunk(WfcInput {
             config,
@@ -101,7 +101,7 @@ fn nothing_overlaps_and_the_same_kind_keeps_its_gap() {
 
 #[test]
 fn each_kind_stands_on_its_own_ground() {
-    let columns = field(20, |x, _| if x < 10 { Sand } else { Water });
+    let columns = field(20, |x, _| if x < 10 { Shore } else { Water });
     let (kinds, rules) = (kinds(), busy());
     let grown = solve_chunk(input(&columns, &kinds, &rules, 3));
     assert!(!grown.is_empty());
@@ -114,7 +114,7 @@ fn each_kind_stands_on_its_own_ground() {
 
 #[test]
 fn what_is_taken_or_excluded_is_left_alone() {
-    let (columns, kinds, rules) = (field(16, |_, _| Grass), kinds(), busy());
+    let (columns, kinds, rules) = (field(16, |_, _| Cover), kinds(), busy());
     let input = input(&columns, &kinds, &rules, 11);
     let solve = WfcSolve::new(input)
         .with_occupied(input, |coord| coord.x < 8)
@@ -138,14 +138,14 @@ fn a_kind_that_does_not_grow_is_never_listed() {
         fn footprint(&self) -> Footprint {
             Footprint::default()
         }
-        fn stands_on(&self, _: TerrainMaterial, _: i32, _: i32) -> bool {
+        fn stands_on(&self, _: BasicMaterial, _: i32, _: i32) -> bool {
             true
         }
         fn grows(&self) -> bool {
             false
         }
     }
-    let columns = field(8, |_, _| Grass);
+    let columns = field(8, |_, _| Cover);
     let rules = WfcRules::new(0.1, [("visitor", 50.0)]);
     let grown = solve_chunk(WfcInput {
         columns: &columns,
@@ -159,7 +159,7 @@ fn a_kind_that_does_not_grow_is_never_listed() {
 
 #[test]
 fn multipliers_move_a_kind_from_place_to_place() {
-    let (columns, kinds) = (field(20, |_, _| Grass), kinds());
+    let (columns, kinds) = (field(20, |_, _| Cover), kinds());
     let rules = WfcRules::new(4.0, [("bush", 1.0)]);
     let input = input(&columns, &kinds, &rules, 4);
     let village = |cell: usize, _| if columns[cell].coord.x < 6 { 3.0 } else { 0.0 };
@@ -170,7 +170,7 @@ fn multipliers_move_a_kind_from_place_to_place() {
 
 #[test]
 fn caps_hold_for_a_kind_and_for_a_family() {
-    let (columns, kinds) = (field(24, |_, _| Grass), kinds());
+    let (columns, kinds) = (field(24, |_, _| Cover), kinds());
     let mut rules = WfcRules::new(0.5, [("house", 50.0), ("bush", 1.0), ("rock", 1.0)]);
     rules.families.insert(
         "green".to_owned(),
@@ -188,7 +188,7 @@ fn caps_hold_for_a_kind_and_for_a_family() {
 
 #[test]
 fn nothing_grows_when_nothing_weighs_most() {
-    let (columns, kinds) = (field(16, |_, _| Grass), kinds());
+    let (columns, kinds) = (field(16, |_, _| Cover), kinds());
     let rules = WfcRules::new(1e12, [("house", 1.0)]);
     assert!(solve_chunk(input(&columns, &kinds, &rules, 3)).is_empty());
     assert!(solve_chunk(input(&columns, &[], &rules, 3)).is_empty());
@@ -197,7 +197,7 @@ fn nothing_grows_when_nothing_weighs_most() {
 
 #[test]
 fn clumps_gather_what_grows() {
-    let (columns, kinds) = (field(32, |_, _| Grass), kinds());
+    let (columns, kinds) = (field(32, |_, _| Cover), kinds());
     let mut rules = WfcRules::new(4.0, [("bush", 1.0)]);
     let even = solve_chunk(input(&columns, &kinds, &rules, 2));
     let clump = ClusterRule {
@@ -221,7 +221,7 @@ fn clumps_gather_what_grows() {
 
 #[test]
 fn a_solve_in_steps_ends_the_same_as_at_once() {
-    let (columns, kinds, rules) = (field(16, |_, _| Grass), kinds(), busy());
+    let (columns, kinds, rules) = (field(16, |_, _| Cover), kinds(), busy());
     let whole = input(&columns, &kinds, &rules, 8);
     let slow = WfcInput {
         config: WfcConfig {

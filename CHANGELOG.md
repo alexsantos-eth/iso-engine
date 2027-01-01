@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- **Breaking.** `terrain::TerrainMaterial` is now `BasicMaterial`, and its materials are named after what they do: `Water`,
+  `Shore`, `Bare`, `Cover`, `Road` and `Stairs`. Ice is gone: a game gives its own material a `grip`.
+- **Breaking.** `biomes::BiomeConfig::groves` is now `clusters`.
+- CI checks that the engine names no content of a game, such as its plants, animals or items.
+
 ## 0.10.0
 
 - `scene`: `SceneMaterial`, the shader of the world. It lights sprites with their normal maps, by the sun, the moon and

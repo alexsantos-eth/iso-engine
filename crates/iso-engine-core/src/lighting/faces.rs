@@ -1,4 +1,4 @@
-use crate::terrain::TerrainMaterial;
+use crate::terrain::BasicMaterial;
 
 /// Which of a column's two drawn sides a face is: the one facing `-x`, or the one facing `-y`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,7 +11,7 @@ pub enum FaceAxis {
 
 /// One exposed vertical slab of ground, a block tall at most.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct TerrainFace<M = TerrainMaterial> {
+pub struct TerrainFace<M = BasicMaterial> {
     /// World `x` of the column.
     pub x: i32,
     /// World `y` of the column.
