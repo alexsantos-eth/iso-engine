@@ -61,6 +61,9 @@ bank. Their distance to the shore comes from a [`ShoreField`](crate::water::Shor
 
 A [`Wake`](crate::water::Wake) is what a swimmer or a boat leaves behind. Advance it each frame and pass its `points`.
 
+The shadows it lays come from the texture given to `load`: the one of [`BakedShadows`](crate::shadows::BakedShadows), or
+any other with shadows in its alpha.
+
 ## Clouds
 
 `CloudShadows` lays drifting shadows over the picture. Draw it after the scene and before the lights. Its texture is
