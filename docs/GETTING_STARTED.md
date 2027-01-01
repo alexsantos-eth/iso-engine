@@ -101,6 +101,20 @@ The [walk example](../crates/iso-engine/examples/walk.rs) is a character you can
 
 The [terrain example](../crates/iso-engine/examples/terrain.rs) puts all of this together in one file.
 
+## Give it its final look
+
+Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the
+light of your lamps:
+
+```rust
+scene.begin();
+draw_the_world();
+scene.present(last_pass.as_ref(), &FrameLook { grade, lamps: Some(&lights), ..FrameLook::default() });
+draw_the_interface();
+```
+
+The [night example](../crates/iso-engine/examples/night.rs) has all of it.
+
 ## Ship it to the web
 
 ```sh

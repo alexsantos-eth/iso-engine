@@ -12,6 +12,7 @@ let player = DrawKey { depth: 10.0, layer: 3 };
 assert_eq!(compare_draw_keys(&ground, &player), Ordering::Less, "the ground is drawn first");
 ```
 
+- `scene_key` is the key of what stands on a cell, and `ground_key` that of the ground of the cell, just behind it.
 - `get_draw_depth` gives the depth of a sprite from where it stands on the ground. Terrain, entities and characters
   must share this one key, or they stop sorting against each other.
 - `CoverMask` remembers where a sprite is solid, so that the empty corner of a tree top does not count as cover.

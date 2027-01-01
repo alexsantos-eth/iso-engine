@@ -14,10 +14,14 @@ Move with WASD or the arrow keys, zoom with the wheel, press space for another w
 
 `cargo run --example walk` puts a character on it, who runs, jumps, climbs and scares the hens.
 
+![The same hills at night, with campfires](docs/images/night-example.png)
+
+`cargo run --example night` lights campfires and blurs what is far. Press space for the next phase of the day.
+
 ## Status
 
-Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) has landed; the
-renderer, input, audio and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the last
+pass over the picture have landed; the rest of the renderer, input, audio and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

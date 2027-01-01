@@ -80,13 +80,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install system libraries 🔊
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
+      - name: Install system libraries, Mesa and Xvfb 🔊
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Install the Rust toolchain 🦀
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
       - name: Unit, integration and documentation tests 🧪
-        run: cargo test --workspace --locked
+        env:
+          ISO_ENGINE_GPU_REQUIRED: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked
 
   docs:
     name: API docs
@@ -129,8 +132,8 @@ jobs:
       COVERAGE_MIN: "95"
     steps:
       - uses: actions/checkout@v4
-      - name: Install system libraries 🔊
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
+      - name: Install system libraries, Mesa and Xvfb 🔊
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Install the Rust toolchain 🦀
         run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
@@ -140,8 +143,11 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - name: Measure line coverage 📊
+        env:
+          ISO_ENGINE_GPU_REQUIRED: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/|/examples/' \
+          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/|/examples/' \
             --json --summary-only --output-path "$RUNNER_TEMP/cov.json"
           pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
           {

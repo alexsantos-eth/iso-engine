@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+- `presentation`: the scene on a texture and one last pass over it. `PhaseGrade` is the colour of a phase, and
+  `GradeTransition` fades between them; depth of field and haze read a `DepthMap`; `ScreenEffect` runs GLSL of the game
+  inside the pass; `BlurFade` blurs what is behind a menu. `GradeConfig` has every value.
+- `lights`: lamps that flicker and fade in, the small maps their light is painted on, and windows whose light is covered
+  by what stands in front.
+- `gpu`: `load_glsl`, and `GpuSuite` to test what shaders draw.
+- `perf`: `PerfLog`, percentiles and dropped frames of the last seconds.
+- `scene_order`: `scene_key` and `ground_key`, the draw keys of a cell.
+- The `night` example.
+
 ## 0.7.0
 
 - `creatures`: animals that wander near their home, rest, hop, climb, flee and make way. A `Species` of the game says how

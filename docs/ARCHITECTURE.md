@@ -4,7 +4,7 @@
 
 ```text
 your game            rules, content, artwork, menus
-  └─ iso-engine      Macroquad: window, renderer, input, audio (landing)
+  └─ iso-engine      Macroquad: renderer, input, audio (landing)
        └─ iso-engine-core   grid, terrain, shadows, water, order: plain data
 ```
 

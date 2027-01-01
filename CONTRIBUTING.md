@@ -7,11 +7,14 @@ Everything in this repository is written in English: code, docs, commits, pull r
 ```sh
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+xvfb-run -a cargo test --workspace
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 .github/scripts/check-tests-layout.sh
 python3 -I .github/scripts/check-code-docs.py
 ```
+
+On a desktop, run `cargo test` without `xvfb-run`. Without a display, the tests that draw are skipped; CI runs them with
+Mesa.
 
 CI also lints and builds the examples for `wasm32-unknown-unknown` and holds a floor on line coverage. The floor only
 goes up. Require `CI` and `Format` in the branch rule.
