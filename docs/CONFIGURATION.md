@@ -371,6 +371,53 @@ Use: `LightMap::with_config`, and the same value in `GradeConfig::lights`.
 | `pane_top` | 0.5 | Light of a window that falls from above |
 | `aim_range`, `wash_range`, `bloom_range` | 0.6, 0.5, 1.5 | The strongest light that fits in the maps |
 
+### Scene shader — `scene::SceneConfig`
+
+Use: `SceneMaterial::load`. Its `lights` and `ripple` are those of your `LightMapConfig` and `SpriteConfig`.
+
+| Field of `light`, a `ShadingConfig` | Default | Meaning |
+| --- | ---: | --- |
+| `ambient` | 0.375 | Light of a face in shade, below 1 |
+| `sun_floor` | 0.6 | Height of the lowest sun that still lights the ground fully |
+| `moon_direction`, `moon_colour` | from the left, pale blue | Where the moon is, and its light |
+| `moon_rim`, `moon_rim_ground` | 0.18, 0.05 | Strength of its rim on what stands and on the ground |
+| `fire_shaping` | 2 | How much a lamp brightens what faces it and darkens what does not |
+| `fire_colour`, `cold_colour` | orange, blue | Colour a lamp gives to what faces it |
+| `fire_tint` | 10 | How soon a face takes that colour |
+| `fire_heat`, `fire_heat_sheet` | 0.32, 0.05 | How much of it a sprite and a sheet of poses take at most |
+
+| Field of `water`, a `WaterLook` | Default | Meaning |
+| --- | ---: | --- |
+| `shallow`, `middle`, `deep` | turquoise to blue | Colours from the shore outwards |
+| `deep_reach` | 5 | Cells from the shore to the deepest colour |
+| `lines` | pale cyan | Light the net of waves adds |
+| `foam`, `foam_shade` | white, pale blue | Colours of the foam, and of its thin parts on a bank |
+| `foam_reach` | 0.5 | Cells the foam reaches from the shore |
+| `tilt`, `glint`, `glint_colour` | 3.2, 0.5, warm white | How steep the swell is, and the glints of the sun on it |
+
+### Clouds — `scene::CloudConfig`
+
+Use: `CloudShadows::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `period` | 12 | Tiles the pattern repeats over |
+| `opacity` | 0.18 | How dark the shadows are |
+| `drift` | (0.05, 0.025) | Tiles per second they move across and down the screen |
+
+### Wakes — `water::WakeConfig`
+
+Use: `Wake::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `life_ms` | 3200 | How long a stretch of wake lasts |
+| `spacing` | 0.42 | Columns between its points |
+| `full_speed` | 3.5 | Columns per second at which it is fullest |
+| `still` | 0.35 | Strength of the ring around who floats still |
+| `fade_ms` | 400 | How long that ring takes to fade out of the water |
+| `near`, `behind`, `across` | 0.15, 0.2, 0.4 | How far towards the camera and behind it starts, and the share of it kept across the screen |
+
 ### Sprites — `sprites::SpriteConfig`
 
 Use: `SpriteAtlas::with_config`.
@@ -455,3 +502,4 @@ each one opens up.
 | `lighting::MAX_SHADOW_STRETCH` | 4 | `shadow_reach_with` already takes another |
 | `presentation::DEPTH_MIN`, `DEPTH_SPAN` | −1, 3 | How depths are packed in two bytes of the map |
 | `water::BLUR_TAPS` | 5 | Length of an array |
+| `water::WAKE_POINTS` | 6 | Length of an array, in the shader too |

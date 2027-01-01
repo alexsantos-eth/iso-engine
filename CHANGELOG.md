@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+
+- `scene`: `SceneMaterial`, the shader of the world. It lights sprites with their normal maps, by the sun, the moon and
+  the lamps; lays shadows in the colour of the hour; and paints water with foam, glints and wakes. `SceneConfig` has every
+  value. `CloudShadows` lays drifting shadows over it.
+- `water`: `Wake`, the trail of a swimmer or a boat.
+- The `lake` example.
+
 ## 0.9.0
 
 - `sprites`: `SpriteAtlas`, the textures of an atlas and the lookup of its sprites and sheets; `SpriteDraw` and

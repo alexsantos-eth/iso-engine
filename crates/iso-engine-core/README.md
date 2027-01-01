@@ -21,7 +21,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `footprint` | Things of several cells, what they block and how they are drawn |
 | `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received and fire shadows |
-| `water` | Reflections and shore distance |
+| `water` | Reflections, shore distance and wakes |
 | `scene_order` | Draw order and fading of what hides the character |
 | `assets` | Atlas manifest, sprite placement and slicing |
 | `simulation` | Fixed steps from variable frames |

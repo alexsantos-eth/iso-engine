@@ -59,7 +59,7 @@ behind a sprite.
 ## Writing a scene shader
 
 Each vertex tells the shader what it is in its `normal`. The values are in [`marks`](crate::sprites::marks), with the function that builds a
-vertex. A shader that ignores them still draws every sprite.
+vertex. [`scene`](crate::scene) is the shader of the engine; one of your own that ignores the marks still draws every sprite.
 
 ## Configuration
 

@@ -113,6 +113,18 @@ draw_sorted(&mut atlas, None, &mut queue);
 
 The [forest example](../crates/iso-engine/examples/forest.rs) does it with shadows, smoke and trees you can see through.
 
+## Light it
+
+Load a `SceneMaterial`, tell it the light and the water of the frame, and draw the queue with it:
+
+```rust
+scene.set_light(&light, (screen_width(), screen_height()));
+scene.set_water(&water);
+draw_sorted(&mut atlas, Some(scene.material()), &mut queue);
+```
+
+The [lake example](../crates/iso-engine/examples/lake.rs) has water, foam, a wake and a sprite with normals.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

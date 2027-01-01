@@ -22,6 +22,7 @@ On top of the logic, this crate has:
 | Module | What it gives you |
 | --- | --- |
 | `sprites` | The atlas, and the queue that draws everything in order |
+| `scene` | The shader of the world: light on normal maps, shadows, water and clouds |
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
 | `gpu` | Loading shaders, and testing what they draw |
