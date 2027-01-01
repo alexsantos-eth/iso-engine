@@ -78,7 +78,7 @@ pub struct SilhouetteArt {
     pub frame: SpriteFrame,
 }
 
-/// Queues the shadow of a moving body: its drawing laid on the ground, and only what the `baked` ones lack there.
+/// Queues the shadow of a moving body: its drawing laid on the ground, with only what `baked` lacks there.
 pub fn push_silhouette_shadow<W: ShadowWorld>(
     style: &SilhouetteStyle,
     (world, light, baked): (&W, PhaseLight, Option<&BakedShadows>),

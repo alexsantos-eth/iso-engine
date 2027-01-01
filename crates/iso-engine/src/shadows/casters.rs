@@ -115,7 +115,7 @@ pub fn extent_of_ink(ink: InkBox, tile_width: f64) -> SpriteExtent {
     }
 }
 
-/// What a sprite drawn in `layout`, with its `feet` on the screen and its `foot` in the world, receives shadows as.
+/// What a sprite receives shadows as: its `layout` and `feet` on the screen, its `foot` in the world.
 pub fn receiver_of(
     layout: SpriteLayout,
     feet: ScreenPoint,

@@ -121,7 +121,9 @@ fn ground_that_rises_toward_the_sun_receives_only_what_stands_above_it() {
 
 #[test]
 fn a_longer_step_to_the_sun_can_miss_a_thin_wall() {
-    let caster = caster(0.0);
+    let mut caster = caster(0.0);
+    caster.quad[0].1 -= 400.0;
+    caster.quad[1].1 -= 400.0;
     let wall = |x: i32, _: i32| Some(if x == 4 { 3 } else { 0 });
     let blind = SilhouetteConfig {
         ray_step: 50.0,
