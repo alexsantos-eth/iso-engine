@@ -86,6 +86,9 @@ The `BoxMetrics` are those of the sprites as they are drawn without zoom. Zoomin
 Shadows measure a cell from its corner: column 3 spans 3 to 4, and the feet of who stands in its middle are at 3.5. If
 you draw it centred on 3, give these methods a projection half a tile lower, as the example does.
 
+Queue the ground too, with [`ground_key`](crate::scene_order::ground_key) and a lower layer than the shadows. If you
+paint all of it first, the shadows on the low ground behind a rise show through the rise.
+
 The shadows on the ground need the [scene shader](crate::scene), which reads them from `texture`.
 
 ## Keeping them true

@@ -24,6 +24,7 @@ use iso_engine::shadows::{
 };
 use iso_engine::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteConfig, SpriteDraw, draw_sorted};
 
+#[expect(dead_code, reason = "this example draws the land from an atlas")]
 mod land;
 use land::{LIMITS, TILE, color, darker};
 
@@ -115,25 +116,26 @@ fn paint(image: &mut mq::Image, frame: SpriteFrame, model: &[Ball]) {
     }
 }
 
-/// Paints a white block: its top and the two sides the camera sees, each with the direction it faces.
+/// Paints a white block: its top and the two darker sides the camera sees. All of it faces up, so that no edge shows
+/// between two tops at the same level.
 fn paint_block(image: &mut mq::Image) {
+    let up = mq::Color::new(0.5, 0.5, 1.0, 1.0);
     for (x, y) in (0..64u32).flat_map(|x| (0..52u32).map(move |y| (x, y))) {
         let across = x as f32 + 0.5 - 32.0;
         let down = y as f32 + 0.5 - 16.0;
         // How far down the lower edge of the top is here, and the upper one over it.
         let edge = 16.0 - across.abs() / 2.0;
-        if down < -edge || down > edge + BLOCK {
-            continue;
-        }
-        let (light, normal) = match (down <= edge, across < 0.0) {
-            (true, _) => (1.0, mq::vec3(0.0, 0.0, 1.0)),
-            (false, true) => (0.78, mq::vec3(-1.0, 0.0, 0.0)),
-            (false, false) => (0.9, mq::vec3(0.0, -1.0, 0.0)),
+        image.set_pixel((BLOCK_FRAME.x + x) / 2, 128 + y / 2, up);
+        // The upper edge stays half a pixel inside its cell: what is behind shows there, and not over its shadows.
+        let inside = down >= 0.5 - edge && down <= edge + BLOCK;
+        let light = match (down <= edge + 1.5, across < 0.0) {
+            (true, _) => 1.0,
+            (false, true) => 0.68,
+            (false, false) => 0.82,
         };
-        let coded = ((normal + 1.0) / 2.0).extend(1.0);
-        let x = BLOCK_FRAME.x + x;
-        image.set_pixel(x, y, mq::Color::new(light, light, light, 1.0));
-        image.set_pixel(x / 2, 128 + y / 2, mq::Color::from_vec(coded));
+        // What is outside keeps the colour without its opacity, or smoothing would draw a dark line around it.
+        let color = mq::Color::new(light, light, light, f32::from(u8::from(inside)));
+        image.set_pixel(BLOCK_FRAME.x + x, y, color);
     }
 }
 
@@ -418,7 +420,7 @@ async fn main() {
             let columns = world.columns(*chunk).unwrap_or_default();
             // The ground goes in the same queue as its shadows, so that what is in front hides those behind it.
             for column in columns {
-                queue_column(&world.land, *column, projection, &mut queue);
+                queue_column(&world.land, *column, hour.light, projection, &mut queue);
             }
             shadows.collect_ground(*chunk, columns, projection, &mut queue);
             shadows.collect_faces(*chunk, projection, &mut queue);
@@ -511,15 +513,16 @@ async fn main() {
 fn queue_column(
     land: &TerrainGenerator,
     column: TerrainColumn,
+    light: mq::Color,
     projection: ProjectionConfig,
     queue: &mut Vec<SpriteDraw>,
 ) {
-    /// Where a block goes around the middle of its top, a hair wider than its cell to leave no gaps.
+    /// Where a block goes around the middle of its top.
     const BLOCK_INK: InkBox = InkBox {
-        x: -0.505,
-        y: -0.255,
-        width: 1.01,
-        height: 0.8225,
+        x: -0.5,
+        y: -0.25,
+        width: 1.0,
+        height: 0.8125,
     };
     let WorldCoord { x, y } = column.coord;
     let level = |x, y| land.height_at(WorldCoord { x, y });
@@ -527,7 +530,8 @@ fn queue_column(
         .min(level(x, y - 1))
         .min(level(x - 1, y - 1));
     let tile = 1.0 - 0.03 * ((x + y) & 1) as f32;
-    let tint = darker(color(column.surface), tile);
+    let own = darker(color(column.surface), tile);
+    let tint = mq::Color::new(own.r * light.r, own.g * light.g, own.b * light.b, 1.0);
     let at = (f64::from(x) + 0.5, f64::from(y) + 0.5);
     for height in floor.min(column.elevation - 1) + 1..=column.elevation {
         let height = f64::from(height);
