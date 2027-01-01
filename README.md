@@ -12,7 +12,7 @@ cargo run --example terrain
 
 Move with WASD or the arrow keys, zoom with the wheel, press space for another world and hold T to make time fly.
 
-`cargo run --example walk` puts a character on it, who runs, jumps and climbs.
+`cargo run --example walk` puts a character on it, who runs, jumps, climbs and scares the hens.
 
 ## Status
 

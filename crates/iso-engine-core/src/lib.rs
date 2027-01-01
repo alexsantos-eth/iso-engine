@@ -10,6 +10,8 @@ pub mod assets;
 pub mod biomes;
 #[doc = include_str!("camera/mod.md")]
 pub mod camera;
+#[doc = include_str!("creatures/mod.md")]
+pub mod creatures;
 #[doc = include_str!("debris/mod.md")]
 pub mod debris;
 #[doc = include_str!("det_math/mod.md")]

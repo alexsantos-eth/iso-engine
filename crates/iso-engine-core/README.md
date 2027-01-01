@@ -17,6 +17,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `wfc` | Chunks filled by rules, with wave function collapse |
 | `world` | Chunks made, filled, shown and forgotten as the player moves, and their saves |
 | `actors` | Characters that walk, run, jump, climb and bump into things |
+| `creatures` | Animals that stroll near their home, hop, flee and make way |
 | `footprint` | Things of several cells, what they block and how they are drawn |
 | `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received and fire shadows |

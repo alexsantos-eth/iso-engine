@@ -103,12 +103,12 @@ pub fn stairs_up<M: Material>(
 }
 
 /// Whether the top of `column` is a liquid.
-pub(super) fn is_liquid<M: Material>(column: &TerrainColumn<M>) -> bool {
+pub(crate) fn is_liquid<M: Material>(column: &TerrainColumn<M>) -> bool {
     column.surface.kind() == MaterialKind::Liquid
 }
 
 /// Whether the top of `column` is a flight of stairs.
-pub(super) fn is_stairs<M: Material>(column: &TerrainColumn<M>) -> bool {
+pub(crate) fn is_stairs<M: Material>(column: &TerrainColumn<M>) -> bool {
     column.surface.kind() == MaterialKind::Stairs
 }
 

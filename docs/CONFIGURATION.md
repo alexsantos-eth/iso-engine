@@ -92,6 +92,17 @@ Use: `FixedStepper::new(options)`.
 | `ChunkViewConfig::drop` | 4 blocks | `visible_chunks_with` |
 | `ChunkViewConfig::grid` | 32 columns a side | `visible_chunks_with` |
 
+### Camera height — `camera::FocusConfig`
+
+Use: `CameraFocus::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `rise_ms_per_block` | 600 | Time to rise one block onto a higher top |
+| `rise_share` | 0.7 | Share of that time it is moving |
+| `smooth_ms` | 65 | Time the level shown takes to settle; 0 turns it off |
+| `snap`, `snap_speed` | 0.002, 0.05 | Blocks and blocks per second under which it settles |
+
 ### Occlusion — `scene_order::OcclusionConfig`
 
 Use: `OcclusionFades::with_config`, `CoverMask::from_alpha_with`, `hidden_by_with`.
@@ -257,6 +268,54 @@ Use: its `spawn`, `jump` and `step` methods; `step_walker` uses the defaults. `g
 | `bump.cooldown_ticks` | 12 | Ticks before the next one |
 | `rescue.drop` | 2 | Blocks under the last ground at which a fall ends there |
 | `rescue.boxed_ticks` | 30 | Ticks trapped before it returns to where it jumped |
+
+### Creatures — `creatures::WanderConfig`
+
+Use: the `wander` method of your `Species`. A single creature can have another with `Creature::with_wander`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `speed` | 1.2 | Columns per second |
+| `leash` | 6 | Columns it strays from its home, along either axis |
+| `rest_ticks` | 40 to 160 | Rest between two strolls |
+| `stroll_cells` | 1 to 4 | Cells of a stroll |
+| `climbs` | no | Whether it climbs blocks one higher and takes stairs |
+| `drops` | yes | Whether it walks off a block onto ground one lower |
+| `sideways` | no | Whether it faces across its way, like a crab |
+| `turns_back` | yes | Whether it turns back when its way is closed |
+| `hop` | none | `HopConfig`: a `chance` of 0.3 for each step, 0.2 blocks of `height`, 2 hops `per_step` |
+| `flee` | none | `FleeConfig`: threats within a `radius` of 3 cells, a `speed` of 2.2 and bolts of 3 `cells` |
+
+`hop` and `flee` are off; the values are those of their `DEFAULT`.
+
+### Steps of a creature — `creatures::StepConfig`
+
+Use: the `steps` method of your `Species`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `blocked_rest_ticks` | 20 | Rest when every way out is closed |
+| `climb_speed` | 1.2 | Columns per second of the walked parts of a climb |
+| `climb_approach`, `climb_settle` | 0.3, 0.25 | Share of the cell walked before and after the pull |
+| `drop_edge` | 0.6 | Share of the step at which it falls off a block |
+| `gravity` | 0.068 | Blocks per tick squared, as in `JumpConfig` |
+| `stairs`, `ledge` | as `WalkerConfig` | How it takes stairs and pulls itself up |
+
+`Species::body` is 0.2 blocks wide and 0.4 high, and `Species::looks` leaves the artwork as drawn.
+
+### Births — `creatures::BirthRule`, `creatures::Cover`
+
+Use: `BirthRule::births` and `Cover::stands_around`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `label` | `creatures` | Name of the stream; give each species its own |
+| `tries`, `chance` | 48, 0.1 | Cells tried in each chunk, and the share that get one |
+| `per_chunk` | 2 | Most of them in a chunk |
+| `id_bits` | 0 | Bits set on the ids; give each species its own, from bit 42 up |
+| `grid` | 32 columns a side | The chunks of the world; `Crowd::with_grid` takes it too |
+| `Cover::cells`, `Cover::reach` | 4, 3 | Cells with something tall a home needs, and how far they count |
+| `Cover::height` | 1.5 | Blocks from which something is tall |
 
 ### Pieces and debris — `debris::DebrisConfig`
 

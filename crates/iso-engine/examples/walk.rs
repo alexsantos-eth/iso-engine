@@ -1,10 +1,12 @@
-//! Someone to walk around with: running, jumping, climbing ledges and bumping into pillars.
+//! Someone to walk around with: running, jumping, climbing ledges, bumping into pillars and scaring the hens.
 //!
 //! Run it with `cargo run --example walk`. Move with WASD or the arrow keys, run with shift and jump with space, twice
 //! for a higher one. Set `ISO_ENGINE_SHOT=shot.png` to save the thirtieth frame and quit.
 
 use iso_engine::actors::{BodyConfig, elevation_at};
 use iso_engine::camera::CAMERA_FOLLOW_HALF_LIFE_MS;
+use iso_engine::creatures::FleeConfig;
+use iso_engine::grid::chunks_around;
 use iso_engine::macroquad::prelude as mq;
 use iso_engine::prelude::*;
 
@@ -26,6 +28,39 @@ const HERO: WalkerConfig = WalkerConfig {
 
 /// Side and height of the pillars.
 const PILLAR: (f64, f64) = (0.5, 1.5);
+
+/// The animals of this land: hens that stroll over the grass and run away from whoever runs at them.
+#[derive(Clone, Copy)]
+struct Hen;
+
+impl Species for Hen {
+    fn wander(&self) -> WanderConfig {
+        WanderConfig {
+            speed: 0.9,
+            flee: Some(FleeConfig::DEFAULT),
+            ..WanderConfig::DEFAULT
+        }
+    }
+
+    fn body(&self) -> (f64, f64) {
+        (0.3, 0.3)
+    }
+
+    fn looks(&self) -> LookRule {
+        LookRule {
+            tints: &[0xf4_ec_e0, 0xb0_6a_3c],
+            scale: (0.8, 1.2),
+        }
+    }
+}
+
+/// How many hens each chunk has.
+const HENS: BirthRule = BirthRule {
+    label: "hens",
+    per_chunk: 8,
+    chance: 0.5,
+    ..BirthRule::DEFAULT
+};
 
 /// The land, with a pillar here and there.
 struct Land(TerrainGenerator);
@@ -121,11 +156,14 @@ async fn main() {
         },
     );
     let mut stepper = FixedStepper::new(StepperOptions::default()).expect("the defaults are valid");
+    let mut focus = CameraFocus::new(&hero.render_position(1.0));
+    let start = focus.ground(&hero.render_position(1.0), TILE);
     let mut camera = Camera {
-        x: hero.x,
-        y: hero.y,
+        x: start.x,
+        y: start.y,
         zoom: 1.0,
     };
+    let mut hens = Crowd::default();
     let mut frame = 0;
 
     loop {
@@ -146,10 +184,41 @@ async fn main() {
         let steps = stepper.consume_frame(elapsed_ms);
         HERO.step(&mut hero, &land, &mut NoMoves, steps as u32);
 
+        // The hens of the chunks around live their own life, make way for the hero and fear it when it runs.
+        let cell = WorldCoord {
+            x: hero.x.round() as i32,
+            y: hero.y.round() as i32,
+        };
+        hens.sync(&chunks_around(to_chunk_coord(cell), 1), |chunk| {
+            HENS.births(config.seed, chunk, &land, Hen, |_, column| {
+                column.surface == TerrainMaterial::Grass
+            })
+        });
+        hens.set_threat(hero.running.then_some(cell));
+        hens.set_presser(Some(Presser {
+            at: GridPoint {
+                x: hero.x,
+                y: hero.y,
+            },
+            feet: hero.elevation + hero.height,
+            radius: HERO.body.radius,
+        }));
+        hens.step(&land, |taken| taken == cell, steps as u32);
+
         // The rules run twenty times a second. Between two ticks, the actor says where to draw it.
-        let at = hero.render_position(stepper.interpolation_alpha());
+        let alpha = stepper.interpolation_alpha();
+        let at = hero.render_position(alpha);
         let feet = GridPoint { x: at.x, y: at.y };
-        camera = follow_camera(camera, feet, elapsed_ms, LIMITS, CAMERA_FOLLOW_HALF_LIFE_MS);
+        // The camera rises with the land and with a climb, and stays still during a jump.
+        focus.advance(&at, hero.ledge_progress(alpha).is_some(), elapsed_ms);
+        let target = focus.ground(&at, TILE);
+        camera = follow_camera(
+            camera,
+            target,
+            elapsed_ms,
+            LIMITS,
+            CAMERA_FOLLOW_HALF_LIFE_MS,
+        );
         let screen = ScreenSize {
             width: f64::from(mq::screen_width()),
             height: f64::from(mq::screen_height()),
@@ -182,13 +251,31 @@ async fn main() {
                     mq::Color::from_rgba(190, 184, 176, 255),
                 );
             }
+            for hen in hens.iter() {
+                let pose = hen.render_pose(alpha);
+                if (pose.x.round() as i32, pose.y.round() as i32) != (x, y) {
+                    continue;
+                }
+                let middle = GridPoint {
+                    x: pose.x,
+                    y: pose.y,
+                };
+                let body = hen.body();
+                draw_box(
+                    middle,
+                    pose.elevation + pose.height,
+                    (body.side, body.height),
+                    view,
+                    mq::Color::from_hex(hen.look().tint),
+                );
+            }
             if (x, y) == own {
                 let size = (HERO.body.radius * 2.0, HERO.body.height);
                 draw_box(feet, at.elevation + at.height, size, view, mq::ORANGE);
             }
         }
         mq::draw_text(
-            "WASD to walk, shift to run, space to jump",
+            "WASD to walk, shift to run, space to jump. Run at the hens!",
             16.0,
             28.0,
             24.0,
