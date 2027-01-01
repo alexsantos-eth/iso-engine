@@ -142,7 +142,7 @@ impl SceneMaterial {
 }
 
 impl ShadingConfig {
-    /// The direction towards the sun in `xyz` and its strength in `w`, so that a high sun leaves the ground as painted.
+    /// The direction towards the sun in `xyz` and its strength in `w`: a high sun leaves the ground as painted.
     pub fn sun(&self, toward: Vec3) -> Vec4 {
         let direction = toward.try_normalize().unwrap_or(Vec3::Z);
         let gain = (1.0 - self.ambient) / direction.z.max(self.sun_floor);
