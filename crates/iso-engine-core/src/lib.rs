@@ -6,8 +6,12 @@
 pub mod assets;
 #[doc = include_str!("camera/mod.md")]
 pub mod camera;
+#[doc = include_str!("debris/mod.md")]
+pub mod debris;
 #[doc = include_str!("det_math/mod.md")]
 pub mod det_math;
+#[doc = include_str!("footprint/mod.md")]
+pub mod footprint;
 #[doc = include_str!("grid/mod.md")]
 pub mod grid;
 #[doc = include_str!("lighting/mod.md")]
@@ -16,6 +20,8 @@ pub mod lighting;
 pub mod paths;
 #[doc = include_str!("projection/mod.md")]
 pub mod projection;
+#[doc = include_str!("random/mod.md")]
+pub mod random;
 #[doc = include_str!("scene_order/mod.md")]
 pub mod scene_order;
 #[doc = include_str!("simulation/mod.md")]

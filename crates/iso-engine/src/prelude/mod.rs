@@ -2,6 +2,7 @@ pub use iso_engine_core::camera::{
     Camera, CameraBounds, CameraLimits, CameraTransform, ScreenSize, camera_transform,
     follow_camera, screen_to_ground, visible_chunks,
 };
+pub use iso_engine_core::footprint::{Collision, Footprint, FootprintAxis};
 pub use iso_engine_core::grid::{
     CHUNK_SIZE, CellMap, ChunkCoord, SpatialIndex, WorldCoord, WorldRect, to_chunk_coord,
 };

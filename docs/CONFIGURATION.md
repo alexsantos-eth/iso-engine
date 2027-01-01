@@ -166,6 +166,34 @@ Use: `ShoreField::with_config`.
 | `reach` | 6 | Longest distance measured, in cells |
 | `edge_cost`, `corner_cost` | 1, 1.414 | Cost of a straight and of a diagonal step |
 
+### Pieces and debris — `debris::DebrisConfig`
+
+Use: its `blast`, `settle`, `pose_at` and `build_pose_at` methods. Lengths are columns and heights are blocks.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `duration_ms`, `fade_at_ms` | 1900, 1300 | When the last piece is gone, and when they start to fade |
+| `min_scale` | 0.55 | Share of its size a piece shrinks to |
+| `gravity` | 22 | Blocks per second squared |
+| `bounce`, `slide` | 0.3, 0.4 | Share of its falling and of its sideways speed kept in a bounce |
+| `speed` | 0.8 to 2.2 | Columns per second the pieces fly out at |
+| `throw`, `throw_per_block` | 2.4 to 4.4, 0.35 | Blocks per second they are thrown up at, and more for each block of height |
+| `scatter` | 0.7 | Widest turn away from straight out, in radians |
+| `fall_step`, `fall_limit` | 1/120, 4 | Seconds of a step over terrain, and of the longest fall |
+| `rest_speed` | 0.9 | Slower than this, a piece stays down |
+| `wall_bounce`, `water_drag` | 0.35, 0.15 | Share of its sideways speed kept against a wall and in water |
+| `build_delay_ms` | 320 | Wait for each block of height when it goes together |
+| `build_fade_in` | 0.35 | Share of its flight a piece takes to appear |
+
+### Units of a model — `debris::ModelUnits`
+
+An argument of `PartsCatalog::parse` and `DebrisConfig::blast`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `per_tile` | 128 | Units along the side of a tile |
+| `per_block` | 85 | Units in a block of height |
+
 ## Not configurable yet
 
 These are compile-time constants, because sizes, keys or files depend on them. The [roadmap](ROADMAP.md) says when

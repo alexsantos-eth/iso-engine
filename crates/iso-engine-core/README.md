@@ -13,12 +13,15 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `camera` | Following, zooming and culling |
 | `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
+| `footprint` | Things of several cells, what they block and how they are drawn |
+| `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received and fire shadows |
 | `water` | Reflections and shore distance |
 | `scene_order` | Draw order and fading of what hides the character |
 | `assets` | Atlas manifest, sprite placement and slicing |
 | `simulation` | Fixed steps from variable frames |
 | `time` | The age of the world and a day with the phases you want |
+| `random` | Chance that repeats with its seed |
 | `det_math` | Trigonometry with the same bits everywhere |
 
 ## Defaults you can change

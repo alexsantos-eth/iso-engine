@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- `footprint`: things that cover several cells, how much of each they block, and the strips their drawing is cut in.
+- `debris`: models that come apart into their pieces, fall over the terrain and go together again, with
+  `DebrisConfig` for every value and `ModelUnits` for the scale of the modelling tool.
+- `random`: `RandomStream`, numbers in order from a seed.
+
 ## 0.2.0
 
 - `time`: a day cycle with any number of phases, each with its length in ticks and on the clock; the world clock; a
