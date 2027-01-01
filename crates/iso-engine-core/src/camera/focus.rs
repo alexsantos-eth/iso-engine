@@ -100,9 +100,7 @@ impl CameraFocus {
         self.rise.is_some()
     }
 
-    /// The level to show for someone at `at`, `elapsed_ms` real milliseconds after the last frame.
-    ///
-    /// With `follows_feet`, for climbs and flights, it goes up with the feet; otherwise jumps do not move it.
+    /// The level to show for someone at `at`, `elapsed_ms` after the last frame; `follows_feet` up in a climb.
     pub fn advance(&mut self, at: &RenderPosition, follows_feet: bool, elapsed_ms: f64) -> f64 {
         let smooth_ms = self.config.smooth_ms;
         let top = at.elevation;

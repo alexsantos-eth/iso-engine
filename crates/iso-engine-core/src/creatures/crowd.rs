@@ -63,7 +63,7 @@ impl<S> Crowd<S> {
 }
 
 impl<S: Species> Crowd<S> {
-    /// Brings in the creatures `born` gives for each new chunk of `live`, lets go of the rest, and says if it changed.
+    /// Brings in those `born` in each new chunk of `live`, lets go of the rest, and says if anyone came or went.
     pub fn sync(
         &mut self,
         live: &[ChunkCoord],

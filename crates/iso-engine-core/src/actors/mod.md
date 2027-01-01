@@ -42,7 +42,7 @@ assert_eq!(hero.feedback.bumps, 1, "and it ran into it");
 
 - `Ground` is the world under its feet: the columns and the `Obstacle`s on each one. An obstacle blocks a square, which
   can be smaller than its column and anywhere on it, and has a base and a height: what is low is jumped over and what is
-  high is walked under.
+  high is walked under. The animals of [`creatures`](crate::creatures) live on the same `Ground`.
 - `Walker` is the state of one actor. Whoever drives it, a player or a rule, sets `walk`, `running` and `jump_held`, and
   calls `WalkerConfig::jump`. `WalkerConfig::step` does the rest.
 - `Walker::render_position` is where to draw it between two ticks. `jump_phase`, `ledge_progress` and
