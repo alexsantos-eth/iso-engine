@@ -15,6 +15,7 @@ assert_eq!(shore.corner(12, 2), SHORE_REACH, "and stops at the reach");
 - `reflection_cells` lists the cells a reflection may touch, and `reflection_piece` cuts it to each, so that it never
   shows on land.
 - `blur_taps` smears a reflection more the deeper it hangs.
+- `Wake` follows a swimmer or a boat and gives the points of the trail it leaves, for a shader to draw.
 - `ShoreField` drives foam and shallow colours. It is measured in cells.
 
 ## Configuration
@@ -22,5 +23,6 @@ assert_eq!(shore.corner(12, 2), SHORE_REACH, "and stops at the reach");
 - `ReflectionConfig` sets how far reflections are followed and how much the water smears them. The free functions use
   `ReflectionConfig::DEFAULT`; call the methods of your own value to change them.
 - `ShoreConfig` sets the reach of the shore and the cost of its steps. Use it with `ShoreField::with_config`.
+- `WakeConfig` sets how long a wake lasts and where it starts. Use it with `Wake::with_config`.
 
-`BLUR_TAPS` is a compile-time value, because it is the length of an array.
+`BLUR_TAPS` and `WAKE_POINTS` are compile-time values, because they are the lengths of arrays.

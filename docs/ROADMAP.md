@@ -19,8 +19,8 @@ A step is done when the code, its tests, its guide and its configuration are her
 | 9 | Tools | Scene testbed with screenshots, map maker, Blender to atlas pipeline, web deployment | |
 
 Step 5 lands in parts: the last pass over the picture, lamps and the performance log came in 0.8; the atlas, its
-sprites and the drawing queue in 0.9. The scene shader with its shadows and the blocks of the ground, and then water with
-particles, follow.
+sprites and the drawing queue in 0.9; the scene shader, which also paints the water, in 0.10. Baked shadows, the blocks
+of the ground, reflections and particles follow.
 
 Step 3 comes before the renderer, which needs entities to be data. Until step 7, a game writes its
 own loop, as the terrain example does.

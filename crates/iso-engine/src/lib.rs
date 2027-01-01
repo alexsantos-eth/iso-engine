@@ -13,5 +13,7 @@ pub mod lights;
 pub mod prelude;
 #[doc = include_str!("presentation/mod.md")]
 pub mod presentation;
+#[doc = include_str!("scene/mod.md")]
+pub mod scene;
 #[doc = include_str!("sprites/mod.md")]
 pub mod sprites;
