@@ -1,14 +1,14 @@
 use crate::grid::WorldCoord;
-use crate::terrain::TerrainMaterial;
+use crate::terrain::{Material, MaterialKind};
 
 /// The sides of a column, in the order the game's contract reads them: +x, +y, -x, -y.
 const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
 /// The side `coord` climbs toward, when the road on it steps up a whole block from a neighbour.
-pub fn stairs_direction(
+pub fn stairs_direction<M: Material>(
     coord: WorldCoord,
     elevation: i32,
-    at: impl Fn(WorldCoord) -> Option<(TerrainMaterial, i32)>,
+    at: impl Fn(WorldCoord) -> Option<(M, i32)>,
 ) -> Option<WorldCoord> {
     SIDES.into_iter().find_map(|(dx, dy)| {
         let neighbour = WorldCoord {
@@ -22,8 +22,8 @@ pub fn stairs_direction(
 }
 
 /// Whether a surface carries the road: its path blocks and the flights between their levels.
-pub fn is_road(material: TerrainMaterial) -> bool {
-    matches!(material, TerrainMaterial::Path | TerrainMaterial::Stairs)
+pub fn is_road<M: Material>(material: M) -> bool {
+    matches!(material.kind(), MaterialKind::Road | MaterialKind::Stairs)
 }
 
 #[cfg(test)]

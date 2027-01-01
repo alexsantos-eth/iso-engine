@@ -10,7 +10,7 @@ shadows, water and a camera that agree with each other.
 cargo run --example terrain
 ```
 
-Move with WASD or the arrow keys, zoom with the wheel, press space for another world.
+Move with WASD or the arrow keys, zoom with the wheel, press space for another world and hold T to make time fly.
 
 ## Status
 

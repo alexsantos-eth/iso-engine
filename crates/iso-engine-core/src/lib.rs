@@ -22,5 +22,7 @@ pub mod scene_order;
 pub mod simulation;
 #[doc = include_str!("terrain/mod.md")]
 pub mod terrain;
+#[doc = include_str!("time/mod.md")]
+pub mod time;
 #[doc = include_str!("water/mod.md")]
 pub mod water;

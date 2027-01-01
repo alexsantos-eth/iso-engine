@@ -1,11 +1,8 @@
 use crate::grid::WorldCoord;
-use crate::terrain::{TerrainMaterial, is_road};
+use crate::terrain::{Material, is_road};
 
 /// The sides of `coord` that host a path, as a four-bit mask matching the path block artwork: bit `1` is +x.
-pub fn connection_mask(
-    coord: WorldCoord,
-    at: impl Fn(WorldCoord) -> Option<TerrainMaterial>,
-) -> u8 {
+pub fn connection_mask<M: Material>(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<M>) -> u8 {
     const SIDES: [(i32, i32, u8); 4] = [(1, 0, 1), (0, 1, 2), (-1, 0, 4), (0, -1, 8)];
     let mut mask = 0u8;
     for (dx, dy, bit) in SIDES {
@@ -21,7 +18,7 @@ pub fn connection_mask(
 }
 
 /// Whether `coord` is part of a road two columns wide: it sits in a square of four road columns.
-pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {
+pub fn is_wide_road<M: Material>(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<M>) -> bool {
     let road = |dx: i32, dy: i32| {
         at(WorldCoord {
             x: coord.x + dx,
@@ -35,9 +32,9 @@ pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<Terrain
 }
 
 /// The sides of `coord` that join a road one column wide: road neighbours that are not part of a wide road.
-pub fn narrow_road_mask(
+pub fn narrow_road_mask<M: Material>(
     coord: WorldCoord,
-    at: impl Fn(WorldCoord) -> Option<TerrainMaterial>,
+    at: impl Fn(WorldCoord) -> Option<M>,
 ) -> u8 {
     const SIDES: [(i32, i32, u8); 4] = [(1, 0, 1), (0, 1, 2), (-1, 0, 4), (0, -1, 8)];
     SIDES

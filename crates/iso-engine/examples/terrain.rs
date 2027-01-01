@@ -1,7 +1,7 @@
-//! A landscape to fly over: seeded terrain, chunk culling, isometric projection and a camera that follows.
+//! A landscape to fly over: seeded terrain, chunk culling, a camera that follows and a day that passes.
 //!
 //! Run it with `cargo run --example terrain`. Move with WASD or the arrow keys, zoom with the wheel and press
-//! space for another world. Set `ISO_ENGINE_SHOT=shot.png` to save the thirtieth frame and quit.
+//! space for another world. Hold T to make time fly. Set `ISO_ENGINE_SHOT=shot.png` to save the thirtieth frame and quit.
 
 use std::collections::HashMap;
 
@@ -27,6 +27,40 @@ const LIMITS: CameraLimits = CameraLimits {
         max_y: 4096.0,
     },
 };
+
+/// The colour the light of a phase gives to the land. The phases, their names and their light are the game's.
+type Light = [f32; 3];
+
+const fn phase(light: Light, ticks: u64, hours: u64) -> DayPhase<Light> {
+    DayPhase {
+        phase: light,
+        ticks,
+        minutes: hours * 60,
+    }
+}
+
+const PHASES: [DayPhase<Light>; 4] = [
+    phase([1.0, 0.86, 0.78], 300, 3),
+    phase([1.0, 1.0, 1.0], 1200, 9),
+    phase([1.0, 0.76, 0.6], 300, 3),
+    phase([0.42, 0.5, 0.78], 600, 9),
+];
+
+/// Two minutes long. The first phase starts with the world, at six in the morning.
+const DAY: DayCycle<Light> = match DayCycle::new(&PHASES, 0, 6 * 60) {
+    Ok(day) => day,
+    Err(_) => panic!("the phases make a day"),
+};
+
+/// The light at `tick`, which fades into the next phase instead of jumping to it.
+fn light_at(tick: u64) -> mq::Color {
+    const FADE: u64 = 100;
+    let now = DAY.at(tick);
+    let next = DAY.phase_at(tick + now.to_change);
+    let left = now.to_change.min(FADE) as f32 / FADE as f32;
+    let [r, g, b] = std::array::from_fn(|i| next[i] + (now.phase[i] - next[i]) * left);
+    mq::Color::new(r, g, b, 1.0)
+}
 
 /// The engine's defaults make gentle land; this game wants hills, so it overrides three of them.
 fn world(seed: u64) -> TerrainGenerator {
@@ -59,7 +93,7 @@ fn quad(corners: [mq::Vec2; 4], color: mq::Color) {
 }
 
 /// Draws the top of a column and the two sides the camera sees, down to its lower neighbours.
-fn draw_column(column: TerrainColumn, view: CameraTransform, drop: [i32; 2]) {
+fn draw_column(column: TerrainColumn, view: CameraTransform, light: mq::Color, drop: [i32; 2]) {
     let (x, y) = (f64::from(column.coord.x), f64::from(column.coord.y));
     let corner = |dx: f64, dy: f64, level: i32| {
         let at = project_block(
@@ -76,7 +110,8 @@ fn draw_column(column: TerrainColumn, view: CameraTransform, drop: [i32; 2]) {
         )
     };
     let top = column.elevation;
-    let tint = color(column.surface);
+    let own = color(column.surface);
+    let tint = mq::Color::new(own.r * light.r, own.g * light.g, own.b * light.b, 1.0);
     let [near, left, right, far] = [
         corner(-0.5, -0.5, top),
         corner(-0.5, 0.5, top),
@@ -97,11 +132,11 @@ fn draw_column(column: TerrainColumn, view: CameraTransform, drop: [i32; 2]) {
             darker(tint, 0.82),
         );
     }
-    let light = 0.88 + 0.03 * top as f32;
+    let height = 0.88 + 0.03 * top as f32;
     let tile = 0.03 * ((column.coord.x + column.coord.y) & 1) as f32;
     quad(
         [near, right, far, left],
-        darker(tint, light.min(1.1) - tile),
+        darker(tint, height.min(1.1) - tile),
     );
 }
 
@@ -121,6 +156,8 @@ async fn main() {
     let mut generator = world(seed);
     let mut chunks: HashMap<ChunkCoord, Vec<TerrainColumn>> = HashMap::new();
     let mut target = GridPoint { x: 0.0, y: 0.0 };
+    let mut clock = WorldClock::new(DAY.ticks_per_day() / 5);
+    let mut stepper = FixedStepper::new(StepperOptions::default()).expect("the defaults are valid");
     let mut camera = Camera {
         x: 0.0,
         y: 0.0,
@@ -137,6 +174,13 @@ async fn main() {
         let step = elapsed_ms * 0.02;
         target.x += (up + right) * step;
         target.y += (up - right) * step;
+        let speed = if mq::is_key_down(mq::KeyCode::T) {
+            20
+        } else {
+            1
+        };
+        let steps = stepper.consume_frame(elapsed_ms);
+        clock.advance(steps * speed).expect("the world is young");
         camera.zoom += f64::from(mq::mouse_wheel().1).clamp(-1.0, 1.0) * 0.1;
         if mq::is_key_pressed(mq::KeyCode::Space) {
             seed += 1;
@@ -167,15 +211,17 @@ async fn main() {
         let mut columns: Vec<TerrainColumn> = chunks.values().flatten().copied().collect();
         columns.sort_by_key(|column| std::cmp::Reverse(column.coord.x + column.coord.y));
 
+        let light = light_at(clock.tick);
         mq::clear_background(mq::Color::from_rgba(37, 52, 70, 255));
         for column in columns {
             let WorldCoord { x, y } = column.coord;
             let drop_to = |x, y| column.elevation - generator.height_at(WorldCoord { x, y });
-            draw_column(column, view, [drop_to(x - 1, y), drop_to(x, y - 1)]);
+            draw_column(column, view, light, [drop_to(x - 1, y), drop_to(x, y - 1)]);
         }
         mq::draw_text(
             format!(
-                "seed {seed}   {} chunks   {} fps",
+                "{}   seed {seed}   {} chunks   {} fps",
+                DAY.clock_time(clock.tick),
                 chunks.len(),
                 mq::get_fps()
             ),
