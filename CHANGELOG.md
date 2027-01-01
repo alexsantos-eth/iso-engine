@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0
+
+- `blocks`: `collect_blocks`, the ground drawn with the artwork of an atlas. A `BlockSet` chooses each block: roads that
+  join, stairs, materials that blend at their corners and patches over a road. `BlockLook` lets a game dress them its own
+  way, and `BlockWorld` describes its land. Water gets its waves, and foam up its banks. `BlockConfig` has every value.
+- `terrain`: `CellPicker` and `look_of`, variants picked one cell at a time.
+- `water`: `WaterCell`, the water on one cell.
+- `lighting`: `ShadeGrid::even`.
+- The `blocks` example.
+
 ## 0.12.0
 
 - `shadows`: `BakedShadows`, the shadows of all that stands, baked chunk by chunk within the time a frame can spare. They

@@ -30,6 +30,7 @@ meet without seams.
   masks use bit `1` for `+x`, `2` for `+y`, `4` for `-x` and `8` for `-y`.
 - `stairs_direction` says which way a road climbs at a column.
 - `NoiseField`, `TintZones` and `VariantPicker` decorate surfaces with patches that are stable for a seed.
+- `CellPicker` rolls a variant for each column on its own, without patches, and `look_of` picks between equal ones.
 - `derive_seed` gives every system its own stream from the world's seed, so adding one does not disturb the others.
 
 ## Configuration

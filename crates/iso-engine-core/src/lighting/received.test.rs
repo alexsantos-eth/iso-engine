@@ -315,3 +315,11 @@ fn a_point_is_shaded_by_the_ground_alone() {
         "over the top of it there is sun again"
     );
 }
+
+#[test]
+fn an_even_lattice_is_as_dark_everywhere() {
+    let grid = ShadeGrid::even(2, 3, 0.4);
+    assert_eq!((grid.columns(), grid.rows()), (2, 3));
+    assert_eq!((grid.at(0, 0), grid.at(2, 3)), (0.4, 0.4));
+    assert!(ShadeGrid::even(1, 1, -1.0).is_clear());
+}

@@ -24,7 +24,8 @@ assert_eq!(shaded(8.5), 0.0, "on its sunny side");
 - **Volumes.** `ShadowVolume` gives an entity a solid shape. `volume_stamp` turns it into a shadow once per light, which
   every chunk then copies.
 - **Sets of volumes.** `ShadowVolumes` finds the volume of a sprite by the name of its artwork.
-- **Received shadows.** `shade_grid` says how dark each corner of a lattice over an upright sprite is.
+- **Received shadows.** `shade_grid` says how dark each corner of a lattice over an upright sprite is. `ShadeGrid::even`
+  makes one as dark everywhere.
 - **Faces.** `terrain_faces` lists the sides of the blocks that show over a lower neighbour, each a `TerrainFace` with its
   material, for `shade_grid` to shade.
 - **Soft spots.** `cast_pieces` is the round shadow under a moving body: an ellipse, sheared away from the light and cut

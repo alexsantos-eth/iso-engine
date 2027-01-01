@@ -1,4 +1,5 @@
 mod appearance;
+mod cell_picker;
 mod columns;
 mod connection_mask;
 mod corner_mask;
@@ -9,6 +10,7 @@ pub mod noise;
 mod stairs;
 
 pub use appearance::*;
+pub use cell_picker::*;
 pub use columns::*;
 pub use connection_mask::*;
 pub use corner_mask::*;

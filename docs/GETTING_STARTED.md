@@ -113,6 +113,21 @@ draw_sorted(&mut atlas, None, &mut queue);
 
 The [forest example](../crates/iso-engine/examples/forest.rs) does it with shadows, smoke and trees you can see through.
 
+## Draw the ground
+
+Give each material its artwork in a `BlockSet`, implement `BlockWorld` for your land and queue the columns on screen, in
+the same queue as the sprites:
+
+```rust
+let blocks = BlockSet::new()
+    .with_plain(BasicMaterial::Cover, grass)
+    .with_plain(BasicMaterial::Shore, sand)
+    .with_blend(BasicMaterial::Cover, BasicMaterial::Shore, grass_to_sand);
+collect_blocks(&world, &blocks, columns, view, screen, &mut queue);
+```
+
+The [blocks example](../crates/iso-engine/examples/blocks.rs) has roads, stairs and water too.
+
 ## Light it
 
 Load a `SceneMaterial`, tell it the light and the water of the frame, and draw the queue with it:

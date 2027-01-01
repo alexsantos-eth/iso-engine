@@ -5,6 +5,8 @@
 pub use iso_engine_core::*;
 pub use macroquad;
 
+#[doc = include_str!("blocks/mod.md")]
+pub mod blocks;
 #[doc = include_str!("gpu/mod.md")]
 pub mod gpu;
 #[doc = include_str!("lights/mod.md")]
