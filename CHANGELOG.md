@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- `creatures`: animals that wander near their home, rest, hop, climb, flee and make way. A `Species` of the game says how
+  with `WanderConfig`; `BirthRule` decides where they are born and `Crowd` keeps those of the live chunks.
+- `camera`: `CameraFocus`, the level a camera looks at as it follows someone up and down the land.
+- The `walk` example has hens.
+
 ## 0.6.0
 
 - `actors`: `Walker`, an actor that walks, runs, jumps, takes stairs, climbs ledges, bumps into things and never gets
