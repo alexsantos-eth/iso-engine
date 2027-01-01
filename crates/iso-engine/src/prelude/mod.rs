@@ -11,5 +11,7 @@ pub use iso_engine_core::projection::{
 pub use iso_engine_core::scene_order::{DrawKey, compare_draw_keys, get_draw_depth};
 pub use iso_engine_core::simulation::{FixedStepper, StepperOptions};
 pub use iso_engine_core::terrain::{
-    TerrainColumn, TerrainConfig, TerrainGenerator, TerrainMaterial,
+    LandSurfaces, Material, MaterialKind, TerrainColumn, TerrainConfig, TerrainGenerator,
+    TerrainMaterial,
 };
+pub use iso_engine_core::time::{DayCycle, DayPhase, WorldClock};

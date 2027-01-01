@@ -36,5 +36,48 @@ meet without seams.
   Invalid values are rejected when the generator is built.
 - `VariantConfig` sets how surface variants clump together. Use it with `VariantPicker::with_config`.
 
-`TerrainMaterial` is still a closed list. Letting a game declare its own materials is on the
-[roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md).
+## Your own materials
+
+`TerrainMaterial` is a ready set: water, sand, ground, grass, path, stairs and ice. A game with other materials writes
+its own enum and says how the engine must treat each one:
+
+```rust
+use iso_engine_core::terrain::{
+    LandSurfaces, Material, MaterialKind, TerrainConfig, TerrainGenerator,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rock {
+    Lava,
+    Ash,
+    Basalt,
+    Moss,
+}
+
+impl Material for Rock {
+    fn kind(self) -> MaterialKind {
+        match self {
+            Rock::Lava => MaterialKind::Liquid,
+            _ => MaterialKind::Solid,
+        }
+    }
+
+    fn below(self) -> Self {
+        match self {
+            Rock::Lava => Rock::Lava,
+            _ => Rock::Basalt,
+        }
+    }
+}
+
+let surfaces = LandSurfaces {
+    water: Rock::Lava,
+    shore: Rock::Ash,
+    bare: Rock::Basalt,
+    cover: Rock::Moss,
+};
+let volcano = TerrainGenerator::with_surfaces(TerrainConfig::default(), surfaces).unwrap();
+```
+
+`TerrainColumn`, `TerrainBlock`, the masks and the roads work with any `Material`. Its `kind` decides the rules: nobody
+walks on a `Liquid`, and a `Road` or `Stairs` joins the roads beside it.

@@ -29,4 +29,7 @@ assert!(path.iter().all(|&cell| !wall(cell)));
   cells and steps taller than a block.
 - `pave` turns marked columns into road, and `place_stairs` puts a flight of steps wherever a road climbs one block.
 
+`connect_roads_with`, `pave_with` and `place_stairs_with` lay roads made of the game's own
+[materials](crate::terrain::Material).
+
 Roads are never laid on their own: a game that does not call these functions has none.

@@ -36,6 +36,31 @@ Use: `TerrainGenerator::new(config)`, which rejects invalid values.
 | `ground_scale` | 12 | Size of those patches, in columns |
 | `water_level` | −1 | Elevation of all water |
 
+### Materials — `terrain::LandSurfaces`, `terrain::RoadSurfaces`
+
+Use: `TerrainGenerator::with_surfaces`, `connect_roads_with`, `pave_with`, `place_stairs_with`. Any type that implements
+`terrain::Material` will do.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `water`, `shore` | water, sand | Below and at elevation 0 |
+| `bare`, `cover` | ground, grass | Bare patches, and all other land |
+| `road`, `stairs` | path, stairs | Level road, and where it climbs |
+
+### Day — `time::DayCycle`
+
+Use: `DayCycle::new(phases, first_tick, first_minute)`, which rejects phases that do not add up to 24 hours.
+
+| Value | Default | Meaning |
+| --- | --- | --- |
+| `phases` | day, night | Name, ticks and clock minutes of each phase |
+| day | 19,500 ticks, 15 hours | From 6:00 to 21:00 |
+| night | 4,500 ticks, 9 hours | From 21:00 to 6:00 |
+| `first_tick` | 6,000 | Tick of the day the first phase starts at |
+| `first_minute` | 360 | What the clock shows then |
+
+`WorldClock::default()` starts at tick 6,000; `WorldClock::new` starts anywhere.
+
 ### Surface variants — `terrain::VariantConfig`
 
 Use: `VariantPicker::with_config`.

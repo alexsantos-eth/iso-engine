@@ -11,13 +11,14 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `grid` | Typed coordinates, chunks and spatial containers |
 | `projection` | Ground to screen and back |
 | `camera` | Following, zooming and culling |
-| `terrain` | Seeded landscapes, tile masks and surface variation |
+| `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
 | `lighting` | Baked, received and fire shadows |
 | `water` | Reflections and shore distance |
 | `scene_order` | Draw order and fading of what hides the character |
 | `assets` | Atlas manifest, sprite placement and slicing |
 | `simulation` | Fixed steps from variable frames |
+| `time` | The age of the world and a day with the phases you want |
 | `det_math` | Trigonometry with the same bits everywhere |
 
 ## Defaults you can change

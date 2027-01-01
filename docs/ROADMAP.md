@@ -9,16 +9,16 @@ A step is done when the code, its tests, its guide and its configuration are her
 | # | Step | Brings | Status |
 | ---: | --- | --- | --- |
 | 1 | Core | Grid, projection, terrain, paths, shadows, water, draw order, atlas data, camera, fixed step | Done |
-| 2 | Day and materials as data | A day cycle with any number of phases; terrain materials and their tiles declared by the game | |
+| 2 | Day and materials as data | A day cycle with any number of phases; terrain materials declared by the game | Done |
 | 3 | World | Chunk manager with a configurable budget and chunk size, entities of several cells, pieces and debris, biomes, wave function collapse | |
 | 4 | Actors | Walking, jumping and collisions, camera focus, animal behaviour as a mechanism | |
-| 5 | Renderer | Scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | |
+| 5 | Renderer | Tiles of each material, scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | |
 | 6 | Devices | Keyboard with rebinding, touch stick, sound, saves, loading, languages | |
 | 7 | Game | A `Game` trait and one `EngineConfig` with every default; a complete small game as example | |
 | 8 | Ready-made systems | Inventory, building, minimap and compass, on-screen guide, villages and roads (off until asked for) | |
 | 9 | Tools | Scene testbed with screenshots, map maker, Blender to atlas pipeline, web deployment | |
 
-Steps 2 and 3 come first because the renderer needs materials and entities to be data. Until step 7, a game writes its
+Step 3 comes before the renderer, which needs entities to be data. Until step 7, a game writes its
 own loop, as the terrain example does.
 
 ## What stays in the game

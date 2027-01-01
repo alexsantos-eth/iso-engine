@@ -1,4 +1,5 @@
-use super::columns::{TerrainColumn, TerrainMaterial};
+use super::columns::TerrainColumn;
+use super::material::{LandSurfaces, Material, TerrainMaterial};
 use super::noise::value_noise;
 use crate::grid::{ChunkCoord, WorldCoord, chunk_rect};
 
@@ -79,15 +80,27 @@ impl TerrainConfig {
 
 /// Draws the landscape of a seed, any column in any order.
 #[derive(Clone, Debug)]
-pub struct TerrainGenerator {
+pub struct TerrainGenerator<M = TerrainMaterial> {
     config: TerrainConfig,
+    surfaces: LandSurfaces<M>,
 }
 
 impl TerrainGenerator {
-    /// A generator for a valid `config`.
+    /// A generator for a valid `config`, laying the engine's own materials.
     pub fn new(config: TerrainConfig) -> Result<Self, InvalidTerrainConfig> {
+        Self::with_surfaces(config, LandSurfaces::DEFAULT)
+    }
+}
+
+impl<M: Material> TerrainGenerator<M> {
+    /// A generator for a valid `config`, laying the game's own materials.
+    pub fn with_surfaces(
+        config: TerrainConfig,
+        surfaces: LandSurfaces<M>,
+    ) -> Result<Self, InvalidTerrainConfig> {
         Ok(Self {
             config: config.validate()?,
+            surfaces,
         })
     }
 
@@ -118,10 +131,10 @@ impl TerrainGenerator {
     }
 
     /// The column at `coord`: its height, its surface and whether it can be walked.
-    pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn {
+    pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn<M> {
         let elevation = self.height_at(coord);
         let surface = if elevation < 0 {
-            TerrainMaterial::Water
+            self.surfaces.water
         } else if elevation == 0
             || (elevation == 1
                 && [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().any(|(dx, dy)| {
@@ -131,7 +144,7 @@ impl TerrainGenerator {
                     }) < 0
                 }))
         {
-            TerrainMaterial::Sand
+            self.surfaces.shore
         } else if value_noise(
             self.config.seed ^ 0x70fa_c41e_392b_9d68,
             f64::from(coord.x),
@@ -139,20 +152,15 @@ impl TerrainGenerator {
             self.config.ground_scale,
         ) > self.config.ground_threshold
         {
-            TerrainMaterial::Ground
+            self.surfaces.bare
         } else {
-            TerrainMaterial::Grass
+            self.surfaces.cover
         };
-        TerrainColumn {
-            coord,
-            elevation,
-            surface,
-            walkable: surface != TerrainMaterial::Water,
-        }
+        TerrainColumn::new(coord, elevation, surface)
     }
 
     /// Columns in x-major order, including chunk boundaries and signed coordinates.
-    pub fn generate_chunk(&self, chunk: ChunkCoord) -> Vec<TerrainColumn> {
+    pub fn generate_chunk(&self, chunk: ChunkCoord) -> Vec<TerrainColumn<M>> {
         let rect = chunk_rect(chunk);
         let mut columns = Vec::with_capacity(32 * 32);
         for x in rect.min_x..=rect.max_x {
@@ -165,21 +173,16 @@ impl TerrainGenerator {
 }
 
 /// A chunk of flat columns at one level, all of the same surface: the ground the maker starts from, laid out.
-pub fn flat_chunk(
+pub fn flat_chunk<M: Material>(
     chunk: ChunkCoord,
     elevation: i32,
-    surface: TerrainMaterial,
-) -> Vec<TerrainColumn> {
+    surface: M,
+) -> Vec<TerrainColumn<M>> {
     let rect = chunk_rect(chunk);
     let mut columns = Vec::with_capacity(32 * 32);
     for x in rect.min_x..=rect.max_x {
         for y in rect.min_y..=rect.max_y {
-            columns.push(TerrainColumn {
-                coord: WorldCoord { x, y },
-                elevation,
-                surface,
-                walkable: surface != TerrainMaterial::Water,
-            });
+            columns.push(TerrainColumn::new(WorldCoord { x, y }, elevation, surface));
         }
     }
     columns

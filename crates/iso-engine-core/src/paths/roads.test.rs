@@ -279,3 +279,68 @@ fn the_main_road_only_widens_on_level_ground_so_no_flights_run_side_by_side() {
     assert!(widened(1) && widened(2) && widened(6) && widened(7));
     assert!(!widened(4) && !widened(5), "the step up stays one wide");
 }
+
+#[test]
+fn a_game_paves_with_its_own_materials() {
+    use crate::terrain::{Material, MaterialKind, RoadSurfaces};
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Station {
+        Void,
+        Deck,
+        Rail,
+        Lift,
+    }
+
+    impl Material for Station {
+        fn kind(self) -> MaterialKind {
+            match self {
+                Self::Void => MaterialKind::Liquid,
+                Self::Deck => MaterialKind::Solid,
+                Self::Rail => MaterialKind::Road,
+                Self::Lift => MaterialKind::Stairs,
+            }
+        }
+
+        fn below(self) -> Self {
+            self
+        }
+    }
+
+    let surfaces = RoadSurfaces {
+        road: Station::Rail,
+        stairs: Station::Lift,
+    };
+    let strip = |levels: [(i32, Station); 4]| -> Vec<TerrainColumn<Station>> {
+        levels
+            .into_iter()
+            .enumerate()
+            .map(|(x, (elevation, surface))| {
+                TerrainColumn::new(WorldCoord { x: x as i32, y: 0 }, elevation, surface)
+            })
+            .collect()
+    };
+    let tops = |columns: &[TerrainColumn<Station>]| -> Vec<Station> {
+        columns.iter().map(|column| column.surface).collect()
+    };
+
+    let mut columns = strip([
+        (1, Station::Deck),
+        (1, Station::Deck),
+        (2, Station::Deck),
+        (0, Station::Void),
+    ]);
+    assert_eq!(pave_with(surfaces, &mut columns, &[true; 4]), 3);
+    assert_eq!(
+        tops(&columns),
+        [Station::Rail, Station::Rail, Station::Lift, Station::Void]
+    );
+
+    let mut columns = strip([(1, Station::Deck); 4]);
+    let ends = [0, 3].map(|x| {
+        let cell = WorldCoord { x, y: 0 };
+        RoadConnector::new(cell, [cell])
+    });
+    assert_eq!(connect_roads_with(surfaces, &mut columns, &ends, &[]), 2);
+    assert_eq!(tops(&columns), [Station::Rail; 4]);
+}

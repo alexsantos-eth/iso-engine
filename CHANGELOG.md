@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- `time`: a day cycle with any number of phases, each with its length in ticks and on the clock; the world clock; a
+  round dial. `lighting::PhaseLight` holds the sun of a phase.
+- `terrain`: a game can declare its own materials with the `Material` trait. `TerrainColumn`, `TerrainBlock`,
+  `TerrainGenerator`, `TerrainFace`, the masks and the roads take any of them, and `TerrainMaterial` is the default.
+- `paths`: `connect_roads_with`, `pave_with` and `place_stairs_with` take the materials of the road.
+- The terrain example has dawns and nights.
+
+Nothing that used `TerrainMaterial` has to change.
+
 ## 0.1.0
 
 First version, taken out of Armada.

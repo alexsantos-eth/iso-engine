@@ -2,7 +2,9 @@ use std::collections::{HashMap, HashSet};
 
 use crate::grid::{WorldCoord, WorldRect};
 use crate::paths::find_path;
-use crate::terrain::{TerrainColumn, TerrainMaterial, stairs_direction};
+use crate::terrain::{
+    Material, MaterialKind, RoadSurfaces, TerrainColumn, is_road, stairs_direction,
+};
 
 /// One structure that needs one of its free neighbouring cells connected to the road network.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,6 +37,16 @@ pub fn connect_roads(
     connectors: &[RoadConnector],
     occupied: &[WorldCoord],
 ) -> usize {
+    connect_roads_with(RoadSurfaces::DEFAULT, columns, connectors, occupied)
+}
+
+/// [`connect_roads`] laid with the materials of `surfaces`.
+pub fn connect_roads_with<M: Material>(
+    surfaces: RoadSurfaces<M>,
+    columns: &mut [TerrainColumn<M>],
+    connectors: &[RoadConnector],
+    occupied: &[WorldCoord],
+) -> usize {
     let Some(area) = area_of(columns) else {
         return 0;
     };
@@ -48,12 +60,7 @@ pub fn connect_roads(
     connectors.sort_by_key(|connector| (connector.anchor.y, connector.anchor.x));
     let mut network: HashSet<WorldCoord> = columns
         .iter()
-        .filter(|column| {
-            matches!(
-                column.surface,
-                TerrainMaterial::Path | TerrainMaterial::Stairs
-            )
-        })
+        .filter(|column| is_road(column.surface))
         .map(|column| column.coord)
         .collect();
     let mut connected = 0;
@@ -90,33 +97,42 @@ pub fn connect_roads(
         };
         for cell in path {
             let index = indices[&cell];
-            columns[index].surface = TerrainMaterial::Path;
+            columns[index].surface = surfaces.road;
             columns[index].walkable = true;
             network.insert(cell);
         }
         connected += 1;
     }
-    place_stairs(columns);
+    place_stairs_with(surfaces.stairs, columns);
     connected
 }
 
 /// Paves every land column `streets` marks, in column order, and lays the stairs its climbs need.
 pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
+    pave_with(RoadSurfaces::DEFAULT, columns, streets)
+}
+
+/// [`pave`] laid with the materials of `surfaces`.
+pub fn pave_with<M: Material>(
+    surfaces: RoadSurfaces<M>,
+    columns: &mut [TerrainColumn<M>],
+    streets: &[bool],
+) -> usize {
     let mut paved = 0;
     for (column, &street) in columns.iter_mut().zip(streets) {
-        if !street || !column.walkable || column.surface == TerrainMaterial::Water {
+        if !street || !column.walkable || column.surface.kind() == MaterialKind::Liquid {
             continue;
         }
-        column.surface = TerrainMaterial::Path;
+        column.surface = surfaces.road;
         paved += 1;
     }
-    place_stairs(columns);
+    place_stairs_with(surfaces.stairs, columns);
     paved
 }
 
 /// Keeps of the main road's extra columns only those on level ground: the cell, the street cell it widens.
-pub fn level_widenings(
-    columns: &[TerrainColumn],
+pub fn level_widenings<M>(
+    columns: &[TerrainColumn<M>],
     streets: &[bool],
     widenings: &[bool],
 ) -> Vec<bool> {
@@ -156,6 +172,11 @@ pub fn level_widenings(
 
 /// Turns the road blocks that stand one level over the road beside them into flights of stairs.
 pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
+    place_stairs_with(RoadSurfaces::DEFAULT.stairs, columns)
+}
+
+/// [`place_stairs`] with flights made of `stairs`.
+pub fn place_stairs_with<M: Material>(stairs: M, columns: &mut [TerrainColumn<M>]) -> usize {
     let roads: HashMap<_, _> = columns
         .iter()
         .map(|column| (column.coord, (column.surface, column.elevation)))
@@ -163,7 +184,7 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     let mut candidates: Vec<(usize, WorldCoord)> = columns
         .iter()
         .enumerate()
-        .filter(|(_, column)| column.surface == TerrainMaterial::Path)
+        .filter(|(_, column)| column.surface.kind() == MaterialKind::Road)
         .filter_map(|(index, column)| {
             stairs_direction(column.coord, column.elevation, |at| roads.get(&at).copied())
                 .map(|direction| (index, direction))
@@ -172,7 +193,7 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     candidates.sort_by_key(|&(index, _)| (columns[index].coord.x, columns[index].coord.y));
     let mut axes: HashMap<WorldCoord, bool> = columns
         .iter()
-        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .filter(|column| column.surface.kind() == MaterialKind::Stairs)
         .filter_map(|column| {
             stairs_direction(column.coord, column.elevation, |at| roads.get(&at).copied())
                 .map(|direction| (column.coord, direction.x != 0))
@@ -198,13 +219,13 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
             continue;
         }
         axes.insert(coord, along_x);
-        columns[index].surface = TerrainMaterial::Stairs;
+        columns[index].surface = stairs;
         laid += 1;
     }
     laid
 }
 
-fn area_of(columns: &[TerrainColumn]) -> Option<WorldRect> {
+fn area_of<M>(columns: &[TerrainColumn<M>]) -> Option<WorldRect> {
     let first = columns.first()?.coord;
     Some(columns.iter().skip(1).fold(
         WorldRect {
@@ -222,10 +243,10 @@ fn area_of(columns: &[TerrainColumn]) -> Option<WorldRect> {
     ))
 }
 
-fn is_open(
+fn is_open<M: Material>(
     cell: WorldCoord,
     from: Option<WorldCoord>,
-    columns: &[TerrainColumn],
+    columns: &[TerrainColumn<M>],
     indices: &HashMap<WorldCoord, usize>,
     occupied: &HashSet<WorldCoord>,
 ) -> bool {
@@ -236,7 +257,7 @@ fn is_open(
         return false;
     };
     let column = columns[index];
-    if !column.walkable || column.surface == TerrainMaterial::Water {
+    if !column.walkable || column.surface.kind() == MaterialKind::Liquid {
         return false;
     }
     from.is_none_or(|from| {

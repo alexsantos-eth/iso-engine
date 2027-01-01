@@ -11,7 +11,7 @@ pub enum FaceAxis {
 
 /// One exposed vertical slab of ground, a block tall at most.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct TerrainFace {
+pub struct TerrainFace<M = TerrainMaterial> {
     /// World `x` of the column.
     pub x: i32,
     /// World `y` of the column.
@@ -23,10 +23,10 @@ pub struct TerrainFace {
     /// Lower edge, in blocks.
     pub bottom: f64,
     /// What the block is made of.
-    pub material: TerrainMaterial,
+    pub material: M,
 }
 
-impl TerrainFace {
+impl<M> TerrainFace<M> {
     /// The world point `along` of the way across the face and `down` of the way down it.
     pub fn point(&self, along: f64, down: f64) -> (f64, f64, f64) {
         let (x, y) = (f64::from(self.x), f64::from(self.y));
@@ -39,11 +39,11 @@ impl TerrainFace {
 }
 
 /// Every exposed face of `columns`, towards the camera only, split at block boundaries.
-pub fn terrain_faces(
-    columns: impl IntoIterator<Item = (i32, i32, f64, TerrainMaterial)>,
+pub fn terrain_faces<M: Copy>(
+    columns: impl IntoIterator<Item = (i32, i32, f64, M)>,
     level_at: impl Fn(i32, i32) -> Option<f64>,
     floor: f64,
-) -> Vec<TerrainFace> {
+) -> Vec<TerrainFace<M>> {
     let mut faces = Vec::new();
     for (x, y, top, material) in columns {
         for axis in [FaceAxis::X, FaceAxis::Y] {
