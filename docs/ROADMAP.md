@@ -11,7 +11,7 @@ A step is done when the code, its tests, its guide and its configuration are her
 | 1 | Core | Grid, projection, terrain, paths, shadows, water, draw order, atlas data, camera, fixed step | Done |
 | 2 | Day and materials as data | A day cycle with any number of phases; terrain materials declared by the game | Done |
 | 3 | World | Entities of several cells, pieces and debris; biomes and wave function collapse; chunk manager with a configurable budget and chunk size; saves of the world | Done |
-| 4 | Actors | Walking, jumping and collisions, camera focus, animal behaviour as a mechanism | |
+| 4 | Actors | Walking, jumping and collisions (done); camera focus; animal behaviour as a mechanism | In progress |
 | 5 | Renderer | Tiles of each material, scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | |
 | 6 | Devices | Keyboard with rebinding, touch stick, sound, files for the saves, loading, languages | |
 | 7 | Game | A `Game` trait and one `EngineConfig` with every default; a complete small game as example | |

@@ -121,3 +121,9 @@ fn the_defaults_are_the_engines_own_materials() {
     assert_eq!(RoadSurfaces::default(), RoadSurfaces::DEFAULT);
     assert_eq!(RoadSurfaces::DEFAULT.stairs, TerrainMaterial::Stairs);
 }
+
+#[test]
+fn only_ice_is_slippery() {
+    assert_eq!(TerrainMaterial::Ice.grip(), 0.2);
+    assert_eq!(TerrainMaterial::Grass.grip(), 1.0);
+}

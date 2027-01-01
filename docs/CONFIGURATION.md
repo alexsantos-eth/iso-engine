@@ -224,6 +224,40 @@ Use: its `save` and `parse` methods, and `ChunkArchive::snapshot_with`.
 | `version` | 1 | Raise it when old saves can no longer be read |
 | `grid` | 32 columns a side | The chunks of the world |
 
+### Actors — `actors::WalkerConfig`
+
+Use: its `spawn`, `jump` and `step` methods; `step_walker` uses the defaults. `grip` belongs to each material, or to
+`Ground::grip_on`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `walk_speed`, `run_speed` | 3, 4 | Columns per second |
+| `ground_accel`, `ground_brake` | 0.05, 0.03 | Columns per tick gained and lost each tick on the ground |
+| `air_accel`, `air_brake` | 0.04, 0.025 | The same in the air |
+| `corner_nudge` | 0.04 | Widest sideways step to clear a small corner |
+| `body.radius`, `body.height` | 0.2, 0.6 | Half its side, in columns, and its height, in blocks |
+| `body.max_climb` | 1 | Most blocks it goes up or down between two columns |
+| `body.step_height` | 0.25 | Blocks it goes up without climbing |
+| `body.climbs_ledges` | no | Whether it pulls itself up ledges; if not, it needs stairs or a jump |
+| `body.wades` | no | Whether it walks into liquids; if not, the shore is a wall |
+| `jump.height`, `jump.ticks` | 0.85, 10 | Blocks and ticks of a jump; they set the gravity too |
+| `jump.cut` | 0.6 | Share of the take-off speed kept once the key is released |
+| `jump.air_jumps` | 1 | Jumps in the air |
+| `jump.buffer_ticks`, `jump.coyote_ticks` | 2, 2 | How early before landing and how late after an edge a press works |
+| `jump.max_fall_speed` | 0.6 | Blocks per tick |
+| `jump.takeoff_ticks`, `jump.landing_ticks` | 2, 3 | Length of those poses |
+| `stairs.ticks`, `stairs.steps` | 16, 4 | Ticks of a flight and its treads |
+| `stairs.reach`, `stairs.descent_share` | 0.95, 0.2 | How much of the block the way up crosses, and where the way down starts |
+| `stairs.lift_share`, `stairs.hop` | 0.6, 0.08 | How each tread is taken |
+| `stairs.align_share` | 0.4 | Share of the flight in which it moves to the middle |
+| `ledge.ticks`, `ledge.rise_share`, `ledge.reach` | 12, 0.7, 0.25 | Ticks of a climb, the share that goes up and how far past the edge it ends |
+| `bump.restitution` | 0.9 | Share of its speed it is thrown back with; 0 turns bumps off |
+| `bump.min_impact`, `bump.max_push` | 0.06, 0.3 | Slowest bump and hardest push, in columns per tick |
+| `bump.decay`, `bump.rest` | 0.5, 0.01 | How the push dies |
+| `bump.cooldown_ticks` | 12 | Ticks before the next one |
+| `rescue.drop` | 2 | Blocks under the last ground at which a fall ends there |
+| `rescue.boxed_ticks` | 30 | Ticks trapped before it returns to where it jumped |
+
 ### Pieces and debris — `debris::DebrisConfig`
 
 Use: its `blast`, `settle`, `pose_at` and `build_pose_at` methods. Lengths are columns and heights are blocks.

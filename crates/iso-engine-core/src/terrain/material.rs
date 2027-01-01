@@ -23,6 +23,11 @@ pub trait Material: Copy + Eq + std::fmt::Debug {
     fn bears_entities(self) -> bool {
         self.kind() != MaterialKind::Stairs
     }
+
+    /// Share of its acceleration and braking an actor keeps on it: under `1` it is slippery.
+    fn grip(self) -> f64 {
+        1.0
+    }
 }
 
 /// The materials the generator lays, by the place they take in the landscape.
@@ -93,6 +98,13 @@ impl Material for TerrainMaterial {
 
     fn bears_entities(self) -> bool {
         Self::bears_entities(self)
+    }
+
+    fn grip(self) -> f64 {
+        match self {
+            Self::Ice => 0.2,
+            _ => 1.0,
+        }
     }
 }
 
