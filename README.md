@@ -18,10 +18,14 @@ Move with WASD or the arrow keys, zoom with the wheel, press space for another w
 
 `cargo run --example night` lights campfires and blurs what is far. Press space for the next phase of the day.
 
+![A forest where a tree turns see-through to show who is behind it](docs/images/forest-example.png)
+
+`cargo run --example forest` draws sprites from an atlas, with shadows and smoke. Trees let you see who is behind them.
+
 ## Status
 
-Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the last
-pass over the picture have landed; the rest of the renderer, input, audio and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`), sprites
+and the last pass over the picture have landed; the rest of the renderer, input, audio and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

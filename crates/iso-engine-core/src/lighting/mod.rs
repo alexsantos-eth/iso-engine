@@ -1,4 +1,5 @@
 mod bake;
+mod ellipse;
 mod faces;
 mod fire;
 mod patch;
@@ -9,6 +10,7 @@ mod terrain;
 mod volume;
 
 pub use bake::*;
+pub use ellipse::*;
 pub use faces::*;
 pub use fire::*;
 pub use patch::*;

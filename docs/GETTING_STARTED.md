@@ -101,6 +101,18 @@ The [walk example](../crates/iso-engine/examples/walk.rs) is a character you can
 
 The [terrain example](../crates/iso-engine/examples/terrain.rs) puts all of this together in one file.
 
+## Draw it with sprites
+
+Load the atlas and its manifest in a `SpriteAtlas`, queue what there is to see and draw it in one call:
+
+```rust
+let (frame, layout) = atlas.standing("/trees/oak.png", ground, tile_width).expect("it is in the atlas");
+queue.push(SpriteDraw::whole(scene_key(x, y, elevation, 3, tile_height), ATLAS_TEXTURE, frame, layout));
+draw_sorted(&mut atlas, None, &mut queue);
+```
+
+The [forest example](../crates/iso-engine/examples/forest.rs) does it with shadows, smoke and trees you can see through.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

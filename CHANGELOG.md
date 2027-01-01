@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- `sprites`: `SpriteAtlas`, the textures of an atlas and the lookup of its sprites and sheets; `SpriteDraw` and
+  `draw_sorted`, the queue for sprites, shadows, water, particles and light; `draw_depth`, the same queue as depths.
+  `SpriteConfig` has every value and `sprites::marks` what each vertex tells a scene shader.
+- `lighting`: `cast_pieces` and `ground_diamonds`, the soft round shadow under a moving body.
+- `projection`: `VoxelFaces` and `voxel_faces`, a small block on the screen.
+- The `forest` example.
+
 ## 0.8.0
 
 - `presentation`: the scene on a texture and one last pass over it. `PhaseGrade` is the colour of a phase, and
