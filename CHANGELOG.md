@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- `biomes`: regions of the world from the game's own biomes, with the groves of each one, and `Patches` such as lakes.
+- `wfc`: wave function collapse that fills a chunk with the game's own things, by weights, caps, families and clumps,
+  at once or in steps.
+
 ## 0.3.0
 
 - `footprint`: things that cover several cells, how much of each they block, and the strips their drawing is cut in.

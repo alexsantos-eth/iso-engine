@@ -10,7 +10,7 @@ A step is done when the code, its tests, its guide and its configuration are her
 | ---: | --- | --- | --- |
 | 1 | Core | Grid, projection, terrain, paths, shadows, water, draw order, atlas data, camera, fixed step | Done |
 | 2 | Day and materials as data | A day cycle with any number of phases; terrain materials declared by the game | Done |
-| 3 | World | Entities of several cells, pieces and debris (here since 0.3.0); biomes and wave function collapse; chunk manager with a configurable budget and chunk size | In progress |
+| 3 | World | Entities of several cells, pieces and debris (here since 0.3.0); biomes and wave function collapse (here since 0.4.0); chunk manager with a configurable budget and chunk size | In progress |
 | 4 | Actors | Walking, jumping and collisions, camera focus, animal behaviour as a mechanism | |
 | 5 | Renderer | Tiles of each material, scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | |
 | 6 | Devices | Keyboard with rebinding, touch stick, sound, saves, loading, languages | |

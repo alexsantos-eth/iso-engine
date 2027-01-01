@@ -166,6 +166,36 @@ Use: `ShoreField::with_config`.
 | `reach` | 6 | Longest distance measured, in cells |
 | `edge_cost`, `corner_cost` | 1, 1.414 | Cost of a straight and of a diagonal step |
 
+### Biomes — `biomes::BiomeConfig`
+
+Use: `WorldBiomes::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `region_scale` | 200 | About the width of a region, in columns |
+| `region_detail` | 0 | Share of fine noise, which roughens the borders |
+| `groves` | `VariantConfig::DEFAULT` | How the species of a biome gather |
+
+### Patches — `biomes::PatchConfig`
+
+An argument of `Patches::new`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `scale` | 10 | About the width of a patch, in columns |
+| `detail` | 0.35 | Share of fine noise, which roughens the edges |
+| `share` | 0.16 | Share of the columns they cover |
+
+### Wave function collapse — `wfc::WfcConfig`
+
+Use: the `config` field of `WfcInput`. What grows, and how often, is in `WfcRules`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `same_kind_gap` | 1 | Cells kept free between two things of the same kind |
+| `cluster_edge` | 0.12 | How softly a clump ends, in units of noise |
+| `cells_per_step` | 16 | Cells decided in each `advance` |
+
 ### Pieces and debris — `debris::DebrisConfig`
 
 Use: its `blast`, `settle`, `pose_at` and `build_pose_at` methods. Lengths are columns and heights are blocks.
