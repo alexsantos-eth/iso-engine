@@ -9,10 +9,11 @@ use iso_engine::assets::{
 };
 use iso_engine::macroquad::prelude as mq;
 use iso_engine::prelude::*;
+use iso_engine::reflections::{Reflected, ReflectionSprite, ReflectionStyle, push_reflection};
 use iso_engine::scene::{CloudShadows, SceneConfig, SceneLight, SceneMaterial, SceneWater};
 use iso_engine::scene_order::scene_key;
 use iso_engine::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteConfig, SpriteDraw, draw_sorted};
-use iso_engine::water::{ShoreField, Wake};
+use iso_engine::water::{ShoreField, Wake, WaterCell};
 
 mod land;
 use land::{LIMITS, TILE, draw_column};
@@ -272,6 +273,23 @@ async fn main() {
         mq::clear_background(mq::Color::from_rgba(37, 52, 70, 255));
         let at = place(boat.x, boat.y);
         let row = (boat.x + boat.y).floor() as i32 - 1;
+        let layout = ink_layout(at, BOAT_INK, TILE.tile_width * view.scale);
+        let sailing = ReflectionSprite {
+            texture: ATLAS_TEXTURE,
+            frame: SAIL_BOAT,
+            layout,
+            feet: at,
+            elevation: f64::from(WATER),
+            lift: 0.0,
+        };
+        // Here the middle of a cell is a whole number, and not its near corner, so this starts half a cell nearer.
+        let corners = ProjectionConfig {
+            tile_width: TILE.tile_width * view.scale,
+            tile_height: TILE.tile_height * view.scale,
+            elevation_step: TILE.elevation_step.map(|step| step * view.scale),
+            origin_x: view.x,
+            origin_y: view.y + TILE.tile_height * view.scale / 2.0,
+        };
         // From the farthest row to the nearest: the banks in front cover the water behind them.
         for depth in (-2 * WORLD..=2 * WORLD).rev() {
             let mut queue = Vec::new();
@@ -304,8 +322,25 @@ async fn main() {
             }
             let material = scene.as_ref().map(SceneMaterial::material);
             draw_sorted(&mut atlas, material, &mut queue);
+            queue.clear();
+            // Only the water of this row, so that the next one covers what hangs past it.
+            let water_at = |x, y| {
+                (x + y == depth && is_water(x, y)).then(|| WaterCell {
+                    level: f64::from(WATER),
+                    elevation: f64::from(WATER),
+                    shore: shore.corners(x, y),
+                })
+            };
+            let art = (&sailing, Reflected::Standing);
+            push_reflection(
+                &ReflectionStyle::DEFAULT,
+                water_at,
+                art,
+                corners,
+                &mut queue,
+            );
+            draw_sorted(&mut atlas, material, &mut queue);
             if depth == row {
-                let layout = ink_layout(at, BOAT_INK, TILE.tile_width * view.scale);
                 let key = scene_key(boat.x, boat.y, f64::from(WATER), 3, TILE.tile_height);
                 let mut queue = vec![SpriteDraw::whole(key, ATLAS_TEXTURE, SAIL_BOAT, layout)];
                 draw_sorted(&mut atlas, material, &mut queue);

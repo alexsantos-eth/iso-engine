@@ -231,6 +231,29 @@ Use: its `cells`, `piece`, `blur_radius` and `blur_taps` methods.
 | `max_blur` | 22 | Widest smear, in pixels |
 | `blur_spacing` | 4 | Distance between copies, in pixels |
 
+### Reflections on screen — `reflections::ReflectionStyle`
+
+Use: `push_reflection`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `smear` | `ReflectionConfig` | The table above |
+| `tint` | pale blue | What it multiplies the artwork by; its alpha is how strong the reflection is |
+| `layer` | 1 | Layer of a cell it is drawn in, under the foam |
+| `reach` | 4 | Blocks under a sprite at which the water still shows it |
+
+### Wind — `wind::WindConfig`
+
+Use: its `sway`, `push_at` and `gust_at` methods.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `strength` | 1.5 | Strength where nothing else says |
+| `direction` | 0.74, 0.67 | Where it blows to, in columns |
+| `gust` | 0.72, 0.28 | The middle of its force and how far gusts take it from there |
+| `gust_ms` | 1800, 460 | Milliseconds a radian of the slow swell and of the quick chop take |
+| `sway_gust`, `sway_gust_rate` | 0.3, 2.3 | Share of a sway in its second wave, and how much faster that wave is |
+
 ### Shore — `water::ShoreConfig`
 
 Use: `ShoreField::with_config`.

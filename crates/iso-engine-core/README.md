@@ -1,7 +1,7 @@
 # iso-engine-core
 
 The graphics-free half of [iso-engine](https://github.com/alexsantos-eth/iso-engine): grid, projection, terrain,
-pathfinding, shadows, water, draw order and fixed-step simulation. It has no window, no GPU, no files and no global
+pathfinding, shadows, water, wind, draw order and fixed-step simulation. It has no window, no GPU, no files and no global
 state, so every rule can be tested on its own and gives the same result on every platform.
 
 Most games depend on `iso-engine`, which re-exports all of this. Use this crate directly for servers, tools and tests.
@@ -22,6 +22,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received, round, silhouette and fire shadows |
 | `water` | Reflections, shore distance and wakes |
+| `wind` | What sways and what floats, moved by the same gusts |
 | `scene_order` | Draw order and fading of what hides the character |
 | `assets` | Atlas manifest, sprite placement and slicing |
 | `simulation` | Fixed steps from variable frames |

@@ -29,7 +29,7 @@ pub struct SpriteAnchor {
 pub struct SwayParams {
     /// Height of the artwork's bend, as a fraction from its top.
     pub cut: f64,
-    /// How far the top leans at most, in tile widths.
+    /// How far the top leans at most to each side, in pixels, for a wind of strength 1.
     pub amplitude: f64,
     /// How long one sway takes, in milliseconds.
     pub period: f64,
