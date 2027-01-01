@@ -17,7 +17,7 @@ use iso_engine::lighting::{
 use iso_engine::macroquad::prelude as mq;
 use iso_engine::prelude::*;
 use iso_engine::scene::{SceneConfig, SceneLight, SceneMaterial};
-use iso_engine::scene_order::scene_key;
+use iso_engine::scene_order::{ground_key, scene_key};
 use iso_engine::shadows::{
     BakedShadowConfig, BakedShadows, ShadowWorld, SilhouetteArt, SilhouetteMasks, SilhouetteStyle,
     StandingSprite, push_silhouette_shadow, receiver_of,
@@ -25,7 +25,7 @@ use iso_engine::shadows::{
 use iso_engine::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteConfig, SpriteDraw, draw_sorted};
 
 mod land;
-use land::{LIMITS, TILE, darker, draw_column};
+use land::{LIMITS, TILE, color, darker};
 
 /// The engine's shadows, over small chunks.
 const SHADOWS: BakedShadowConfig = BakedShadowConfig {
@@ -72,6 +72,7 @@ const fn frame(x: u32, width: u32, height: u32) -> SpriteFrame {
 const WHITE: SpriteFrame = frame(0, 8, 8);
 const TREE_FRAME: SpriteFrame = frame(16, 96, 112);
 const HERO_FRAME: SpriteFrame = frame(128, 48, 64);
+const BLOCK_FRAME: SpriteFrame = frame(184, 64, 52);
 
 /// Where the artwork goes on a tile of 64 pixels: its feet are 16 pixels over the bottom of the frame.
 fn ink(frame: SpriteFrame) -> InkBox {
@@ -111,6 +112,28 @@ fn paint(image: &mut mq::Image, frame: SpriteFrame, model: &[Ball]) {
             image.set_pixel(px, py, mq::Color::from_hex(color));
             image.set_pixel(px / 2, 128 + py / 2, mq::Color::from_vec(coded));
         }
+    }
+}
+
+/// Paints a white block: its top and the two sides the camera sees, each with the direction it faces.
+fn paint_block(image: &mut mq::Image) {
+    for (x, y) in (0..64u32).flat_map(|x| (0..52u32).map(move |y| (x, y))) {
+        let across = x as f32 + 0.5 - 32.0;
+        let down = y as f32 + 0.5 - 16.0;
+        // How far down the lower edge of the top is here, and the upper one over it.
+        let edge = 16.0 - across.abs() / 2.0;
+        if down < -edge || down > edge + BLOCK {
+            continue;
+        }
+        let (light, normal) = match (down <= edge, across < 0.0) {
+            (true, _) => (1.0, mq::vec3(0.0, 0.0, 1.0)),
+            (false, true) => (0.78, mq::vec3(-1.0, 0.0, 0.0)),
+            (false, false) => (0.9, mq::vec3(0.0, -1.0, 0.0)),
+        };
+        let coded = ((normal + 1.0) / 2.0).extend(1.0);
+        let x = BLOCK_FRAME.x + x;
+        image.set_pixel(x, y, mq::Color::new(light, light, light, 1.0));
+        image.set_pixel(x / 2, 128 + y / 2, mq::Color::from_vec(coded));
     }
 }
 
@@ -285,6 +308,7 @@ async fn main() {
     }
     paint(&mut image, TREE_FRAME, &TREE);
     paint(&mut image, HERO_FRAME, &HERO);
+    paint_block(&mut image);
     let manifest = manifest();
     let page = mq::Texture2D::from_image(&image);
     let mut atlas = SpriteAtlas::new(vec![page], vec![(0, 0)], Vec::new(), &manifest);
@@ -389,22 +413,13 @@ async fn main() {
 
         mq::clear_background(mq::Color::from_rgba(37, 52, 70, 255));
         let hour = &hours[now];
-        let mut columns: Vec<TerrainColumn> = shown
-            .iter()
-            .flat_map(|chunk| world.columns(*chunk).unwrap_or_default())
-            .copied()
-            .collect();
-        columns.sort_by_key(|column| std::cmp::Reverse(column.coord.x + column.coord.y));
-        for column in columns {
-            let WorldCoord { x, y } = column.coord;
-            let level = |x, y| world.land.height_at(WorldCoord { x, y });
-            let drop = [level(x - 1, y), level(x, y - 1)].map(|below| column.elevation - below);
-            draw_column(column, view, darker(hour.light, 1.05), drop);
-        }
-
         let mut queue = Vec::new();
         for chunk in &shown {
             let columns = world.columns(*chunk).unwrap_or_default();
+            // The ground goes in the same queue as its shadows, so that what is in front hides those behind it.
+            for column in columns {
+                queue_column(&world.land, *column, projection, &mut queue);
+            }
             shadows.collect_ground(*chunk, columns, projection, &mut queue);
             shadows.collect_faces(*chunk, projection, &mut queue);
             for tree in world.standing(*chunk) {
@@ -489,6 +504,37 @@ async fn main() {
             return;
         }
         mq::next_frame().await;
+    }
+}
+
+/// Queues the blocks of a column that show over the ground in front of it.
+fn queue_column(
+    land: &TerrainGenerator,
+    column: TerrainColumn,
+    projection: ProjectionConfig,
+    queue: &mut Vec<SpriteDraw>,
+) {
+    /// Where a block goes around the middle of its top, a hair wider than its cell to leave no gaps.
+    const BLOCK_INK: InkBox = InkBox {
+        x: -0.505,
+        y: -0.255,
+        width: 1.01,
+        height: 0.8225,
+    };
+    let WorldCoord { x, y } = column.coord;
+    let level = |x, y| land.height_at(WorldCoord { x, y });
+    let floor = level(x - 1, y)
+        .min(level(x, y - 1))
+        .min(level(x - 1, y - 1));
+    let tile = 1.0 - 0.03 * ((x + y) & 1) as f32;
+    let tint = darker(color(column.surface), tile);
+    let at = (f64::from(x) + 0.5, f64::from(y) + 0.5);
+    for height in floor.min(column.elevation - 1) + 1..=column.elevation {
+        let height = f64::from(height);
+        let (_, layout) = stand(at, height, BLOCK_INK, projection);
+        let key = ground_key(at.0, at.1, height, 0, projection.tile_height);
+        let draw = SpriteDraw::tinted(key, ATLAS_TEXTURE, BLOCK_FRAME, layout, tint);
+        queue.push(draw.on_surface(f64::from(column.elevation)));
     }
 }
 
