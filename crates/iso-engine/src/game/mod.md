@@ -92,7 +92,7 @@ use iso_engine::prelude::*;
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct Waves;
 
-fn listen(engine: &Engine<TerrainGenerator>, mixer: &mut Mixer<&str, (), Waves>, elapsed_ms: f64) {
+fn listen(engine: &Engine<TerrainGenerator>, mixer: &mut Mixer<&'static str, (), Waves>, elapsed_ms: f64) {
     let waves = engine.loudness_of(|column| column.surface == BasicMaterial::Water);
     mixer.ease_bed(Waves, waves, elapsed_ms);
     mixer.play_at("bell", engine.loudness(GridPoint { x: 4.0, y: 2.0 }));

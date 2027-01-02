@@ -260,7 +260,6 @@ impl<W: Scenery> Land<W> {
         let home = column_of(from);
         let mut best = f64::INFINITY;
         for ring in 0..=reach.ceil() as i32 {
-            // What is on a ring is at least this far, wherever in its column `from` is.
             if f64::from(ring) - 0.5 > best {
                 break;
             }
