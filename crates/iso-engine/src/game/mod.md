@@ -1,0 +1,118 @@
+# Game
+
+The loop of a game. You say what the world is made of and what happens in a step; the engine makes the world around the
+player, moves the camera, keeps the time and draws all of it, with its shadows, its light and its water.
+
+```rust,no_run
+use iso_engine::blocks::BlockSet;
+use iso_engine::macroquad::prelude::{KeyCode, is_key_down, is_key_pressed};
+use iso_engine::prelude::*;
+
+/// The rules: someone who walks over the hills.
+struct Hike {
+    hero: Walker,
+}
+
+impl Game for Hike {
+    type World = TerrainGenerator;
+    type Look = BlockSet<BasicMaterial>;
+
+    fn input(&mut self, _: &mut Engine<Self::World>, _seconds: f32) {
+        let up = is_key_down(KeyCode::W);
+        self.hero.walk = ScreenDirections { up, ..Default::default() }.on_ground();
+    }
+
+    fn step(&mut self, engine: &mut Engine<Self::World>) {
+        WalkerConfig::DEFAULT.step(&mut self.hero, &engine.land, &mut NoMoves, 1);
+    }
+
+    fn actors(&self, alpha: f64) -> Vec<Actor<'_>> {
+        let at = self.hero.render_position(alpha);
+        vec![Actor::new(ActorArt::Sprite("/hero.png"), at).followed()]
+    }
+
+    fn is_over(&self) -> bool {
+        is_key_pressed(KeyCode::Escape)
+    }
+}
+
+async fn play(artwork: Artwork<BlockSet<BasicMaterial>>) {
+    let hills = TerrainGenerator::new(TerrainConfig::default()).expect("valid hills");
+    let mut engine = Engine::new(EngineConfig::DEFAULT, hills).expect("valid steps");
+    engine.land.make_around(WorldCoord { x: 0, y: 0 });
+    let hero = WalkerConfig::DEFAULT.spawn(&engine.land, GridPoint { x: 0.0, y: 0.0 });
+    engine.run(artwork, Hike { hero }).await;
+}
+```
+
+The [game example](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine/examples/game/main.rs) goes
+on from here to a whole game: things to find, animals, a day that ends and a save.
+
+## What you say
+
+| Type | What it says |
+| --- | --- |
+| `WorldContent` | The ground and where things stand; see [`world`](crate::world). A `TerrainGenerator` is enough to start |
+| `Scenery` | The artwork of each entity, the cells it stands on, what it blocks and whether it lets the player be seen |
+| `Artwork` | The atlas and how the blocks of the ground look, such as a [`BlockSet`](crate::blocks::BlockSet) |
+| `Game` | What happens. Only `step` and `actors` are required |
+| `Sky` | The light of the moment. When it changes, the picture fades to the new one |
+
+An entity of several cells has to answer for all of them in `WorldEntity::covers` too.
+
+## A frame
+
+1. `Game::input`, once: read the keys, the fingers or the mouse.
+2. `Game::step`, as many times as the time that went by asks for, and none while `engine.time.paused`.
+3. `Game::actors`, with how far it is from the last step to the next, so that movement is smooth at any speed.
+4. The camera goes after the actor made with `followed`, and the world after it, a little per frame.
+5. `Game::draw`: queue what the engine does not know of, such as [`particles`](crate::particles). `engine.view()` says
+   where things are. There, cells are counted from their corner, so add a half to the position of an actor.
+6. The picture, and over it `Game::interface`, in pixels of the screen.
+
+## The world in play
+
+`engine.land` is what there is around the player. It works as the [`Ground`](crate::actors::Ground) that actors walk on.
+
+- `entity_at`, `put` and `take` are for what stands on it, and `edit` for the ground. Shadows and shores follow.
+- What the player leaves behind is let go and comes back as they left it.
+- `save` gives all they have seen as one value, with what the game adds; keep it with
+  [`device::Storage`](crate::device::Storage). `load` goes before `make_around`.
+- `engine.cell_under` tells which cell the mouse is on, also on a hill.
+
+```rust
+use iso_engine::prelude::*;
+use serde_json::json;
+
+let hills = || TerrainGenerator::new(TerrainConfig::default()).expect("valid hills");
+let here = WorldCoord { x: 0, y: 0 };
+
+let mut engine = Engine::new(EngineConfig::DEFAULT, hills())?;
+engine.land.make_around(here);
+engine.land.edit(here, 3, BasicMaterial::Bare).expect("it was just made");
+let save = engine.land.save(json!({ "coins": 7 }), json!({}));
+
+let mut again = Engine::new(EngineConfig::DEFAULT, hills())?;
+again.land.load(&save);
+again.land.make_around(here);
+assert_eq!(again.land.column_at(here).map(|column| column.elevation), Some(3));
+assert_eq!(save.player["coins"], 7);
+# Ok::<(), iso_engine::simulation::InvalidStepperOptions>(())
+```
+
+## Configuration
+
+`EngineConfig` has the configuration of every system in one place. Change what you want and leave the rest:
+
+```rust
+use iso_engine::prelude::*;
+
+let mut config = EngineConfig::DEFAULT;
+config.camera.limits.max_zoom = 4.0;
+config.depth_of_field = false;
+```
+
+## What it does not do yet
+
+Lamps, reflections, wind and sound are not part of the loop: queue them in `Game::draw`, or write a loop of your own with
+the other modules. A device that cannot load a shader plays without what that shader draws, and a warning says so.

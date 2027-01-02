@@ -1,0 +1,184 @@
+use iso_engine_core::terrain::BasicMaterial;
+use serde_json::json;
+
+use super::super::scenery::tests::{Meadow, at, bench, post};
+use super::*;
+
+const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
+
+fn land() -> Land<Meadow> {
+    let mut land = Land::new(Meadow, LandConfig::DEFAULT);
+    land.make_around(at(0, 0));
+    land
+}
+
+/// Goes to `cell` and stays there until the world has caught up.
+fn stay(land: &mut Land<Meadow>, cell: WorldCoord) {
+    for _ in 0..200 {
+        land.follow(cell);
+    }
+    land.make_around(cell);
+}
+
+#[test]
+fn what_is_around_is_there_at_once() {
+    let land = land();
+    let around = chunks_around(HOME, land.chunks().radii().load);
+    assert!(
+        around
+            .iter()
+            .all(|&chunk| land.chunks().entities(chunk).is_some())
+    );
+    assert_eq!(
+        land.column_at(at(0, 7)).map(|column| column.elevation),
+        Some(-1)
+    );
+    assert_eq!(land.entity_at(at(4, 0)), Some(&post(4, 0)));
+    assert!(land.is_made(at(0, 0)) && !land.is_made(at(9000, 0)));
+}
+
+#[test]
+fn a_long_entity_is_found_on_each_of_its_cells() {
+    let mut land = land();
+    // Its anchor is in another chunk.
+    assert!(land.put(bench(-1, 3)));
+    for x in -1..=1 {
+        assert_eq!(land.entity_at(at(x, 3)), Some(&bench(-1, 3)));
+    }
+    assert_eq!(land.entity_at(at(2, 3)), None);
+    assert_eq!(land.obstacles_at(0, 3), vec![Obstacle::WALL]);
+    assert_eq!(land.obstacles_at(1, 3), Vec::new());
+    assert_eq!(land.take(at(1, 3)), Some(bench(-1, 3)));
+    assert_eq!(land.take(at(1, 3)), None);
+}
+
+#[test]
+fn nothing_is_put_where_there_is_no_world() {
+    let mut land = land();
+    assert!(!land.put(post(9000, 0)));
+    assert!(land.edit(at(9000, 0), 1, BasicMaterial::Bare).is_err());
+    assert_eq!(land.changes(), Vec::new());
+}
+
+#[test]
+fn each_change_says_whose_shadows_to_make_again() {
+    let config = LandConfig {
+        shadow_reach: 2,
+        ..LandConfig::DEFAULT
+    };
+    let mut land = Land::new(Meadow, config);
+    land.make_around(at(0, 0));
+    assert!(land.put(post(1, 1)));
+    land.take(at(4, 0));
+    land.edit(at(2, 2), 1, BasicMaterial::Bare)
+        .expect("it is there");
+    let centres = [at(1, 1), at(4, 0), at(2, 2)];
+    assert_eq!(land.changes(), centres.map(|cell| around(cell, 2)));
+    assert_eq!(land.changes(), Vec::new());
+}
+
+#[test]
+fn what_was_left_behind_is_as_it_was() {
+    let mut land = land();
+    land.take(at(4, 0));
+    land.put(bench(2, 2));
+    land.edit(at(1, 1), 3, BasicMaterial::Bare)
+        .expect("it is there");
+    stay(&mut land, at(2000, 0));
+    assert_eq!(land.column_at(at(1, 1)), None, "it is no longer in memory");
+    stay(&mut land, at(0, 0));
+    assert_eq!(
+        land.column_at(at(1, 1)).map(|column| column.elevation),
+        Some(3)
+    );
+    assert_eq!(land.entity_at(at(4, 0)), None);
+    assert_eq!(land.entity_at(at(3, 2)), Some(&bench(2, 2)));
+}
+
+#[test]
+fn a_save_keeps_what_is_near_and_what_is_far() {
+    let mut played = land();
+    played.take(at(4, 0));
+    stay(&mut played, at(2000, 0));
+    played.put(bench(2001, 2));
+    let save = played.save(json!({ "x": 2000 }), json!("rules"));
+    assert_eq!(
+        (&save.player["x"], &save.systems),
+        (&json!(2000), &json!("rules"))
+    );
+
+    let mut again = Land::new(Meadow, LandConfig::DEFAULT);
+    again.load(&save);
+    again.make_around(at(2000, 0));
+    assert_eq!(again.entity_at(at(2003, 2)), Some(&bench(2001, 2)));
+    stay(&mut again, at(0, 0));
+    assert_eq!(again.entity_at(at(4, 0)), None);
+}
+
+#[test]
+fn loading_changes_what_is_already_in_memory() {
+    let mut land = land();
+    let save = land.save(Value::Null, Value::Null);
+    land.take(at(4, 0));
+    land.changes();
+    let report = land.load(&save);
+    assert!(report.damaged_chunks.is_empty());
+    assert_eq!(land.entity_at(at(4, 0)), Some(&post(4, 0)));
+    let home = land.chunks().grid().rect(HOME);
+    assert!(land.changes().contains(&home), "its shadows are old");
+}
+
+#[test]
+fn water_knows_how_far_its_shore_is() {
+    let mut land = land();
+    assert_eq!(land.water_at(at(3, 7)), None, "nobody measured it");
+    land.measure_shores(&[HOME]);
+    assert_eq!(land.water_at(at(3, 3)), None, "it is dry");
+    let middle = |land: &Land<Meadow>, y| {
+        let water = land.water_at(at(3, y)).expect("there is water");
+        assert_eq!((water.level, water.elevation), (-1.0, -1.0));
+        water.shore.iter().sum::<f32>() / 4.0
+    };
+    let (near, far) = (middle(&land, 6), middle(&land, 9));
+    assert!(near < far, "{near} {far}");
+
+    // An islet comes up next to it.
+    land.edit(at(4, 9), 0, BasicMaterial::Shore)
+        .expect("it is there");
+    land.measure_shores(&[HOME]);
+    assert!(middle(&land, 9) < far);
+}
+
+#[test]
+fn a_shore_is_measured_once() {
+    let mut land = land();
+    land.measure_shores(&[HOME]);
+    let was = std::ptr::from_ref(&land.shores[&HOME]);
+    land.take(at(4, 0));
+    land.measure_shores(&[HOME]);
+    assert_eq!(std::ptr::from_ref(&land.shores[&HOME]), was);
+    land.edit(at(0, 0), 1, BasicMaterial::Cover)
+        .expect("it is there");
+    assert!(!land.shores.contains_key(&HOME));
+}
+
+#[test]
+fn shadows_see_what_stands_where_it_stands() {
+    let mut land = land();
+    land.edit(at(4, 0), 2, BasicMaterial::Cover)
+        .expect("it is there");
+    let standing: Vec<_> = land.standing(HOME).collect();
+    assert_eq!(standing.len(), 1);
+    assert_eq!(
+        (standing[0].source, standing[0].elevation),
+        ("/post.png", 2.0)
+    );
+    assert_eq!(land.columns(HOME).map(<[_]>::len), Some(32 * 32));
+    let nowhere = ChunkCoord { cx: 300, cy: 0 };
+    assert!(land.columns(nowhere).is_none());
+    assert_eq!(land.standing(nowhere).count(), 0);
+    assert_eq!(
+        ShadowWorld::column_at(&land, at(0, 0)),
+        Ground::column_at(&land, 0, 0)
+    );
+}

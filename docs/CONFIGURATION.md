@@ -21,6 +21,54 @@ let fades = OcclusionFades::with_config(OCCLUSION);
 
 ## Defaults
 
+### The whole engine — `game::EngineConfig`
+
+Use: `Engine::new(config, world)`. Most of its fields are the configuration of a system, which has its own table below.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `tile` | 64 × 32, 20 | Pixels of a tile and of a block of height, at a zoom of 1 |
+| `time` | 50 ms steps | `simulation::StepperOptions` |
+| `camera`, `land`, `layers` | | The next three tables |
+| `blocks` | | `blocks::BlockConfig` |
+| `scene` | | `scene::SceneConfig` |
+| `water_level` | −1 | Level of the water, in blocks |
+| `wake` | | `water::WakeConfig` |
+| `shadows` | | `shadows::BakedShadowConfig`; its `grid` is always that of `land.stream` |
+| `silhouettes` | | `shadows::SilhouetteStyle` |
+| `occlusion` | | `scene_order::OcclusionConfig` |
+| `grade` | | `presentation::GradeConfig` |
+| `grade_seconds` | 0.6 | Seconds the light takes to change from one moment to the next |
+| `depth_of_field` | on | Whether what is far from the player is blurred |
+| `background` | dark blue | Colour where there is no world |
+
+### The camera of a game — `game::CameraConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `zoom` | 1 | Zoom at the start |
+| `limits` | 0.5 to 2, no bounds | `camera::CameraLimits` |
+| `follow_half_life_ms` | 90 | Milliseconds to cover half the way to who it follows |
+| `focus` | | `camera::FocusConfig` |
+| `rise`, `drop` | 10, 4 | Blocks over and under the level 0 that there may be something |
+
+### The world of a game — `game::LandConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `stream` | | `world::StreamConfig` |
+| `shore` | | `water::ShoreConfig` |
+| `entity_reach` | 4 | Cells from its anchor that the largest entity reaches |
+| `placing_ms` | 2 | Milliseconds of a frame for placing entities, in a browser |
+| `shadow_reach` | 8 | Cells around a change whose shadows are made again |
+
+### What is over what — `game::LayerConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `entities`, `actors` | 3, 3 | Layer of their cell they are drawn in |
+| `bleed` | 0.5 | Pixels that the parts of a long entity overlap |
+
 ### Terrain — `terrain::TerrainConfig`
 
 Use: `TerrainGenerator::new(config)`, which rejects invalid values.

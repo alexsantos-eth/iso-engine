@@ -52,11 +52,15 @@ reflection.
 
 `cargo run --example start` loads behind a bar, speaks your language and opens where you left it.
 
+![A forest by the sea with hens, a red mushroom and a tree that lets its player be seen](docs/images/game-example.png)
+
+`cargo run --example game` is a small game from beginning to end: find ten mushrooms before the night comes.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
 (sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed, and so have the
-input, the sound, the saves and the languages. The game loop comes next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+input, the sound, the saves and the languages. A first version of the game loop is in too. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

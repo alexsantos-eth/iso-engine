@@ -11,6 +11,22 @@ iso-engine = { git = "https://github.com/alexsantos-eth/iso-engine" }
 
 On Debian and Ubuntu, Macroquad's audio needs `libasound2-dev`. The toolchain is pinned in `rust-toolchain.toml`.
 
+## The short way
+
+Say what your game does in a step by implementing `Game`, and the engine does the rest: it makes the world around the
+player, follows them with the camera and draws everything in order, with its shadows, its light and its water.
+
+```rust
+let engine = Engine::new(EngineConfig::DEFAULT, my_world)?;
+let (engine, game) = engine.run(my_artwork, my_game).await;
+```
+
+The guide of the [`game`](../crates/iso-engine/src/game/mod.md) module goes through it, and the
+[game example](../crates/iso-engine/examples/game/main.rs) is a whole game.
+
+The rest of this page builds the same by hand, one system at a time. Read it to know what each one does, or to write a
+loop of your own.
+
 ## Generate a world
 
 ```rust
