@@ -1,0 +1,59 @@
+# Plays the scenes of the game example for each pull request that changes what it draws, and shows their pictures in a
+# comment. It uses the same actions as the games: see docs/DEPLOYMENT.md.
+name: PR screenshots
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+    paths:
+      - "crates/**"
+      - "actions/**"
+      - "tools/iso_ci/**"
+      - ".github/workflows/pr-screenshots.yml"
+      - ".github/pr-screenshots-map.txt"
+
+concurrency:
+  group: pr-screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: ./actions/pick-scenes
+        id: pick
+      - name: Install system libraries, Mesa and Xvfb 🔊
+        if: steps.pick.outputs.count != '0'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb xauth libgl1 libgl1-mesa-dri libglx-mesa0 libegl1
+      - name: Install the Rust toolchain 🦀
+        if: steps.pick.outputs.count != '0'
+        run: rustup toolchain install --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        if: steps.pick.outputs.count != '0'
+      - name: Build the game example 🏗️
+        if: steps.pick.outputs.count != '0'
+        run: cargo build --release --locked --example game
+      - uses: ./actions/screenshots
+        if: steps.pick.outputs.count != '0'
+        with:
+          scenes: ${{ steps.pick.outputs.list }}
+          binary: target/release/examples/game
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./actions/drop-screenshots

@@ -1,0 +1,10 @@
+# Which scenes show the code that a pull request changes. The format is in docs/DEPLOYMENT.md.
+scenes  | crates/iso-engine/examples/game/scenes
+watch   | crates/*
+watch   | actions/*
+watch   | tools/iso_ci/*
+watch   | .github/*pr-screenshots*
+ignore  | *.md
+ignore  | *.test.rs
+ignore  | *.test.js
+default | evening

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.29.0
+
+- `tools/iso_web`: from the `.wasm` of a game to a site that phones can install. Players download only what changes from one version
+  to the next, also when the site is in a folder of another. [Publishing a game](docs/DEPLOYMENT.md) is its guide.
+- `iso-page.js` makes a page the screen of a game, and `iso-worker.js` keeps its files.
+- `tools/iso_ci` and `actions/`: for each pull request of a game, pictures of the scenes for the code it changes and a preview on
+  Cloudflare. The pull requests of the engine have the pictures too.
+
 ## 0.28.0
 
 - `maker`: `MakerEditor` and `MakerStep` are generic over the entities and the material of a world, and no longer over the world.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <base href="{{root}}" />
+    <title>{{title}}</title>
+    <meta name="theme-color" content="{{background}}" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="{{title}}" />
+    <link rel="manifest" href="manifest.json" />
+    {{icon}}
+    <style>
+      html, body, canvas {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        outline: none;
+        background: {{background}};
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      /* In Safari on iOS 100% can end above the bar at the bottom. */
+      @supports (height: 100dvh) {
+        html, body, canvas { height: 100dvh; }
+      }
+      /* Once installed, the game begins under the clock of the phone. */
+      @media (display-mode: standalone) {
+        canvas {
+          top: env(safe-area-inset-top, 0px);
+          height: calc(100dvh - env(safe-area-inset-top, 0px));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="glcanvas" tabindex="0"></canvas>
+    <script src="iso-page.js"></script>
+    <script src="iso-engine.js"></script>
+    <script src="mq_js_bundle.js"></script>
+    <script>
+      miniquad_add_plugin(isoEngine);
+      load("{{wasm}}");
+    </script>
+  </body>
+</html>

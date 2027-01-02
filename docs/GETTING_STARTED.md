@@ -359,25 +359,23 @@ rustup target add wasm32-unknown-unknown
 cargo build --release --target wasm32-unknown-unknown --example terrain
 ```
 
-Serve the `.wasm` from a page with Macroquad's
-[`mq_js_bundle.js`](https://github.com/not-fl3/macroquad/blob/master/js/mq_js_bundle.js) and the engine's
-[`iso-engine.js`](../crates/iso-engine/web/iso-engine.js):
+Say what to serve in `site.json`, and let the engine make the page and all it needs:
 
-```html
-<!doctype html>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; background: #000; }</style>
-<canvas id="glcanvas" tabindex="1"></canvas>
-<script src="iso-engine.js"></script>
-<script src="mq_js_bundle.js"></script>
-<script>miniquad_add_plugin(isoEngine);</script>
-<script>load("terrain.wasm");</script>
+```json
+{ "title": "Hills", "wasm": "target/wasm32-unknown-unknown/release/examples/terrain.wasm" }
 ```
 
-The order matters. The engine's file has to be there before the bundle makes its sound. It also keeps the saves.
+```sh
+export PYTHONPATH=path/to/iso-engine/tools
+python3 -m iso_web build site.json --out dist
+python3 -m iso_web serve dist
+```
+
+Phones can install it, and players download only what changes from one version to the next. [Publishing a game](DEPLOYMENT.md)
+has the rest: your own page, how to publish it, and previews and pictures in each pull request.
 
 **Keep the background black.** What you draw half transparent lets a little of the page through, so a white page would make
-your dark panels pale.
+your dark panels pale. It is the `background` of the site.
 
 **Ask for a tap before you start.** Browsers, and Safari on iOS above all, keep a page silent until the player touches it.
 Show a "Tap to start" once the game has loaded:

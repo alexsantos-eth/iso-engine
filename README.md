@@ -93,12 +93,14 @@ input, the sound, the saves and the languages. So is the game loop. The [roadmap
 | [`iso-engine`](crates/iso-engine) | What a game depends on: everything below, plus Macroquad |
 | [`iso-engine-core`](crates/iso-engine-core) | The logic, with no window, GPU or files; use it alone in servers and tools |
 
-[`tools/iso_assets`](tools/iso_assets) is not a crate: it is the command, in Python, that makes the artwork.
+[`tools`](tools) are not crates but commands, in Python: `iso_assets` makes the artwork, `iso_web` the site of a game, and `iso_ci` the
+pictures and previews of its pull requests, through the [`actions`](actions) for GitHub.
 
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md): from an empty project to a world on screen.
 - [Making artwork](docs/ASSETS.md): from models written in code to an atlas with normal maps.
+- [Publishing a game](docs/DEPLOYMENT.md): a site that phones can install, and pictures of each pull request.
 - [Configuration](docs/CONFIGURATION.md): every default and how to change it.
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit and what belongs in the engine.
 - [Contributing](CONTRIBUTING.md): rules and checks.

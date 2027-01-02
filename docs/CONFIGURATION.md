@@ -937,6 +937,27 @@ An argument of `PartsCatalog::parse` and `DebrisConfig::blast`.
 | `per_tile` | 128 | Units along the side of a tile |
 | `per_block` | 85 | Units in a block of height |
 
+### Site — `SiteConfig`
+
+Use: `python3 -m iso_web build site.json`, a file with these fields. Paths start at its folder. [Publishing a
+game](DEPLOYMENT.md) explains the tool.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `wasm` | | The game, built for `wasm32-unknown-unknown`. It is the only one that has to be there |
+| `title` | `Game` | The name in the tab and under the icon |
+| `lang` | `en` | The language of the page |
+| `background` | `#000000` | The color around the game and while it loads. What is drawn half transparent lets it through |
+| `routes` | none | More addresses that open the game: `"editor"` is `/editor` |
+| `files` | none | What else is served: `"content": "web/content"` serves that folder as `/content` |
+| `icons` | none | Square PNGs by their side in pixels: `"512": "icon.png"` |
+| `page`, `bundle` | the engine's, Macroquad's | A page and a `mq_js_bundle.js` of your own |
+| `manifest_path` | `Cargo.toml` | The one of the game, to find its Macroquad |
+| `worker` | on | Whether browsers keep the files |
+
+The screenshots of a pull request take `timeout` (300 s for each scene), `screen` (`1600x1000`) and `branch`
+(`pr-screenshots`), in their action or in `python3 -m iso_ci`.
+
 ### Asset tools — `PackConfig`
 
 Use: `python3 -m iso_assets pack --config pack.json`, a file with the fields you change, or `iso_assets.config` from

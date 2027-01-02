@@ -1,0 +1,16 @@
+name: Drop the screenshots of a pull request
+description: Takes the pictures of a closed pull request off their branch. Its comment still shows them.
+inputs:
+  branch:
+    description: Branch where the pictures are kept
+    default: pr-screenshots
+runs:
+  using: composite
+  steps:
+    - name: Drop the pictures 🧹
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/../../tools
+        BRANCH: ${{ inputs.branch }}
+        NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 -m iso_ci drop --branch "$BRANCH" --number "$NUMBER"

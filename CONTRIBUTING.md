@@ -22,7 +22,7 @@ Mesa.
 The tests of the asset tools need `tools/requirements.txt`; the ones that render are skipped without Blender, and CI runs them.
 
 CI also lints and builds the examples for `wasm32-unknown-unknown` and holds a floor on line coverage. The floor only
-goes up. Require `CI` and `Format` in the branch rule.
+goes up. A pull request that changes what is drawn gets pictures of the game example in a comment. Require `CI` and `Format` in the branch rule.
 
 ## Rules
 
