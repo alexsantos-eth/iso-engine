@@ -163,7 +163,7 @@ impl<A: Action> Bindings<A> {
         serde_json::to_string(&saved).unwrap_or_default()
     }
 
-    /// The bindings saved as `text`, if it makes sense; what it lacks opens as by default, if nobody took its buttons.
+    /// The bindings saved as `text`, if it makes sense; what it lacks opens by default, save for taken buttons.
     pub fn from_json(text: &str) -> Option<Self> {
         let saved: Saved = serde_json::from_str(text).ok()?;
         if saved.schema_version != SCHEMA_VERSION {
