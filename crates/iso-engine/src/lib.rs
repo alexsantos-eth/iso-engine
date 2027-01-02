@@ -9,6 +9,8 @@ pub use macroquad;
 pub mod audio;
 #[doc = include_str!("blocks/mod.md")]
 pub mod blocks;
+#[doc = include_str!("device/mod.md")]
+pub mod device;
 #[doc = include_str!("gpu/mod.md")]
 pub mod gpu;
 #[doc = include_str!("input/mod.md")]

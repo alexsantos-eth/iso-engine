@@ -70,13 +70,13 @@ async fn press_to_start() {
 Only a tap after `ask_for_tap` counts, so one made while the game was loading does not skip the screen. Outside a browser
 `tap_arrived` is always true and the screen never shows.
 
-This needs [`web/iso-engine-audio.js`](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine/web/iso-engine-audio.js)
+This needs [`web/iso-engine.js`](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine/web/iso-engine.js)
 in the page, before Macroquad's bundle, and one line after it:
 
 ```html
-<script src="iso-engine-audio.js"></script>
+<script src="iso-engine.js"></script>
 <script src="mq_js_bundle.js"></script>
-<script>miniquad_add_plugin(isoEngineAudio);</script>
+<script>miniquad_add_plugin(isoEngine);</script>
 <script>load("game.wasm");</script>
 ```
 

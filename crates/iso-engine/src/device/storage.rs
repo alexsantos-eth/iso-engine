@@ -1,0 +1,122 @@
+use std::fmt;
+#[cfg(not(target_arch = "wasm32"))]
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+
+/// Where a game keeps its saves and settings: a folder, or the storage of the browser.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Storage {
+    folder: PathBuf,
+}
+
+/// Why something could not be kept.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StorageError {
+    /// What could not be written or removed.
+    pub name: String,
+    /// What the device says about it.
+    pub detail: String,
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(out, "could not keep {}: {}", self.name, self.detail)
+    }
+}
+
+impl std::error::Error for StorageError {}
+
+impl Storage {
+    /// A storage in `folder`, made the first time something is kept. In a browser its name goes before each key.
+    pub fn new(folder: impl Into<PathBuf>) -> Self {
+        Self {
+            folder: folder.into(),
+        }
+    }
+
+    /// The folder.
+    pub fn folder(&self) -> &Path {
+        &self.folder
+    }
+
+    /// An error about `name`.
+    fn error(name: &str, detail: impl fmt::Display) -> StorageError {
+        StorageError {
+            name: name.to_owned(),
+            detail: detail.to_string(),
+        }
+    }
+
+    /// The text kept as `name`, or `None` when there is none.
+    pub fn read(&self, name: &str) -> Option<String> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            super::page::read(&self.key(name))
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            fs::read_to_string(self.folder.join(name)).ok()
+        }
+    }
+
+    /// Keeps `text` as `name`, in place of what was there. If it fails midway, what was there stays.
+    pub fn write(&self, name: &str, text: &str) -> Result<(), StorageError> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let kept = super::page::write(&self.key(name), text);
+            kept.then_some(())
+                .ok_or_else(|| Self::error(name, "the browser did not let it"))
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let half_done = self.folder.join(format!("{name}.tmp"));
+            fs::create_dir_all(&self.folder)
+                .and_then(|()| fs::write(&half_done, text))
+                .and_then(|()| fs::rename(&half_done, self.folder.join(name)))
+                .map_err(|error| Self::error(name, error))
+        }
+    }
+
+    /// Forgets what is kept as `name`. It is fine if there was nothing.
+    pub fn remove(&self, name: &str) -> Result<(), StorageError> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let gone = super::page::remove(&self.key(name));
+            gone.then_some(())
+                .ok_or_else(|| Self::error(name, "the browser did not let it"))
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            match fs::remove_file(self.folder.join(name)) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                    Err(Self::error(name, error))
+                }
+                _ => Ok(()),
+            }
+        }
+    }
+
+    /// What is kept as `name`, read from JSON; `None` when there is none or it makes no sense.
+    pub fn read_json<T: DeserializeOwned>(&self, name: &str) -> Option<T> {
+        serde_json::from_str(&self.read(name)?).ok()
+    }
+
+    /// Keeps `value` as `name`, in JSON.
+    pub fn write_json(&self, name: &str, value: &impl Serialize) -> Result<(), StorageError> {
+        let text = serde_json::to_string(value).map_err(|error| Self::error(name, error))?;
+        self.write(name, &text)
+    }
+
+    /// The key of `name` in the storage of the browser.
+    #[cfg(target_arch = "wasm32")]
+    fn key(&self, name: &str) -> String {
+        format!("{}/{name}", self.folder.display())
+    }
+}
+
+#[cfg(test)]
+#[path = "storage.test.rs"]
+mod tests;
