@@ -7,6 +7,9 @@ inputs:
   account-id:
     description: Account of Cloudflare
     default: ""
+  built:
+    description: Whether the site is there. With `false` nothing is published, and the comment says that it went wrong.
+    default: "true"
   folder:
     description: Where wrangler.jsonc is
     default: .
@@ -20,7 +23,7 @@ runs:
   using: composite
   steps:
     - name: Publish the site 🌍
-      if: inputs.api-token != '' && inputs.account-id != '' && github.event_name != 'pull_request'
+      if: inputs.built == 'true' && inputs.api-token != '' && inputs.account-id != '' && github.event_name != 'pull_request'
       shell: bash
       working-directory: ${{ inputs.folder }}
       env:
@@ -30,7 +33,7 @@ runs:
       run: npx --yes "wrangler@$WRANGLER" deploy
     - name: Publish a preview 🚀
       id: preview
-      if: inputs.api-token != '' && inputs.account-id != '' && github.event_name == 'pull_request'
+      if: inputs.built == 'true' && inputs.api-token != '' && inputs.account-id != '' && github.event_name == 'pull_request'
       shell: bash
       working-directory: ${{ inputs.folder }}
       env:
@@ -48,10 +51,12 @@ runs:
         NUMBER: ${{ github.event.pull_request.number }}
         SHA: ${{ github.event.pull_request.head.sha }}
         OUTCOME: ${{ steps.preview.outcome }}
+        SECRETS: ${{ inputs.api-token != '' && inputs.account-id != '' }}
       run: |
-        case "$OUTCOME" in
-          success) state=() ;;
-          skipped) state=(--no-secrets) ;;
-          *) state=(--failed) ;;
-        esac
+        state=()
+        if [ "$SECRETS" != true ]; then
+          state=(--no-secrets)
+        elif [ "$OUTCOME" != success ]; then
+          state=(--failed)
+        fi
         python3 -m iso_ci preview "$RUNNER_TEMP/preview.log" "${state[@]}" --number "$NUMBER" --sha "$SHA"

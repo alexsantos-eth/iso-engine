@@ -94,6 +94,9 @@ jobs:
 
 Without the secrets, as in a pull request from a fork, nothing is published and the workflow passes.
 
+For a comment also when the build fails, give the step that builds an `id` and call the action with `if: always()` and
+`built: ${{ steps.build.outcome == 'success' }}`. Never use `always()` without `built`, or what was left half done gets published.
+
 `./engine/actions/…` is for a game that has the engine as a submodule in `engine`. Otherwise write
 `alexsantos-eth/iso-engine/actions/cloudflare@<commit>`.
 
