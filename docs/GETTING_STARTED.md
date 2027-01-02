@@ -161,6 +161,19 @@ shadows.collect_ground(chunk, columns, view, &mut queue);
 
 The [shadows example](../crates/iso-engine/examples/shadows.rs) also shades the trees and who walks between them.
 
+## Fill the air
+
+Keep what flies in a `Swarm`, move it each frame and queue it with the sprites:
+
+```rust
+sparks.fly(elapsed_ms, &Flight { gravity: 1.3, ..Flight::DEFAULT });
+for spark in &sparks {
+    SparkStyle::DEFAULT.push(key, (spark.at, 0.03), tones, spark.fade(300.0) as f32, view, &mut queue);
+}
+```
+
+The [sparks example](../crates/iso-engine/examples/sparks.rs) makes a fire, its smoke and snow.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

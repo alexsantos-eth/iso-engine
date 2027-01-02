@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0
+
+- `particles`: how small things in the air live and look. `Swarm` holds them up to a limit, `Flight` moves them with
+  gravity, drag and a waver, `Births` makes them come at a steady rate and `Scatter` is their chance. `SparkStyle`,
+  `BallStyle`, `ShineStyle` and `cube_draw` draw sparks, flames, lamps, dust and smoke, and `GlowShapes` cuts shapes of
+  light for looks of your own. The engine brings no effects: those belong to the game.
+- The `sparks` example.
+
 ## 0.14.0
 
 - `reflections`: `push_reflection`, what the water shows of a sprite, cut to each cell of water and blurred the deeper it

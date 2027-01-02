@@ -22,6 +22,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `debris` | Models that come apart into pieces and go together again |
 | `lighting` | Baked, received, round, silhouette and fire shadows |
 | `water` | Reflections, shore distance and wakes |
+| `particles` | Small things that are thrown, fly for a while and go |
 | `wind` | What sways and what floats, moved by the same gusts |
 | `scene_order` | Draw order and fading of what hides the character |
 | `assets` | Atlas manifest, sprite placement and slicing |
