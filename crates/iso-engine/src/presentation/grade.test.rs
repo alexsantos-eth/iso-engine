@@ -126,6 +126,17 @@ fn the_same_target_does_not_restart_the_crossfade() {
 }
 
 #[test]
+fn a_crossfade_says_when_it_is_over() {
+    let mut transition = GradeTransition::new(DAY);
+    assert!(transition.is_settled());
+    transition.set_target(NIGHT);
+    transition.advance(0.3);
+    assert!(!transition.is_settled());
+    transition.advance(GradeTransition::SECONDS);
+    assert!(transition.is_settled());
+}
+
+#[test]
 fn a_negative_step_does_not_move_backwards() {
     let mut transition = GradeTransition::new(DAY);
     transition.set_target(NIGHT);

@@ -45,4 +45,4 @@ pub trait Game {
 
 #[cfg(test)]
 #[path = "play.test.rs"]
-pub(super) mod tests;
+pub(crate) mod tests;

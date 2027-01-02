@@ -180,7 +180,7 @@ async fn main() {
     let scene = match SceneMaterial::load(SceneConfig::DEFAULT, &no_shadows) {
         Ok(scene) => Some(scene),
         Err(error) => {
-            mq::warn!("the lake will be dry: {error}");
+            mq::warn!("the lake will be dry: {}", error);
             None
         }
     };

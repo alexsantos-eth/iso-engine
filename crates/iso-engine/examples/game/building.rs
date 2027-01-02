@@ -17,38 +17,67 @@ pub fn price() -> [ItemAmount; 1] {
     [ItemAmount::new(WOOD, 2)]
 }
 
+/// What the player asks of their hands in a frame.
+#[derive(Clone, Copy, Default)]
+pub struct Hands {
+    /// Fell the tree beside them.
+    pub fell: bool,
+    /// Take a lamp in hand, or put up the one they have.
+    pub build: bool,
+    /// Go on building while they walk.
+    pub holds: bool,
+    /// Put the lamp away.
+    pub put_away: bool,
+}
+
+impl Hands {
+    /// What the keys say: E, B and Q.
+    pub fn read() -> Self {
+        Self {
+            fell: mq::is_key_pressed(mq::KeyCode::E),
+            build: mq::is_key_pressed(mq::KeyCode::B),
+            holds: mq::is_key_down(mq::KeyCode::B),
+            put_away: mq::is_key_pressed(mq::KeyCode::Q),
+        }
+    }
+}
+
 /// What the player has in hand to build, if anything.
 #[derive(Default)]
 pub struct Builder(Option<Placing<Kind>>);
 
 impl Builder {
-    /// One frame: E fells the tree beside the player, B takes a lamp in hand and then puts it up, and Q puts it away.
-    pub fn play(&mut self, land: &mut Land<Forest>, hero: &mut Walker, bag: &mut Inventory) {
-        if mq::is_key_pressed(mq::KeyCode::E) {
+    /// One frame: does what the `hands` of the player ask for.
+    pub fn play(
+        &mut self,
+        (land, hero, bag): (&mut Land<Forest>, &mut Walker, &mut Inventory),
+        hands: Hands,
+        seconds: f32,
+    ) {
+        if hands.fell {
             fell(land, hero, bag);
         }
-        if mq::is_key_pressed(mq::KeyCode::Q) {
+        if hands.put_away {
             self.0 = None;
         }
         let config = PlacingConfig::DEFAULT;
         let (at, has_wood) = (hero.point(), bag.covers(&price()));
         let has_room = |_: &Kind, cell| has_wood && land.room_for(&[cell]).is_some();
-        let says_yes = mq::is_key_pressed(mq::KeyCode::B);
         let Some(placing) = &mut self.0 else {
-            if says_yes {
+            if hands.build {
                 self.take_lamp(land, at, bag);
             }
             return;
         };
-        if says_yes {
+        if hands.build {
             placing.confirm(&config, at, |cell| climb(land, hero, cell));
         }
         let player = PlacingPlayer {
             at,
             steers: hero.walk != GridPoint { x: 0.0, y: 0.0 },
-            holds: mq::is_key_down(mq::KeyCode::B),
+            holds: hands.holds,
         };
-        let elapsed_ms = f64::from(mq::get_frame_time()) * 1000.0;
+        let elapsed_ms = f64::from(seconds) * 1000.0;
         match placing.follow(&config, player, elapsed_ms, has_room) {
             PlacingStep::Walks(way) => hero.walk = way,
             PlacingStep::Raises => {
@@ -64,7 +93,7 @@ impl Builder {
     }
 
     /// Takes a lamp in hand, with the player at `at`.
-    pub fn take_lamp(&mut self, land: &Land<Forest>, at: GridPoint, bag: &Inventory) {
+    fn take_lamp(&mut self, land: &Land<Forest>, at: GridPoint, bag: &Inventory) {
         let has_wood = bag.covers(&price());
         let has_room = |_: &Kind, cell| has_wood && land.room_for(&[cell]).is_some();
         let config = PlacingConfig::DEFAULT;

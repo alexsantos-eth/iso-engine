@@ -32,7 +32,8 @@ wind and sound inside that loop, in 0.20.
 Step 8 landed in parts: inventory, minimap and compass came in 0.21, building in 0.22, the on-screen guide in 0.23 and
 villages and roads, the last part, in 0.24.
 
-Step 9 is landing in parts: models to atlas came in 0.25. The testbed, the map maker and web deployment follow.
+Step 9 is landing in parts: models to atlas came in 0.25 and the testbed in 0.26. The map maker and web deployment
+follow.
 
 Step 3 comes before the renderer, which needs entities to be data.
 

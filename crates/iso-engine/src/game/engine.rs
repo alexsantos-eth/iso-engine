@@ -20,8 +20,8 @@ pub struct Engine<W: Scenery> {
     pub camera: Camera,
     /// How time advances: pause it or change its speed here.
     pub time: FixedStepper,
-    config: EngineConfig,
-    focus: Option<CameraFocus>,
+    pub(super) config: EngineConfig,
+    pub(super) focus: Option<CameraFocus>,
     screen: ScreenSize,
     listener: GridPoint,
     clock_ms: f64,
@@ -216,13 +216,25 @@ impl<W: Scenery> Engine<W> {
         game: &mut G,
         seconds: f32,
     ) {
+        let input = |engine: &mut Self, game: &mut G| game.input(engine, seconds);
+        self.frame_with(picture, game, seconds, input);
+    }
+
+    /// The same, with `input` in place of the player's.
+    pub(super) fn frame_with<G: Game<World = W>>(
+        &mut self,
+        picture: &mut Picture<G::Look>,
+        game: &mut G,
+        seconds: f32,
+        input: impl FnOnce(&mut Self, &mut G),
+    ) {
         self.screen = ScreenSize {
             width: f64::from(screen_width()),
             height: f64::from(screen_height()),
         };
         let elapsed_ms = f64::from(seconds) * 1000.0;
         self.clock_ms += elapsed_ms;
-        game.input(self, seconds);
+        input(self, game);
         for _ in 0..self.time.consume_frame(elapsed_ms) {
             game.step(self);
         }

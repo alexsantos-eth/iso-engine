@@ -955,7 +955,17 @@ tools.
 | `lite_last` | none | What goes to a second page of that copy first |
 | `nearly_full` | 0.95 | Share of its only page that prints a warning |
 
-### Asset tools — `RenderConfig`
+### Testbed — `Scene`
+
+These are fields of the file with the scene.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `out` | `shots` | The folder for its shots and its report, from that of the scene |
+| `maxFrames` | 600 | Frames after which it gives up |
+| `seed`, `window`, `zoom`, `phase`, `player` | those of the game | Where and how it starts |
+
+### Asset tools
 
 Use: `RENDER = RenderConfig(samples=64)` in the file with the models.
 

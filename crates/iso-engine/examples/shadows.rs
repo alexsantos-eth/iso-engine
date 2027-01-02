@@ -333,7 +333,7 @@ async fn main() {
     let scene = match SceneMaterial::load(SceneConfig::DEFAULT, shadows.texture()) {
         Ok(scene) => Some(scene),
         Err(error) => {
-            mq::warn!("there will be no shadows: {error}");
+            mq::warn!("there will be no shadows: {}", error);
             None
         }
     };

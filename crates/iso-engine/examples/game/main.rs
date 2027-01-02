@@ -3,7 +3,10 @@
 //! Run it with `cargo run --example game`. Walk with WASD or the arrow keys, run with shift, jump with space and zoom
 //! with the wheel. E fells the tree beside you, and its wood makes lamps: B takes one in hand and B again puts it up, Q puts
 //! it away, and a row goes up behind you with B held. The keys are taught as you go. The map shows the lamps,
-//! and the compass the way back to where you began. Escape closes it, and the forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to save a frame of the evening and quit.
+//! and the compass the way back to where you began. Escape closes it, and the forest is as you left it the next time.
+//!
+//! It also plays on its own what a file says, and keeps pictures of it: add
+//! `-- --scene crates/iso-engine/examples/game/scenes/evening.json`.
 
 use iso_engine::actors::BodyConfig;
 use iso_engine::audio::{ask_for_tap, tap_arrived};
@@ -24,6 +27,7 @@ mod art;
 mod building;
 mod hud;
 mod lessons;
+mod scene;
 mod sounds;
 use sounds::{Found, Sounds, Waves};
 
@@ -222,22 +226,23 @@ struct Hunt {
     of_day: f64,
     closed: bool,
     sounds: Sounds,
-    storage: Storage,
-    shot: Option<String>,
-    frames: u32,
+    /// Where it is kept. A scene keeps nothing.
+    storage: Option<Storage>,
+    /// Whether the day stands still, as in a scene that asks for a moment of it.
+    day_stands: bool,
+    /// Seconds the last frame took.
+    seconds: f32,
 }
 
 impl Hunt {
-    /// Goes on with the saved game, if there is one.
-    fn new(engine: &mut Engine<Forest>, sounds: Sounds) -> Self {
-        let shot = std::env::var("ISO_ENGINE_SHOT").ok();
-        let storage = Storage::new("saves/game-example");
-        let saved: Option<serde_json::Value> = storage.read_json(SAVE);
+    /// Goes on with the game saved in `storage`, if there is one.
+    fn new(engine: &mut Engine<Forest>, sounds: Sounds, storage: Option<Storage>) -> Self {
+        let saved: Option<serde_json::Value> = storage.as_ref().and_then(|it| it.read_json(SAVE));
         let saved = saved.and_then(|saved| parse_world_save(&saved).ok());
         if let Some(saved) = &saved {
             engine.land.load(saved);
         }
-        let mut carried = saved
+        let carried = saved
             .as_ref()
             .and_then(|saved| {
                 CarriedFormat::DEFAULT.read(&saved.systems, SLOTS, &stacks, |_| false)
@@ -255,52 +260,54 @@ impl Hunt {
             school.learnt = learnt.unwrap_or_default();
         }
         let at = GridPoint {
-            x: number("x").unwrap_or(if shot.is_some() { 7.0 } else { 0.0 }),
+            x: number("x").unwrap_or(0.0),
             y: number("y").unwrap_or(0.0),
         };
-        engine.land.make_around(iso_engine::actors::column_of(at));
-        let start = HERO.body.find_spawn(&engine.land, at, 64);
-        let start = GridPoint {
-            x: start.x,
-            y: start.y,
-        };
-        let mut builder = building::Builder::default();
-        if shot.is_some() {
-            carried.inventory.add(WOOD, 6, &stacks);
-            builder.take_lamp(&engine.land, start, &carried.inventory);
-        }
         Self {
-            hero: HERO.spawn(&engine.land, start),
+            hero: spawn_near(engine, at),
             hens: Crowd::default(),
             carried,
-            builder,
+            builder: building::Builder::default(),
             school,
             home: GridPoint { x: 0.0, y: 0.0 },
             map: Minimap::default(),
-            of_day: number("of_day").unwrap_or(if shot.is_some() { 0.7 } else { 0.0 }),
+            of_day: number("of_day").unwrap_or(0.0),
             closed: false,
             sounds,
             storage,
-            shot,
-            frames: 0,
+            day_stands: false,
+            seconds: 0.0,
         }
     }
 
     /// Keeps the forest and the player. A game that was won or lost starts again the next time.
     fn save(&self, land: &mut Land<Forest>) {
+        let Some(storage) = &self.storage else {
+            return;
+        };
         let saved = if self.is_won() || self.of_day >= 1.0 {
-            self.storage.remove(SAVE)
+            storage.remove(SAVE)
         } else {
             let player = json!({
                 "x": self.hero.x, "y": self.hero.y, "of_day": self.of_day,
                 "learnt": self.school.learnt,
             });
             let systems = CarriedFormat::DEFAULT.write(json!({}), &self.carried);
-            self.storage.write_json(SAVE, &land.save(player, systems))
+            storage.write_json(SAVE, &land.save(player, systems))
         };
         if let Err(error) = saved {
-            mq::error!("{error}");
+            mq::error!("{}", error);
         }
+    }
+
+    /// What happens in a frame once it is known what the player asks for.
+    fn play_frame(&mut self, engine: &mut Engine<Forest>, hands: building::Hands, seconds: f32) {
+        self.seconds = seconds;
+        let (land, bag) = (&mut engine.land, &mut self.carried.inventory);
+        self.builder
+            .play((land, &mut self.hero, bag), hands, seconds);
+        // The game waits when it is decided.
+        engine.time.paused = self.is_won() || self.of_day >= 1.0;
     }
 
     fn found(&self) -> u32 {
@@ -314,6 +321,14 @@ impl Hunt {
     fn cell(&self) -> WorldCoord {
         iso_engine::actors::column_of(self.hero.point())
     }
+}
+
+/// The player, standing at `at` or at the nearest place where they fit.
+fn spawn_near(engine: &mut Engine<Forest>, at: GridPoint) -> Walker {
+    engine.land.make_around(iso_engine::actors::column_of(at));
+    let start = HERO.body.find_spawn(&engine.land, at, 64);
+    let (x, y) = (start.x, start.y);
+    HERO.spawn(&engine.land, GridPoint { x, y })
 }
 
 impl Game for Hunt {
@@ -334,22 +349,20 @@ impl Game for Hunt {
         if mq::is_key_pressed(mq::KeyCode::Space) {
             HERO.jump(&mut self.hero);
         }
-        let bag = &mut self.carried.inventory;
+        let bag = &self.carried.inventory;
         let chances = lessons::Chances {
             can_fell: building::tree_beside(&engine.land, &self.hero).is_some(),
             can_build: bag.covers(&building::price()),
         };
         let is_walking = self.hero.walk != GridPoint { x: 0.0, y: 0.0 };
         self.school.play(is_walking, &chances);
-        self.builder.play(&mut engine.land, &mut self.hero, bag);
         let (_, wheel) = mq::mouse_wheel();
         engine.zoom_by(1.1_f64.powf(f64::from(wheel.clamp(-1.0, 1.0))));
         self.closed = mq::is_key_pressed(mq::KeyCode::Escape);
         let waves = engine.loudness_of(|column| column.surface == BasicMaterial::Water);
         self.sounds
             .ease_bed(Waves, waves * 0.6, f64::from(seconds) * 1000.0);
-        // The game waits when it is decided.
-        engine.time.paused = self.is_won() || self.of_day >= 1.0;
+        self.play_frame(engine, building::Hands::read(), seconds);
     }
 
     fn step(&mut self, engine: &mut Engine<Forest>) {
@@ -372,7 +385,9 @@ impl Game for Hunt {
             });
         self.hens.set_threat(self.hero.running.then_some(cell));
         self.hens.step(&engine.land, |taken| taken == cell, 1);
-        self.of_day += engine.time.step_ms / (MINUTES * 60_000.0);
+        if !self.day_stands {
+            self.of_day += engine.time.step_ms / (MINUTES * 60_000.0);
+        }
     }
 
     fn actors(&self, alpha: f64) -> Vec<Actor<'_>> {
@@ -424,7 +439,7 @@ impl Game for Hunt {
         hud::bag(&self.carried.inventory);
         self.school.draw();
 
-        let (here, elapsed_ms) = (self.cell(), f64::from(mq::get_frame_time()) * 1000.0);
+        let (here, elapsed_ms) = (self.cell(), f64::from(self.seconds) * 1000.0);
         let land = &engine.land;
         if self
             .map
@@ -436,14 +451,6 @@ impl Game for Hunt {
         }
         let way = Bearing::between(self.hero.point(), self.home);
         hud::map(&self.map, way.filter(|way| way.distance > 2.0));
-
-        self.frames += 1;
-        if self.frames == 120
-            && let Some(path) = &self.shot
-        {
-            mq::get_screen_data().export_png(path);
-            self.closed = true;
-        }
     }
 
     fn is_over(&self) -> bool {
@@ -452,10 +459,12 @@ impl Game for Hunt {
 }
 
 fn window() -> mq::Conf {
+    let asked = scene::asked().and_then(|file| file.scene.window);
+    let [width, height] = asked.unwrap_or([1200, 760]);
     mq::Conf {
         window_title: "iso-engine: game".to_owned(),
-        window_width: 1200,
-        window_height: 760,
+        window_width: width as i32,
+        window_height: height as i32,
         ..Default::default()
     }
 }
@@ -472,19 +481,20 @@ async fn main() {
     config.lamps.max = 24;
     let mut engine = Engine::new(config, Forest(land)).expect("valid steps");
 
-    let sounds = if std::env::var_os("ISO_ENGINE_SHOT").is_some() {
-        sounds::silence()
-    } else {
-        let sounds = sounds::load(GOAL).await;
-        // A browser is silent until the player taps.
-        ask_for_tap();
-        while !tap_arrived() {
-            mq::draw_text("Tap to start", 40.0, 60.0, 40.0, mq::WHITE);
-            mq::next_frame().await;
-        }
-        sounds
-    };
-    let hunt = Hunt::new(&mut engine, sounds);
+    if let Some(file) = scene::asked() {
+        let hunt = Hunt::new(&mut engine, sounds::silence(), None);
+        engine.run_scene(art::artwork(), hunt, &file).await;
+        return;
+    }
+    let sounds = sounds::load(GOAL).await;
+    // A browser is silent until the player taps.
+    ask_for_tap();
+    while !tap_arrived() {
+        mq::draw_text("Tap to start", 40.0, 60.0, 40.0, mq::WHITE);
+        mq::next_frame().await;
+    }
+    let storage = Storage::new("saves/game-example");
+    let hunt = Hunt::new(&mut engine, sounds, Some(storage));
     let (mut engine, hunt) = engine.run(art::artwork(), hunt).await;
     hunt.save(&mut engine.land);
 }

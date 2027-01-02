@@ -156,6 +156,14 @@ assert_eq!(save.player["coins"], 7);
 # Ok::<(), iso_engine::simulation::InvalidStepperOptions>(())
 ```
 
+## Seeing it without playing
+
+A game that implements [`Scripted`](crate::testbed::Scripted) plays what a file says and keeps pictures of it: give
+`Engine::run_scene` what `run` takes, and the scene. See [`testbed`](crate::testbed).
+
+The water and the lamps go by the clock of the engine, `engine.clock_ms()`, so they look the same each time a scene is
+played. What you animate will too, if it goes by that clock.
+
 ## Configuration
 
 `EngineConfig` has the configuration of every system in one place. Change what you want and leave the rest:

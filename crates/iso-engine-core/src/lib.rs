@@ -52,6 +52,8 @@ pub mod simulation;
 pub mod sound;
 #[doc = include_str!("terrain/mod.md")]
 pub mod terrain;
+#[doc = include_str!("testbed/mod.md")]
+pub mod testbed;
 #[doc = include_str!("time/mod.md")]
 pub mod time;
 #[doc = include_str!("touch/mod.md")]

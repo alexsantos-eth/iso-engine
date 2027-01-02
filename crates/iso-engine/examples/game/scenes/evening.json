@@ -1,0 +1,19 @@
+{
+  "window": [1200, 760],
+  "player": [7, 0],
+  "phase": "evening",
+  "steps": [
+    { "wood": 6 },
+    "build",
+    "settle",
+    { "shot": "in-hand.png" },
+    "build",
+    { "wait": { "frames": 20 } },
+    "away",
+    { "shot": "built.png" },
+    { "walk": { "dir": [1, 0], "frames": 20 } },
+    { "phase": "noon" },
+    "settle",
+    { "shot": "noon.png" }
+  ]
+}

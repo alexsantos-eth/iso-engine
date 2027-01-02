@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.26.0
+
+- `testbed`: a game plays what a JSON file says, step by step and with no one at the keyboard, and leaves pictures and a report.
+  A `SceneKind` adds the steps, fields and moments of the day of each game, and a `Scene` that misspells one is refused.
+- `testbed`: a game that is `Scripted` plays them with `Engine::run_scene`, as in `--scene evening.json`. Nothing in a scene goes by
+  the clock of the machine, so its pictures are the same each time. `SceneEdit` changes the ground and what stands on it.
+- `Land::is_made_around` and `GradeTransition::is_settled` say whether there is something left to wait for.
+- The water and the lamps of the game loop go by the clock of the engine, and no longer by that of Macroquad.
+- Warnings of the engine say what went wrong: they used to print the name of the variable.
+- The `game` example takes scenes in place of `ISO_ENGINE_SHOT`.
+
 ## 0.25.0
 
 - `tools/iso_assets`: from models written in Python to the atlas a game loads. `render` makes sprites, normal maps, reflections

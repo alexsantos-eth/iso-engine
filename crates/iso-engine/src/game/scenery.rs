@@ -55,4 +55,4 @@ impl<M: Material + Send + 'static> Scenery for TerrainGenerator<M> {
 
 #[cfg(test)]
 #[path = "scenery.test.rs"]
-pub(super) mod tests;
+pub(crate) mod tests;

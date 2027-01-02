@@ -26,7 +26,7 @@ fn draw(atlas: &mut SpriteAtlas, scene: &SceneMaterial, view: ProjectionConfig, 
 
 fn load(shadow_map: &Texture2D) -> Option<SceneMaterial> {
     SceneMaterial::load(SceneConfig::DEFAULT, shadow_map)
-        .inspect_err(|error| warn!("drawing without light: {error}"))
+        .inspect_err(|error| warn!("drawing without light: {}", error))
         .ok()
 }
 ```

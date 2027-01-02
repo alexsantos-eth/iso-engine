@@ -36,6 +36,7 @@ On top of the logic, this crate has:
 | `audio` | Sounds that play once, that repeat and that come from the world |
 | `loading` | A bar that keeps moving, lines to read meanwhile and files fetched together |
 | `device` | Saves and settings, languages and whether it is for fingers |
+| `testbed` | Your game played from a file, with pictures and a report |
 | `gpu` | Loading shaders, and testing what they draw |
 
 Start with `game`; use the other modules on their own when you need to do something your way. The

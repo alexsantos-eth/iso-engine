@@ -9,7 +9,7 @@ use iso_engine_core::scene_order::{DrawKey, Occludee, OcclusionFades, scene_key}
 use iso_engine_core::terrain::TerrainColumn;
 use iso_engine_core::water::{Wake, WaterCell};
 use iso_engine_core::wind::sway_phase;
-use macroquad::prelude::{clear_background, get_time, warn};
+use macroquad::prelude::{clear_background, warn};
 
 use super::lit::{Lit, Moment};
 use super::mirrored::push_mirrored;
@@ -97,7 +97,7 @@ fn swayed(pieces: Vec<Piece>, layout: SpriteLayout, cut: f64, lean: f64) -> Vec<
 fn or_without<T>(loaded: Result<T, ShaderError>, what: &str) -> Option<T> {
     loaded
         .inspect_err(|error| {
-            warn!("the picture goes without {what}: {error}");
+            warn!("the picture goes without {}: {}", what, error);
         })
         .ok()
 }
@@ -155,10 +155,9 @@ impl<L: BlockLook> Picture<L> {
         }
     }
 
-    /// Whether the chunks on screen have all their shadows.
-    #[cfg(test)]
+    /// Whether the chunks on screen have all their shadows, and the light is that of its moment.
     pub(super) fn settled<W: Scenery>(&self, engine: &Engine<W>) -> bool {
-        self.shadows.settled(&engine.land, &engine.shown())
+        self.grade.is_settled() && self.shadows.settled(&engine.land, &engine.shown())
     }
 
     /// Draws a frame: the world of `engine`, its `actors`, its `ghosts` and what the game put in `queue`.
@@ -223,7 +222,7 @@ impl<L: BlockLook> Picture<L> {
         }
 
         self.lit.take_glows(&mut queue);
-        self.light_up((land, &config), subject, moment, view);
+        self.light_up((land, &config), subject, moment, frame);
         let pixels = (screen.0 as f32, screen.1 as f32);
         self.target.resize(pixels.0, pixels.1);
         self.target.begin();
@@ -495,7 +494,7 @@ impl<L: BlockLook> Picture<L> {
         (land, config): (&Land<W>, &EngineConfig),
         subject: Option<&Placed<'_>>,
         moment: Moment,
-        view: ProjectionConfig,
+        (view, _, clock_ms, _): Frame,
     ) {
         let Moment {
             grade,
@@ -525,7 +524,7 @@ impl<L: BlockLook> Picture<L> {
         };
         scene.set_light(&light, screen);
         scene.set_water(&SceneWater {
-            seconds: get_time() as f32,
+            seconds: (clock_ms / 1000.0) as f32,
             wake: &self.wake.points(),
             view,
             level: config.water_level,

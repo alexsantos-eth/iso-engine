@@ -292,7 +292,7 @@ async fn main() {
     let scene = match SceneMaterial::load(SceneConfig::DEFAULT, &no_shadows) {
         Ok(scene) => Some(scene),
         Err(error) => {
-            mq::warn!("there will be no waves: {error}");
+            mq::warn!("there will be no waves: {}", error);
             None
         }
     };
