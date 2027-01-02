@@ -1,9 +1,8 @@
 use iso_engine_core::terrain::TerrainColumn;
 use iso_engine_core::testbed::SceneEdit;
-use iso_engine_core::world::{SavedEntity, WorldEntity};
-use serde_json::{Map, Value};
 
 use crate::game::{Land, Scenery};
+use crate::maker::put_blueprint;
 
 /// A change that a scene can make to the world of a game.
 pub trait LandEdit<W: Scenery> {
@@ -21,37 +20,6 @@ fn edit_ground<W: Scenery>(
         change(column.elevation, column.surface).ok_or("that is too many blocks")?;
     land.edit(column.coord, level, material)
         .map_err(|error| error.to_string())
-}
-
-/// Puts up what a save calls `blueprint` on the ground of `column`.
-fn place<W: Scenery>(
-    land: &mut Land<W>,
-    column: TerrainColumn<W::Material>,
-    blueprint: &str,
-) -> Result<(), String> {
-    let cell = column.coord;
-    let saved = SavedEntity {
-        instance_id: format!("scene:{},{}", cell.x, cell.y),
-        blueprint_id: blueprint.to_owned(),
-        x: cell.x,
-        y: cell.y,
-        elevation: column.elevation,
-        state: Value::Object(Map::new()),
-    };
-    let entity = land
-        .content()
-        .restore_entity(&saved)
-        .ok_or_else(|| format!("the game has nothing called {blueprint}"))?;
-    let cells = land.content().footprint(&entity).cells(entity.cell());
-    if land.room_for(&cells).is_none() {
-        let standing = cells.iter().find_map(|&cell| land.entity_at(cell));
-        return Err(match standing {
-            Some(there) => format!("{} is in the way", land.content().source(there)),
-            None => format!("{blueprint} needs dry and level ground"),
-        });
-    }
-    land.put(entity);
-    Ok(())
 }
 
 impl<W: Scenery> LandEdit<W> for SceneEdit<W::Material> {
@@ -72,7 +40,7 @@ impl<W: Scenery> LandEdit<W> for SceneEdit<W::Material> {
             (Some(column), Self::Surface { material, .. }) => {
                 edit_ground(land, column, |level, _| Some((level, *material)))
             }
-            (Some(column), Self::Place { blueprint, .. }) => place(land, column, blueprint),
+            (Some(_), Self::Place { blueprint, .. }) => put_blueprint(land, cell, blueprint),
             (Some(_), Self::Erase { .. }) => match land.take(cell) {
                 Some(_) => Ok(()),
                 None => Err("nothing stands there".to_owned()),

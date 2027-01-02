@@ -35,6 +35,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `inventory` | Slots, a belt for tools, prices paid whole, and their saves |
 | `guide` | What the player has learnt, what to teach next and the steps of a goal |
 | `building` | What can be built, what it costs and how it goes up with the player standing there |
+| `maker` | The rules of a map editor: strokes, what can be taken back, colours chosen by hand |
 | `minimap` | The world around the player as a small picture, and the way to what is far |
 | `testbed` | Scenes written in a file that a game plays on its own, and what they came to |
 | `perf` | Where the time of each frame goes |

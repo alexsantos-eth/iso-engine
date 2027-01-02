@@ -1,5 +1,6 @@
 use iso_engine_core::assets::{InkBox, SpriteFrame};
 use iso_engine_core::grid::WorldCoord;
+use iso_engine_core::maker::CellDressing;
 use iso_engine_core::terrain::Material;
 use macroquad::prelude::{Color, WHITE};
 
@@ -70,6 +71,16 @@ pub trait BlockLook {
     /// The colour the artwork of `material` is multiplied by on a cell.
     fn tint(&self, _material: Self::Material, _cell: WorldCoord) -> Color {
         WHITE
+    }
+
+    /// The same for a cell that was dressed by hand, which has a colour of its own if `dressing.tint` says one.
+    fn tint_dressed(
+        &self,
+        material: Self::Material,
+        cell: WorldCoord,
+        _dressing: CellDressing,
+    ) -> Color {
+        self.tint(material, cell)
     }
 
     /// How far its artwork reaches over and under the middle of a cell, in widths of a tile.

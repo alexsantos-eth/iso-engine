@@ -88,5 +88,5 @@ A game with its own loop takes its frames from a [`SceneRun`](crate::testbed::Sc
 
 ## Edits of your own
 
-[`SceneEdit`](crate::testbed::SceneEdit) covers the ground and what stands on it. For more, such as the colour of a cell, implement [`LandEdit`](crate::testbed::LandEdit) for a type
+[`SceneEdit`](crate::testbed::SceneEdit) covers the ground and what stands on it, under the same rules as an [editor](crate::maker). For more, such as the colour of a cell, implement [`LandEdit`](crate::testbed::LandEdit) for a type
 of yours and name it in your [`SceneKind`](crate::testbed::SceneKind).

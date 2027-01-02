@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
 use iso_engine_core::grid::WorldCoord;
+use iso_engine_core::maker::CellDressing;
 use iso_engine_core::terrain::{
     Material, TerrainColumn, connection_mask, corner_mask, is_wide_road, narrow_road_mask,
     stairs_direction,
@@ -20,6 +21,11 @@ pub trait BlockWorld {
     /// The water on a cell, or `None` if it is dry. Water without it is drawn as plain blocks.
     fn water_at(&self, _cell: WorldCoord) -> Option<WaterCell> {
         None
+    }
+
+    /// The colour and the top chosen by hand for a cell, such as in an [editor](crate::maker).
+    fn dressing_at(&self, _cell: WorldCoord) -> CellDressing {
+        CellDressing::default()
     }
 
     /// The shadows on the stairs of a cell, such as those of the [baked shadows](crate::shadows).
@@ -55,6 +61,11 @@ impl<W: BlockWorld> BlockPlace<'_, W> {
     /// The cell of its column.
     pub fn cell(&self) -> WorldCoord {
         self.column.coord
+    }
+
+    /// The colour and the top chosen by hand for its column.
+    pub fn dressing(&self) -> CellDressing {
+        self.world.dressing_at(self.cell())
     }
 
     fn surface_at(&self, cell: WorldCoord) -> Option<W::Material> {

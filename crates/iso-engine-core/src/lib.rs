@@ -30,6 +30,8 @@ pub mod i18n;
 pub mod inventory;
 #[doc = include_str!("lighting/mod.md")]
 pub mod lighting;
+#[doc = include_str!("maker/mod.md")]
+pub mod maker;
 #[doc = include_str!("minimap/mod.md")]
 pub mod minimap;
 #[doc = include_str!("particles/mod.md")]

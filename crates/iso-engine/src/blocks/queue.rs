@@ -166,10 +166,11 @@ impl<W: BlockWorld> Pen<'_, W> {
                 let shade = (place.on_top && block.material.kind() == MaterialKind::Stairs)
                     .then(|| self.world.shade_on_stairs(cell))
                     .flatten();
-                let own = look.tint(block.material, cell);
+                let dressing = self.world.dressing_at(cell);
+                let own = look.tint_dressed(block.material, cell, dressing);
                 let tint = pick.blend.map_or(own, |blend| {
                     let cover = self.config.fringe_cover[blend.corners.min(4) as usize];
-                    mixed(own, look.tint(blend.fringe, cell), cover)
+                    mixed(own, look.tint_dressed(blend.fringe, cell, dressing), cover)
                 });
                 let frame = pick.art.frame;
                 let draw = match shade {
@@ -179,7 +180,7 @@ impl<W: BlockWorld> Pen<'_, W> {
                 out.push(draw.on_surface(surface));
                 if let Some((BlockArt { frame, ink }, material)) = pick.patch {
                     let layout = ink_layout(anchor, ink, self.projection.tile_width);
-                    let tint = look.tint(material, cell);
+                    let tint = look.tint_dressed(material, cell, dressing);
                     out.push(
                         SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
                             .on_surface(surface),

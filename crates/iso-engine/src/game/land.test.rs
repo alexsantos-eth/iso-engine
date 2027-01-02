@@ -255,3 +255,36 @@ fn what_is_being_placed_can_be_waited_for() {
     let made = land.chunks().terrain().discovered_chunks();
     assert!(!made.is_empty() && made.iter().all(filled));
 }
+
+#[test]
+fn a_chunk_is_put_back_whole_and_kept() {
+    let mut land = land();
+    let before = PlacedChunk {
+        columns: land.columns(HOME).expect("it is made").to_vec(),
+        entities: land.chunks().entities(HOME).expect("it is made").to_vec(),
+    };
+    land.edit(at(1, 1), 3, BasicMaterial::Bare)
+        .expect("it is there");
+    land.take(at(4, 0));
+    let _ = land.changes();
+    assert!(land.put_back(HOME, before.clone()));
+    assert_eq!(land.columns(HOME), Some(before.columns.as_slice()));
+    assert_eq!(land.entity_at(at(4, 0)), Some(&post(4, 0)));
+    let (min_x, max_x) = (-8, 31 + 8);
+    let changed = land.changes();
+    assert!(
+        changed
+            .iter()
+            .any(|it| (it.min_x, it.max_x) == (min_x, max_x))
+    );
+    assert_eq!(land.save(json!(null), json!(null)).chunks.len(), 1);
+    assert!(!land.put_back(ChunkCoord { cx: 300, cy: 0 }, before));
+}
+
+#[test]
+fn a_land_remembers_how_it_was_dressed() {
+    let mut land = land();
+    assert!(land.dressing().is_empty());
+    land.dressing_mut().set_tint(at(1, 1), Some(3));
+    assert_eq!(land.dressing().tint(at(1, 1)), Some(3));
+}

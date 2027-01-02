@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.27.0
+
+- `maker`: an editor for the worlds of a game. `Maker` raises and paints the ground and puts things up with the mouse, a finger or
+  the keyboard over the land of any content that lists its `Blueprints`. A whole drag is taken back at once.
+- `maker`: its rules work on any `EditableWorld`, and its menus are the game's. `browse` searches a list of blueprints.
+- `Dressing` has the colours and the tops of the ground that were chosen by hand. A `BlockLook` reads them from
+  `BlockPlace::dressing` and in `tint_dressed`, and the game saves them.
+- `Land::put_back` restores a whole chunk, and `pick_column` finds the cell under a point of the screen.
+- The `maker` example is an editor for an island.
+
 ## 0.26.0
 
 - `testbed`: a game plays what a JSON file says, step by step and with no one at the keyboard, and leaves pictures and a report.

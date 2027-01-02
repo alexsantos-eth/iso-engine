@@ -31,6 +31,7 @@ On top of the logic, this crate has:
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
 | `guide` | A cursor and keys that show what to do, with notes and marks |
+| `maker` | A map editor inside your game, with the mouse and the keyboard |
 | `minimap` | The world around the player on a small round map, and a compass |
 | `input` | Keys the player can change, fingers and the mouse |
 | `audio` | Sounds that play once, that repeat and that come from the world |
