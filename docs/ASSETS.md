@@ -64,7 +64,8 @@ SHEETS = {"walker/walk": Sheet([pose(n / 6) for n in range(6)], cell=(372, 322, 
 
 Each pose is a list of shapes that looks along `x`. It is rendered in the sixteen facings of `actors::FACINGS`, in the
 same order, so `facing_of` gives the row to draw. `cell` is the part of the canvas that is kept, as left, top, width and
-height; the feet are at (512, 597) of a canvas of 1024 by 853.
+height; the feet are at (512, 597) of a canvas of 1024 by 853. A sheet whose sidecar JSON has `"density": 2` is packed with twice the
+pixels per tile, for a figure that is drawn at twice its size; it needs a render that has them.
 
 ## Render
 

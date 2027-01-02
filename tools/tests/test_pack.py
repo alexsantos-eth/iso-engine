@@ -206,6 +206,14 @@ class Pack(Folder):
         self.assertEqual(texture.getpixel((30, 32)), (100, 150, 9, 255))
         self.assertEqual(texture.getpixel((90, 32)), (100, 150, 9, 255))
 
+    def test_a_sheet_asks_for_more_pixels_with_its_density(self):
+        self.sheet()
+        path = Path("assets/walker/walk.json")
+        grid = json.loads(path.read_text())
+        path.write_text(json.dumps({**grid, "density": 2}))
+        walk = self.pack(with_lite=False)["walker_walk"]
+        self.assertEqual(walk["frames"][0], {"x": 0, "y": 0, "width": 40, "height": 40})
+
     def test_a_sheet_without_normals_is_not_widened(self):
         self.sheet(normals=False)
         Path("assets/walker/notes.json").write_text("{}")
