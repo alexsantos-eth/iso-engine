@@ -1031,10 +1031,9 @@ An argument of `volumes.volume` and `volumes.encode`.
 | --- | ---: | --- |
 | `column` | 4 | Voxels along each side of a column of a volume |
 
-## Not configurable yet
+## Not configurable
 
-These are compile-time constants, because sizes, keys or files depend on them. The [roadmap](ROADMAP.md) says when
-each one opens up.
+These are compile-time constants, because sizes, keys or files depend on them.
 
 | Constant | Value | Why |
 | --- | ---: | --- |

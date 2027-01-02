@@ -18,7 +18,7 @@ CONTENT = {
     "animals and people": "rabbit hen chicken crab deer cow sheep wolf bird fish slime zombie goblin villager merchant viking npc",
     "buildings and things": "house barn torch campfire brazier chest fence tent forge signpost geyser boat ship",
     "items": "sword axe pickaxe hammer bow arrow potion coin gem berry jetpack",
-    "characters and brands": "hero wisp armada",
+    "characters": "hero wisp",
 }
 # Plurals that are also another word.
 SINGULAR_ONLY = {"axe", "bow"}
