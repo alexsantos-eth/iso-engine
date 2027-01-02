@@ -56,7 +56,11 @@ reflection.
 
 `cargo run --example game` is a small game from beginning to end: find ten mushrooms before the night comes. Lamps light the
 evening, the trees sway and you hear the sea as you come close. A map, a compass and a bag go with you.
-Fell trees with E and build lamps with B.
+Fell trees with E and build lamps with B: the keys are taught as you go.
+
+![A hand that pushes a stick to its rim, and the same lesson with the keys of a keyboard](docs/images/guide-example.png)
+
+`cargo run --example guide` plays the gestures that teach a player what to touch or which keys to press.
 
 ## Status
 

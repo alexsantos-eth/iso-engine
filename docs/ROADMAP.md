@@ -29,8 +29,8 @@ and languages, the last part, in 0.18.
 Step 7 landed in parts: the loop, the trait, the configuration and the first small game came in 0.19; lamps, reflections,
 wind and sound inside that loop, in 0.20.
 
-Step 8 lands in parts: inventory, minimap and compass came in 0.21, and building in 0.22. The on-screen guide, and villages and roads
-are next.
+Step 8 lands in parts: inventory, minimap and compass came in 0.21, building in 0.22 and the on-screen guide in 0.23.
+Villages and roads are next.
 
 Step 3 comes before the renderer, which needs entities to be data.
 

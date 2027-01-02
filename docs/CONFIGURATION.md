@@ -736,6 +736,56 @@ Use: `EngineConfig::ghosts`.
 | `outline_width` | 2 | Pixels of that edge |
 | `ahead` | 0.45 | Cells towards the viewer it is drawn ahead, so that the grass in front does not hide it |
 
+### Lessons — `guide::CoachConfig`
+
+Use: `Coach::new`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `breath_ms` | 700 | Milliseconds without any lesson after one is learnt |
+| `Lesson::practice_ms` | 0 | Milliseconds the player has to keep doing it, which each lesson of yours says |
+
+### The hand of the guide — `guide::HandConfig`
+
+Use: `HandConfig { … }.show(gesture, age_ms, stage)`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `touch` | `TouchConfig::DEFAULT` | The stick it takes. Give it that of your game |
+| `tap_ms`, `again_ms` | 1300, 430 | Milliseconds of a tap, and between the two of a double one |
+| `drag_ms`, `hold_ms`, `look_ms` | 3000, 2200, 3400 | Milliseconds of the other gestures |
+| `ring_ms` | 480 | Milliseconds the ring where a finger lands takes to open |
+| `fade_ms` | 260 | Milliseconds the hand takes to come up |
+| `stroll` | 0.62 | Share of its travel the stick is pushed to walk |
+| `note_room` | 96 | Pixels left at the foot of the screen for a note |
+| `side`, `scale` | 128, 0.8 to 1.15 | Side of the hand on a screen 600 pixels high, and how much it shrinks and grows |
+| `beside` | 0.8 | Share of the hand beside its fingertip, which decides the side it comes from |
+
+### The keys of the guide — `guide::KeysConfig`
+
+Use: `KeysConfig { … }.show(gesture, age_ms, foot, label, is_down)`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `side`, `gap` | 46, 6 | Pixels of a key and between two |
+| `letter`, `around`, `widest` | 9, 28, 104 | How a key grows with the word on it |
+| `mouse`, `slide` | 84, 34 | Pixels of the mouse and of its way to each side |
+| `tap_ms`, `tap_down`, `again_ms` | 1300, 420 to 700, 430 | Milliseconds of a press, when the key is down in it, and between two in a row |
+| `hold_ms`, `hold_down` | 2200, 380 to 1800 | The same for a key that is held |
+| `step_ms` | 550 | Milliseconds of each of the keys that walk |
+| `drag_ms`, `look_ms` | 2200, 3600 | Milliseconds the mouse drags, and drags and turns its wheel |
+| `fade_ms` | 260 | Milliseconds the keys take to come up |
+
+### Plain guide — `guide::GuideStyle`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `hand`, `edge`, `ring` | White, dark, white | The hand, the edge of everything and the ring where it lands |
+| `stick` | `StickStyle::DEFAULT` | The stick the hand takes |
+| `key`, `key_down` | Pale, golden | A key, and one that is down |
+| `ink`, `letters` | Dark, 22 | Colour and size of the words |
+| `note` | Pale | What is behind a note |
+
 ### Minimap — `minimap::MinimapConfig`
 
 Use: `Minimap::with_config`.

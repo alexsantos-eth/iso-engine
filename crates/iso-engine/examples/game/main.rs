@@ -2,8 +2,8 @@
 //!
 //! Run it with `cargo run --example game`. Walk with WASD or the arrow keys, run with shift, jump with space and zoom
 //! with the wheel. E fells the tree beside you, and its wood makes lamps: B takes one in hand and B again puts it up, Q puts
-//! it away, and a row goes up behind you with B held. The map shows the lamps, and the compass the way back to where you began. Escape closes it, and the
-//! forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to save a frame of the evening and quit.
+//! it away, and a row goes up behind you with B held. The keys are taught as you go. The map shows the lamps,
+//! and the compass the way back to where you began. Escape closes it, and the forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to save a frame of the evening and quit.
 
 use iso_engine::actors::BodyConfig;
 use iso_engine::audio::{ask_for_tap, tap_arrived};
@@ -23,6 +23,7 @@ use serde_json::json;
 mod art;
 mod building;
 mod hud;
+mod lessons;
 mod sounds;
 use sounds::{Found, Sounds, Waves};
 
@@ -213,6 +214,7 @@ struct Hunt {
     hens: Crowd<Hen>,
     carried: Carried,
     builder: building::Builder,
+    school: lessons::School,
     /// Where the game began, for the compass.
     home: GridPoint,
     map: Minimap,
@@ -247,6 +249,11 @@ impl Hunt {
             });
         let saved = saved.map(|saved| saved.player);
         let number = |name: &str| saved.as_ref().and_then(|saved| saved[name].as_f64());
+        let mut school = lessons::School::default();
+        if let Some(saved) = &saved {
+            let learnt = serde_json::from_value(saved["learnt"].clone());
+            school.learnt = learnt.unwrap_or_default();
+        }
         let at = GridPoint {
             x: number("x").unwrap_or(if shot.is_some() { 7.0 } else { 0.0 }),
             y: number("y").unwrap_or(0.0),
@@ -267,6 +274,7 @@ impl Hunt {
             hens: Crowd::default(),
             carried,
             builder,
+            school,
             home: GridPoint { x: 0.0, y: 0.0 },
             map: Minimap::default(),
             of_day: number("of_day").unwrap_or(if shot.is_some() { 0.7 } else { 0.0 }),
@@ -285,6 +293,7 @@ impl Hunt {
         } else {
             let player = json!({
                 "x": self.hero.x, "y": self.hero.y, "of_day": self.of_day,
+                "learnt": self.school.learnt,
             });
             let systems = CarriedFormat::DEFAULT.write(json!({}), &self.carried);
             self.storage.write_json(SAVE, &land.save(player, systems))
@@ -326,6 +335,12 @@ impl Game for Hunt {
             HERO.jump(&mut self.hero);
         }
         let bag = &mut self.carried.inventory;
+        let chances = lessons::Chances {
+            can_fell: building::tree_beside(&engine.land, &self.hero).is_some(),
+            can_build: bag.covers(&building::price()),
+        };
+        let is_walking = self.hero.walk != GridPoint { x: 0.0, y: 0.0 };
+        self.school.play(is_walking, &chances);
         self.builder.play(&mut engine.land, &mut self.hero, bag);
         let (_, wheel) = mq::mouse_wheel();
         engine.zoom_by(1.1_f64.powf(f64::from(wheel.clamp(-1.0, 1.0))));
@@ -407,6 +422,7 @@ impl Game for Hunt {
         };
         hud::line(&line);
         hud::bag(&self.carried.inventory);
+        self.school.draw();
 
         let (here, elapsed_ms) = (self.cell(), f64::from(mq::get_frame_time()) * 1000.0);
         let land = &engine.land;

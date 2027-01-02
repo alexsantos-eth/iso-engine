@@ -22,6 +22,8 @@ pub mod det_math;
 pub mod footprint;
 #[doc = include_str!("grid/mod.md")]
 pub mod grid;
+#[doc = include_str!("guide/mod.md")]
+pub mod guide;
 #[doc = include_str!("i18n/mod.md")]
 pub mod i18n;
 #[doc = include_str!("inventory/mod.md")]
