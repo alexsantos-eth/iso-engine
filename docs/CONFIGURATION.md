@@ -704,6 +704,42 @@ Use: `PointerLook::with_config`.
 | `wheel` | 0.09 | How much closer a notch of the wheel brings it |
 | `wheel_hold_ms` | 350 | Milliseconds the zoom is held after the last notch |
 
+### Inventory — `inventory::Inventory`
+
+| Item | Default | Meaning |
+| --- | --- | --- |
+| `Inventory::new` | `DEFAULT_SLOTS`, 12 | Slots |
+| `StackLimits` | Yours | Units of each item that share a slot |
+| `CarriedFormat::part`, `version` | `inventory`, 1 | Where a save keeps what is carried |
+
+### Minimap — `minimap::MinimapConfig`
+
+Use: `Minimap::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `radius` | 20 | Columns from the middle to the edge |
+| `refresh_ms` | 600 | Milliseconds until it is made again while the player stays on a column |
+| `shade_step` | 0.05 | How much lighter each block of height is |
+| `shade_range` | 0.7 to 1.3 | The darkest and the lightest it gets |
+| `unseen` | Dark blue | Colour of what was not discovered |
+
+### Plain map — `minimap::MinimapStyle`
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `land_share` | 0.92 | Share of the width for the land; the rest is the ring |
+| `mark_share`, `pin_share` | 0.05, 0.07 | Width of a sign and of the player, as a share of the whole |
+| `ring`, `outline`, `pin` | Dark, dark, white | Colours of the ring, the edge of the dots and the player |
+
+### Plain compass — `minimap::CompassStyle`
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `face`, `ring`, `needle`, `tail` | Pale, dark, red, grey | Its colours |
+| `ring_share` | 0.08 | Width of the edge, as a share of the whole |
+| `length_share`, `width_share` | 0.7, 0.18 | Size of the needle, as a share of the whole |
+
 ### Hearing — `sound::HearingConfig`
 
 | Field | Default | Meaning |

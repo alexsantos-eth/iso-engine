@@ -75,16 +75,22 @@ impl<W: Scenery> Land<W> {
         self.near(cell).find(|entity| entity.covers(cell))
     }
 
-    /// The entities anchored in the chunks that one covering `cell` may be anchored in.
-    fn near(&self, cell: WorldCoord) -> impl Iterator<Item = &W::Entity> {
-        let chunks = self
-            .chunks
-            .grid()
-            .chunks_in(around(cell, self.config.entity_reach));
+    /// The entities anchored in the chunks that the square of `reach` cells around `cell` touches.
+    pub fn entities_around(
+        &self,
+        cell: WorldCoord,
+        reach: i32,
+    ) -> impl Iterator<Item = &W::Entity> {
+        let chunks = self.chunks.grid().chunks_in(around(cell, reach));
         let entities = chunks
             .into_iter()
             .filter_map(|chunk| self.chunks.entities(chunk));
         entities.flatten()
+    }
+
+    /// The entities that may cover `cell`.
+    fn near(&self, cell: WorldCoord) -> impl Iterator<Item = &W::Entity> {
+        self.entities_around(cell, self.config.entity_reach)
     }
 
     /// Puts `entity` on the world; says whether its chunk was there to take it.

@@ -234,6 +234,19 @@ storage.write_json("place.json", &place)?;
 
 The [start example](../crates/iso-engine/examples/start.rs) has all of it.
 
+## What they carry, and where they are
+
+```rust
+let left_over = bag.add("wood", 5, &|item: &str| (item == "wood").then_some(50));
+let is_paid = bag.pay(&[ItemAmount::new("wood", 3)]);
+
+map.update(column_of(hero.point()), elapsed_ms, |cell| land.column_at(cell), colour_of_the_ground);
+MinimapStyle::DEFAULT.draw(&map, (90.0, 90.0), 150.0, |_| ORANGE);
+```
+
+See [`inventory`](../crates/iso-engine-core/src/inventory/mod.md) and
+[`minimap`](../crates/iso-engine/src/minimap/mod.md), which also has a compass.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the
@@ -262,7 +275,7 @@ Serve the `.wasm` from a page with Macroquad's
 ```html
 <!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; }</style>
+<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; background: #000; }</style>
 <canvas id="glcanvas" tabindex="1"></canvas>
 <script src="iso-engine.js"></script>
 <script src="mq_js_bundle.js"></script>
@@ -271,6 +284,9 @@ Serve the `.wasm` from a page with Macroquad's
 ```
 
 The order matters. The engine's file has to be there before the bundle makes its sound. It also keeps the saves.
+
+**Keep the background black.** What you draw half transparent lets a little of the page through, so a white page would make
+your dark panels pale.
 
 **Ask for a tap before you start.** Browsers, and Safari on iOS above all, keep a page silent until the player touches it.
 Show a "Tap to start" once the game has loaded:

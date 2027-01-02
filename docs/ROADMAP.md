@@ -15,7 +15,7 @@ A step is done when the code, its tests, its guide and its configuration are her
 | 5 | Renderer | Tiles of each material, scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | Done |
 | 6 | Devices | Keyboard with rebinding, touch stick, sound, files for the saves, loading, languages | Done |
 | 7 | Game | A `Game` trait and one `EngineConfig` with every default; a complete small game as example | Done |
-| 8 | Ready-made systems | Inventory, building, minimap and compass, on-screen guide, villages and roads (off until asked for) | |
+| 8 | Ready-made systems | Inventory, building, minimap and compass, on-screen guide, villages and roads (off until asked for) | In progress |
 | 9 | Tools | Scene testbed with screenshots, map maker, Blender to atlas pipeline, web deployment | |
 
 Step 5 lands in parts: the last pass over the picture, lamps and the performance log came in 0.8; the atlas, its
@@ -28,6 +28,9 @@ and languages, the last part, in 0.18.
 
 Step 7 landed in parts: the loop, the trait, the configuration and the first small game came in 0.19; lamps, reflections,
 wind and sound inside that loop, in 0.20.
+
+Step 8 lands in parts: inventory, minimap and compass came in 0.21. Building, the on-screen guide, and villages and roads
+are next.
 
 Step 3 comes before the renderer, which needs entities to be data.
 
