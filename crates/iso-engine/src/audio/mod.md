@@ -50,6 +50,51 @@ A file that is missing is a warning in the log. The game goes on without that so
 Sounds can also be made in code: start from `Mixer::silent` and add them with `add_shot`, `add_loop`, `add_bed` and
 `add_raised`.
 
+## The first tap
+
+A browser keeps a page silent until the player touches it. **Ask for a tap before the game starts**, once it has loaded:
+
+```rust,no_run
+use iso_engine::audio::{ask_for_tap, tap_arrived};
+use iso_engine::macroquad::prelude::*;
+
+async fn press_to_start() {
+    ask_for_tap();
+    while !tap_arrived() {
+        draw_text("Tap to start", 40.0, 40.0, 32.0, WHITE);
+        next_frame().await;
+    }
+}
+```
+
+Only a tap after `ask_for_tap` counts, so one made while the game was loading does not skip the screen. Outside a browser
+`tap_arrived` is always true and the screen never shows.
+
+This needs [`web/iso-engine-audio.js`](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine/web/iso-engine-audio.js)
+in the page, before Macroquad's bundle, and one line after it:
+
+```html
+<script src="iso-engine-audio.js"></script>
+<script src="mq_js_bundle.js"></script>
+<script>miniquad_add_plugin(isoEngineAudio);</script>
+<script>load("game.wasm");</script>
+```
+
+Without the file the game runs, but it does not wait for the tap and may stay silent on a phone.
+
+Safari on iOS is the strictest, and the file takes care of what it asks for:
+
+| Safari on iOS | What the file does |
+| --- | --- |
+| Only the end of a touch or a click counts, not its start | Listens for both, and for the keyboard |
+| The sound must be woken inside that touch | Wakes every `AudioContext` of the page right there |
+| The silent switch mutes web audio | Says that the page is playback; before Safari 17, plays a silent track |
+| A call or another app interrupts the sound | Keeps listening, so the next touch brings it back |
+| Now and then the sound does not wake at all | Waits a second after the tap, and the game starts without it |
+
+`can_sound` says whether the browser lets the game sound right now. While it does not, `Mixer` drops the shots, which would
+otherwise all sound at once with the first touch. Loops and beds are heard as soon as it does.
+
 ## Higher notes
 
 `raised` makes copies of a shot, one for each semitone up to the number you give. `play_raised` plays the one you ask for, or the

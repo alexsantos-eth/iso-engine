@@ -34,6 +34,8 @@ jobs:
         run: .github/scripts/check-tests-layout.sh
       - name: Comments and module guides 📚
         run: python3 -I .github/scripts/check-code-docs.py
+      - name: Scripts of the page 🌐
+        run: node --test crates/iso-engine/web/*.test.js
       - name: No names of game content 🧱
         run: python3 -I .github/scripts/check-game-names.py
       - name: Guides updated with their code 📝

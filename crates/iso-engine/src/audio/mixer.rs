@@ -6,6 +6,7 @@ use macroquad::experimental::coroutines::{Coroutine, start_coroutine};
 
 use super::config::AudioConfig;
 use super::files::{SoundFiles, SoundKey, load_all, load_raised};
+use super::permission::can_sound;
 use crate::loading::load_both;
 
 /// Plays the sounds of a game: some once, one that repeats and the beds of the world, all at once.
@@ -101,8 +102,11 @@ impl<S: SoundKey, L: SoundKey, B: SoundKey> Mixer<S, L, B> {
         (self.config.volume.clamp(0.0, 1.0) * gain.clamp(0.0, 1.0)) as f32
     }
 
-    /// Starts `sound` at `gain`.
+    /// Starts `sound` at `gain`. One that plays once is dropped while the browser keeps the page silent.
     fn start(&self, sound: &Sound, gain: f64, looped: bool) {
+        if !looped && !can_sound() {
+            return;
+        }
         let volume = self.loudness(gain);
         play_sound(sound, PlaySoundParams { looped, volume });
     }

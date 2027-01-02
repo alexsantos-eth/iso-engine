@@ -6,7 +6,7 @@
 
 use std::f64::consts::TAU;
 
-use iso_engine::audio::{AudioConfig, Mixer};
+use iso_engine::audio::{AudioConfig, Mixer, ask_for_tap, tap_arrived};
 use iso_engine::camera::CAMERA_FOLLOW_HALF_LIFE_MS;
 use iso_engine::macroquad::audio::load_sound_from_bytes;
 use iso_engine::macroquad::prelude as mq;
@@ -194,6 +194,15 @@ async fn main() {
     } else {
         load_mixer().await
     };
+    // A browser is silent until the player taps.
+    ask_for_tap();
+    while !tap_arrived() {
+        mq::clear_background(mq::Color::from_rgba(37, 52, 70, 255));
+        let (x, y) = (mq::screen_width() / 2.0 - 90.0, mq::screen_height() / 2.0);
+        mq::draw_text("Tap to start", x, y, 36.0, mq::WHITE);
+        mq::next_frame().await;
+    }
+
     let mut chance = Scatter::new(2027);
     let mut ears = GridPoint { x: 10.0, y: 2.0 };
     let mut camera = Camera {

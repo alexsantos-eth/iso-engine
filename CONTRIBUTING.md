@@ -8,6 +8,7 @@ Everything in this repository is written in English: code, docs, commits, pull r
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 xvfb-run -a cargo test --workspace
+node --test crates/iso-engine/web/*.test.js
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 .github/scripts/check-tests-layout.sh
 python3 -I .github/scripts/check-code-docs.py
