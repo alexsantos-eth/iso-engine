@@ -1,4 +1,4 @@
-use super::super::world::tests::{Table, at};
+use super::super::world::tests::{Table, Thing, at};
 use super::*;
 use crate::terrain::BasicMaterial::{Bare, Cover};
 
@@ -61,7 +61,7 @@ fn the_oldest_steps_are_forgotten() {
 #[test]
 fn a_history_without_room_keeps_nothing() {
     let world = Table::new();
-    let mut history = History::new(0);
+    let mut history: History<Thing> = History::new(0);
     history.record(MakerStep::new(&world));
     assert!(history.is_empty());
 }

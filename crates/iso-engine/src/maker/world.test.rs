@@ -5,9 +5,9 @@ use iso_engine_core::terrain::BasicMaterial;
 
 use super::super::blueprints::tests::{Workshop, workshop};
 use super::*;
-use crate::game::scenery::tests::{at, bench, post};
+use crate::game::scenery::tests::{Thing, at, bench, post};
 
-fn editor() -> MakerEditor<Land<Workshop>> {
+fn editor() -> MakerEditor<Thing> {
     let choices = MakerChoices {
         surfaces: vec![BasicMaterial::Bare],
         tints: 2,
@@ -18,7 +18,7 @@ fn editor() -> MakerEditor<Land<Workshop>> {
 
 /// Presses `cell` with `tool` and lets go.
 fn press(
-    editor: &mut MakerEditor<Land<Workshop>>,
+    editor: &mut MakerEditor<Thing>,
     land: &mut Land<Workshop>,
     tool: MakerTool,
     cell: WorldCoord,

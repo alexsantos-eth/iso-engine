@@ -2,7 +2,7 @@ use super::{
     EditableWorld, History, MakerBrush, MakerConfig, MakerStep, MakerStroke, MakerTool, apply_brush,
 };
 use crate::grid::{ChunkCoord, WorldCoord};
-use crate::terrain::BasicMaterial;
+use crate::terrain::{BasicMaterial, Material};
 
 /// What there is to choose from, besides blueprints.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,32 +72,32 @@ pub enum Painted {
 }
 
 /// A press of the pointer, from when it goes down until it is let go.
-enum Press<W: EditableWorld> {
+enum Press<E, M> {
     /// The pointer is up.
     Up,
     /// It went down on the interface, or with free hands.
     Idle,
     /// It is painting; `last` is the cell it has just been through.
     Painting {
-        step: MakerStep<W>,
+        step: MakerStep<E, M>,
         last: Option<WorldCoord>,
         changed: bool,
     },
 }
 
 /// Someone editing a world: what they have in hand, the stroke they are on and what they can take back.
-pub struct MakerEditor<W: EditableWorld> {
+pub struct MakerEditor<E, M = BasicMaterial> {
     /// What is in hand.
-    pub brush: MakerBrush<W::Material>,
+    pub brush: MakerBrush<M>,
     /// Whether it is in use. With free hands the pointer changes nothing.
     pub armed: bool,
     /// The only chunk that can be changed, or `None` for all of them.
     pub only: Option<ChunkCoord>,
     /// What commands choose from.
-    pub choices: MakerChoices<W::Material>,
-    config: MakerConfig<W::Material>,
-    history: History<W>,
-    press: Press<W>,
+    pub choices: MakerChoices<M>,
+    config: MakerConfig<M>,
+    history: History<E, M>,
+    press: Press<E, M>,
     hovered: Option<WorldCoord>,
 }
 
@@ -113,9 +113,9 @@ fn cycled(current: usize, count: usize, forward: bool) -> usize {
     }
 }
 
-impl<W: EditableWorld> MakerEditor<W> {
+impl<E: Clone, M: Material> MakerEditor<E, M> {
     /// Someone with free hands, who can change every chunk. The first surface is the one in their brush.
-    pub fn new(config: MakerConfig<W::Material>, choices: MakerChoices<W::Material>) -> Self {
+    pub fn new(config: MakerConfig<M>, choices: MakerChoices<M>) -> Self {
         let surface = choices.surfaces.first().copied().unwrap_or(config.shore);
         Self {
             brush: MakerBrush::new(surface),
@@ -136,7 +136,7 @@ impl<W: EditableWorld> MakerEditor<W> {
     }
 
     /// Its limits.
-    pub const fn config(&self) -> &MakerConfig<W::Material> {
+    pub const fn config(&self) -> &MakerConfig<M> {
         &self.config
     }
 
@@ -157,7 +157,10 @@ impl<W: EditableWorld> MakerEditor<W> {
     }
 
     /// Does what `command` says; says whether anything came of it.
-    pub fn obey(&mut self, command: MakerCommand, world: &mut W) -> bool {
+    pub fn obey<W>(&mut self, command: MakerCommand, world: &mut W) -> bool
+    where
+        W: EditableWorld<Entity = E, Material = M>,
+    {
         let before = (self.brush, self.armed);
         let blueprints = world.blueprint_count();
         let MakerChoices {
@@ -196,7 +199,10 @@ impl<W: EditableWorld> MakerEditor<W> {
     }
 
     /// Follows the pointer for a frame: with the button held, each cell it goes through gets a stroke.
-    pub fn follow(&mut self, world: &mut W, pointer: MakerPointer) -> Painted {
+    pub fn follow<W>(&mut self, world: &mut W, pointer: MakerPointer) -> Painted
+    where
+        W: EditableWorld<Entity = E, Material = M>,
+    {
         self.hovered = pointer.cell.filter(|_| !pointer.on_interface);
         if !pointer.down {
             self.lift();
@@ -255,13 +261,16 @@ impl<W: EditableWorld> MakerEditor<W> {
     }
 
     /// Adds a step for something the game changed on its own. Take it before the change.
-    pub fn remember(&mut self, step: MakerStep<W>) {
+    pub fn remember(&mut self, step: MakerStep<E, M>) {
         self.lift();
         self.history.record(step);
     }
 
     /// Takes the last stroke back and says which chunks changed, or `None` if there is none.
-    pub fn undo(&mut self, world: &mut W) -> Option<Vec<ChunkCoord>> {
+    pub fn undo<W>(&mut self, world: &mut W) -> Option<Vec<ChunkCoord>>
+    where
+        W: EditableWorld<Entity = E, Material = M>,
+    {
         self.lift();
         Some(self.history.undo()?.restore(world))
     }

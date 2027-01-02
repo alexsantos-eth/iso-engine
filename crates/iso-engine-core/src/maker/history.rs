@@ -2,23 +2,18 @@ use std::collections::VecDeque;
 
 use super::{Dressing, EditableWorld};
 use crate::grid::{ChunkCoord, WorldCoord};
+use crate::terrain::{BasicMaterial, Material};
 use crate::world::PlacedChunk;
 
-/// A chunk and what it had.
-type Kept<W> = (
-    ChunkCoord,
-    PlacedChunk<<W as EditableWorld>::Entity, <W as EditableWorld>::Material>,
-);
-
 /// How some chunks of a world were before they were changed.
-pub struct MakerStep<W: EditableWorld> {
-    chunks: Vec<Kept<W>>,
+pub struct MakerStep<E, M = BasicMaterial> {
+    chunks: Vec<(ChunkCoord, PlacedChunk<E, M>)>,
     dressing: Dressing,
 }
 
-impl<W: EditableWorld> MakerStep<W> {
+impl<E: Clone, M: Material> MakerStep<E, M> {
     /// A step of `world` as it is, without any chunk yet.
-    pub fn new(world: &W) -> Self {
+    pub fn new(world: &impl EditableWorld) -> Self {
         Self {
             chunks: Vec::new(),
             dressing: world.dressing().clone(),
@@ -26,7 +21,10 @@ impl<W: EditableWorld> MakerStep<W> {
     }
 
     /// Keeps the chunk of `cell` as it is now, unless the step has it already.
-    pub fn keep(&mut self, world: &W, cell: WorldCoord) {
+    pub fn keep<W>(&mut self, world: &W, cell: WorldCoord)
+    where
+        W: EditableWorld<Entity = E, Material = M>,
+    {
         let chunk = world.chunk_of(cell);
         if self.chunks.iter().all(|(kept, _)| *kept != chunk)
             && let Some(contents) = world.contents(chunk)
@@ -36,7 +34,10 @@ impl<W: EditableWorld> MakerStep<W> {
     }
 
     /// Puts `world` back as it was, and says which chunks that changed.
-    pub fn restore(self, world: &mut W) -> Vec<ChunkCoord> {
+    pub fn restore<W>(self, world: &mut W) -> Vec<ChunkCoord>
+    where
+        W: EditableWorld<Entity = E, Material = M>,
+    {
         *world.dressing_mut() = self.dressing;
         let restored = self.chunks.into_iter().filter_map(|(chunk, contents)| {
             let is_there = world.put_back(chunk, contents);
@@ -47,12 +48,12 @@ impl<W: EditableWorld> MakerStep<W> {
 }
 
 /// The steps that can be taken back, up to a limit.
-pub struct History<W: EditableWorld> {
-    steps: VecDeque<MakerStep<W>>,
+pub struct History<E, M = BasicMaterial> {
+    steps: VecDeque<MakerStep<E, M>>,
     limit: usize,
 }
 
-impl<W: EditableWorld> History<W> {
+impl<E, M> History<E, M> {
     /// A history of no more than `limit` steps.
     pub const fn new(limit: usize) -> Self {
         Self {
@@ -62,7 +63,7 @@ impl<W: EditableWorld> History<W> {
     }
 
     /// Adds a step, and forgets the oldest one if there is no room.
-    pub fn record(&mut self, step: MakerStep<W>) {
+    pub fn record(&mut self, step: MakerStep<E, M>) {
         self.steps.push_back(step);
         if self.steps.len() > self.limit {
             self.steps.pop_front();
@@ -70,7 +71,7 @@ impl<W: EditableWorld> History<W> {
     }
 
     /// Takes the last step out, to restore it.
-    pub fn undo(&mut self) -> Option<MakerStep<W>> {
+    pub fn undo(&mut self) -> Option<MakerStep<E, M>> {
         self.steps.pop_back()
     }
 
