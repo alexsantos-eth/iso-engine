@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0
+
+- `creatures`: what presses on a creature (`Crowd::set_presser`) throws it out the way a wall throws an actor, with the
+  `bump` of its `WanderConfig`, instead of making it step aside. It slides clear, stops at water and walls, and settles back
+  onto its cell (`settle`). `Creature::shove` is the `Presser`.
+
 ## 0.29.3
 
 - A sheet can ask for more pixels per tile with `"density"` in its JSON, so that a figure drawn larger than its artwork stays sharp.

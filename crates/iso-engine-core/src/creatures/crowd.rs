@@ -102,8 +102,7 @@ impl<S: Species> Crowd<S> {
                 creature.fright = self.threat.filter(|threat| creature.fears(*threat));
                 creature.shove = self
                     .presser
-                    .filter(|presser| creature.body().pressed_by(presser))
-                    .map(|presser| presser.at);
+                    .filter(|presser| creature.body().pressed_by(presser));
                 let others = &self.list;
                 step_creature(&mut creature, ground, |cell| {
                     taken(cell)
