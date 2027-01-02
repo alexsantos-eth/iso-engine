@@ -147,5 +147,5 @@ config.depth_of_field = false;
 
 ## What it does not do yet
 
-The light of a window does not shape what it falls on, clouds and haze are not part of the loop, and neither is a screen effect of
+The light of a window does not shape what it falls on, the loop has no clouds and takes no screen effect of
 your own. For those, write a loop with the other modules. A device that cannot load a shader plays without what that shader draws, and a warning says so.
