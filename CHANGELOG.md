@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0
+
+- `settlements`: villages of blocks, streets and lots over the land of a world, with the roads from each to the next. A world has
+  none until the game makes a `WorldSettlements`, and what stands on the lots is the game's. `Picks` chooses it, always in the
+  same order for the same place.
+- The `villages` example is a country of them.
+
 ## 0.23.0
 
 - `guide`: `Coach` teaches the controls of a game one at a time, each until the player has done it, and `Lessons` keeps in a

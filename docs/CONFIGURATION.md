@@ -347,6 +347,40 @@ An argument of `Patches::new`.
 | `detail` | 0.35 | Share of fine noise, which roughens the edges |
 | `share` | 0.16 | Share of the columns they cover |
 
+### Settlements — `settlements::SettlementConfig`
+
+Use: `WorldSettlements::new`. A world has none until you make one.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `spacing` | 46 | Side of a site in columns. Each has one settlement at most |
+| `chance` | 0.9 | Share of the sites with one |
+| `zones` | Six | The kinds of place in them: one for each role, with three blocks of buildings for each park |
+| `musts` | None | What each of them has on a lot of its own |
+| `start_rings` | 6 | How many sites away from the origin one to begin in is looked for |
+| `start_inward` | 4 | Columns from the end of the road to where the player begins |
+
+`layout` is a `SettlementLayout`:
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `blocks` | 3 to 5 | Blocks to a side |
+| `block`, `street` | 5, 1 | Side of a block and width of a street, in columns |
+| `edge`, `exit` | 3, 6 | Width of the band around it, and how far its roads run out |
+| `trim` | 0.35 | Share of its corner blocks that are missing |
+| `front_park` | 0.5 | Share of the blocks nearest to the viewer that are parks |
+| `lot`, `lots` | 2, 2 to 4 | Side of a lot, and how many a block has |
+| `inner_lots` | `true` | Whether residential blocks have lots away from the street |
+| `shapes` | 0.2, 0.1, 0.15, 0.12 | Share of the blocks with a corner less, with a side less, joined and cut in two |
+
+`roads` is a `RoadNetwork`:
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `joined` | `true` | Whether there are roads from each settlement to the next |
+| `inset` | 10 | Columns a crossing keeps from the edges of a site without a settlement |
+| `straight` | 2 | Columns a road goes straight on before it can turn |
+
 ### Wave function collapse — `wfc::WfcConfig`
 
 Use: the `config` field of `WfcInput`. What grows, and how often, is in `WfcRules`.

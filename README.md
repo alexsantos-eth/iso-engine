@@ -62,6 +62,10 @@ Fell trees with E and build lamps with B: the keys are taught as you go.
 
 `cargo run --example guide` plays the gestures that teach a player what to touch or which keys to press.
 
+![Two villages of small houses joined by roads, by the sea](docs/images/villages-example.png)
+
+`cargo run --example villages` lays villages on the hills with the roads between them. Press space for another country.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer

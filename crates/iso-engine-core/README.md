@@ -16,6 +16,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `i18n` | Texts in several languages, and a check that none is missing |
 | `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
+| `settlements` | Villages with streets and lots, and the roads between them |
 | `biomes` | Regions with a nature of their own |
 | `wfc` | Chunks filled by rules, with wave function collapse |
 | `world` | Chunks made, filled, shown and forgotten as the player moves, and their saves |
