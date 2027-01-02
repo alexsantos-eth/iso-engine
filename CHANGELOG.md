@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.2
+
+- The engine has a license: [MIT](LICENSE).
+
 ## 0.29.1
 
 - The documentation stands on its own, and this file tells what each version brings.
