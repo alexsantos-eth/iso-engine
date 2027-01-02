@@ -33,7 +33,7 @@ fn tags_of(variables: impl IntoIterator<Item = String>) -> Vec<String> {
     tags
 }
 
-/// The languages of the device, from the one the player likes most, for [`pick_language`](crate::i18n::pick_language).
+/// The languages of the device, from the one the player likes most. They go to `i18n::pick_language`.
 pub fn device_languages() -> Vec<String> {
     #[cfg(target_arch = "wasm32")]
     {
