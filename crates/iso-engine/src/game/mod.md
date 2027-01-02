@@ -81,6 +81,28 @@ An entity of several cells has to answer for all of them in `WorldEntity::covers
   water: name it with `Mirrored::Artwork`.
 - **Wind.** It sways the artwork that has a `sway` in the manifest. `Scenery::wind_at` says where it blows less.
 
+## What is not there yet
+
+`Game::ghosts` shows things see-through where they would go, with the edge of their cells, in white where they fit and in
+red where they do not. `Land::room_for` says whether they do. With [`building`](crate::building) the player chooses where:
+
+```rust
+use iso_engine::building::Placing;
+use iso_engine::footprint::{Footprint, FootprintAxis};
+use iso_engine::game::Ghost;
+
+fn in_hand(hut: &Placing<&'static str>) -> Ghost<'static> {
+    Ghost {
+        source: Some(hut.plan),
+        cell: hut.cell,
+        footprint: Footprint::new(hut.size.0, hut.size.1, FootprintAxis::X),
+        fits: hut.fits,
+    }
+}
+```
+
+Give it no `source` to show its cells alone, as for a road.
+
 ## Sound
 
 The engine knows where the player is, so it can tell how loud something is. The [`Mixer`](crate::audio::Mixer) is yours:

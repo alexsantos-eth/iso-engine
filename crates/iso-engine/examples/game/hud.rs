@@ -47,8 +47,13 @@ pub fn bag(bag: &Inventory) {
         mq::draw_rectangle_lines(x, top, side, side, 2.0, mq::Color::new(1.0, 1.0, 1.0, 0.35));
         let Some(stack) = slot else { continue };
         let (middle, cap) = (x + side / 2.0, mq::Color::from_hex(0xd8_4a_3c));
-        mq::draw_rectangle(middle - 4.0, top + 17.0, 8.0, 12.0, mq::BEIGE);
-        mq::draw_poly(middle, top + 15.0, 20, 10.0, 0.0, cap);
+        if stack.item == super::WOOD {
+            mq::draw_rectangle(middle - 13.0, top + 10.0, 26.0, 9.0, mq::BROWN);
+            mq::draw_circle(middle - 13.0, top + 14.5, 4.5, mq::BEIGE);
+        } else {
+            mq::draw_rectangle(middle - 4.0, top + 17.0, 8.0, 12.0, mq::BEIGE);
+            mq::draw_poly(middle, top + 15.0, 20, 10.0, 0.0, cap);
+        }
         mq::draw_text(
             stack.count.to_string(),
             x + side - 13.0,

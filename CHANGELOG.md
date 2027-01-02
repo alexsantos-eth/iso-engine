@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.0
+
+- `building`: `Placing`, something in hand that goes where the player stands, and up once they are walked off it, alone or
+  in a line; `BuildCatalog`, what can be built and its price, by shelves; `level_ground`, `is_near` and `share_of`.
+- `game`: `Game::ghosts` shows things see-through where they would go, as `GhostStyle` says, and `Land::room_for` says
+  whether there is room.
+- **Changed:** `EngineConfig` has one more field, `ghosts`.
+- In the `game` example the player fells trees and builds lamps.
+
 ## 0.21.0
 
 - `inventory`: `Inventory`, slots with a stack each, that take and give back everything or nothing; `Belt`, for the tools

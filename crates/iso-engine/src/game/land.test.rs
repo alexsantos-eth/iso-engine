@@ -48,6 +48,18 @@ fn the_entities_around_a_place_are_those_of_its_chunks() {
 }
 
 #[test]
+fn there_is_room_where_the_ground_is_dry_level_and_free() {
+    let mut land = land();
+    let two = |x, y| [at(x, y), at(x + 1, y)];
+    assert_eq!(land.room_for(&two(1, 1)), Some(0));
+    assert_eq!(land.room_for(&two(3, 0)), None, "there is a post");
+    assert_eq!(land.room_for(&two(1, 7)), None, "there is water");
+    assert_eq!(land.room_for(&two(9000, 0)), None, "there is no world");
+    assert!(land.put(bench(0, 1)));
+    assert_eq!(land.room_for(&two(2, 1)), None, "the end of a bench");
+}
+
+#[test]
 fn a_long_entity_is_found_on_each_of_its_cells() {
     let mut land = land();
     // Its anchor is in another chunk.

@@ -1,4 +1,5 @@
 use iso_engine_core::actors::RenderPosition;
+use iso_engine_core::footprint::{Footprint, FootprintAxis};
 use iso_engine_core::terrain::BasicMaterial;
 use macroquad::prelude::{Color, RED, get_screen_data, next_frame, screen_height, screen_width};
 
@@ -20,6 +21,8 @@ struct Still {
     at: RenderPosition,
     sky: Sky,
     frames: u32,
+    /// Something about to be built.
+    ghost: Option<Ghost<'static>>,
     /// Where a light floats, in pixels of the screen.
     light: Option<(f64, f64)>,
 }
@@ -39,6 +42,10 @@ impl Game for Still {
 
     fn sky(&self) -> Sky {
         self.sky
+    }
+
+    fn ghosts(&self) -> Vec<Ghost<'_>> {
+        self.ghost.into_iter().collect()
     }
 
     fn draw(&self, _: &Engine<Meadow>, queue: &mut Vec<SpriteDraw>) {
@@ -73,6 +80,7 @@ fn still(x: f64, y: f64, elevation: f64) -> Still {
         sky: Sky::DEFAULT,
         frames: 0,
         light: None,
+        ghost: None,
     }
 }
 
@@ -136,6 +144,38 @@ async fn a_world_is_drawn_with_who_is_on_it() {
     engine.land.take(at(4, 0));
     let without = seen(&mut engine, picture, &mut game, &[post]).await;
     assert!(is_mostly(without[0], 1), "no post: {:?}", without[0]);
+}
+
+async fn what_is_about_to_be_built_is_seen_through() {
+    let mut game = still(0.0, 0.0, 0.0);
+    let (mut engine, picture) = start(PLAIN, &game);
+    // Two cells along x: the middle of the first and the edge they share.
+    let (body, edge) = ((-64.0, -32.0 - 30.0), (-48.0, -40.0));
+    let before = seen(&mut engine, picture, &mut game, &[body, edge]).await;
+    let ghost = Ghost {
+        source: Some("/post.png"),
+        cell: at(0, 2),
+        footprint: Footprint::new(2, 1, FootprintAxis::X),
+        fits: true,
+    };
+    game.ghost = Some(ghost);
+    let fits = seen(&mut engine, picture, &mut game, &[body, edge]).await;
+    assert!(fits[0].r > before[0].r + 0.1, "red comes in: {:?}", fits[0]);
+    assert!(fits[1].b > before[1].b + 0.2, "a white edge: {:?}", fits[1]);
+    game.ghost = Some(Ghost {
+        fits: false,
+        ..ghost
+    });
+    let taken = seen(&mut engine, picture, &mut game, &[body, edge]).await;
+    assert!(is_mostly(taken[1], 0), "a red edge: {:?}", taken[1]);
+
+    game.ghost = Some(Ghost {
+        source: None,
+        ..ghost
+    });
+    let alone = seen(&mut engine, picture, &mut game, &[body, edge]).await;
+    assert!((alone[0].r - before[0].r).abs() < 0.05, "only its cells");
+    assert!(alone[1].b > before[1].b + 0.2);
 }
 
 async fn what_hides_the_player_lets_them_be_seen() {
@@ -261,6 +301,9 @@ fn a_game_is_drawn() {
                 check(what_hides_the_player_lets_them_be_seen())
             }),
             ("a bench", || check(a_bench_is_before_and_behind())),
+            ("a ghost", || {
+                check(what_is_about_to_be_built_is_seen_through())
+            }),
             ("the night", || check(the_night_is_darker())),
             ("a lamp", || check(a_lamp_lights_the_ground_at_night())),
             ("light", || check(light_is_drawn_apart())),

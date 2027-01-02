@@ -1,7 +1,7 @@
 use iso_engine_core::terrain::Material;
 use iso_engine_core::world::WorldContent;
 
-use super::{Actor, Engine, Scenery, Sky};
+use super::{Actor, Engine, Ghost, Scenery, Sky};
 use crate::blocks::BlockLook;
 use crate::sprites::SpriteDraw;
 
@@ -24,6 +24,11 @@ pub trait Game {
     /// The light of the moment.
     fn sky(&self) -> Sky {
         Sky::DEFAULT
+    }
+
+    /// What is shown where it would go, such as something the player is about to build.
+    fn ghosts(&self) -> Vec<Ghost<'_>> {
+        Vec::new()
     }
 
     /// Queues anything else that belongs in the world, such as particles.

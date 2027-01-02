@@ -8,6 +8,8 @@ pub mod actors;
 pub mod assets;
 #[doc = include_str!("biomes/mod.md")]
 pub mod biomes;
+#[doc = include_str!("building/mod.md")]
+pub mod building;
 #[doc = include_str!("camera/mod.md")]
 pub mod camera;
 #[doc = include_str!("creatures/mod.md")]

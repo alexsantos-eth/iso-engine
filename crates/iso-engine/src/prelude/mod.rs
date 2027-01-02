@@ -26,4 +26,6 @@ pub use iso_engine_core::world::{
     ChunkArchive, ChunkManager, ChunkRadii, StreamConfig, WorldContent, WorldEntity,
 };
 
-pub use crate::game::{Actor, ActorArt, Artwork, Engine, EngineConfig, Game, Scenery, Shine, Sky};
+pub use crate::game::{
+    Actor, ActorArt, Artwork, Engine, EngineConfig, Game, Ghost, Scenery, Shine, Sky,
+};

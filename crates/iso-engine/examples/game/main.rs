@@ -1,14 +1,15 @@
 //! A small game from beginning to end: find ten mushrooms in the forest before the night comes.
 //!
 //! Run it with `cargo run --example game`. Walk with WASD or the arrow keys, run with shift, jump with space and zoom
-//! with the wheel. The map shows the lamps, and the compass the way back to where you began. Escape closes it, and the
+//! with the wheel. E fells the tree beside you, and its wood makes lamps: B takes one in hand and B again puts it up, Q puts
+//! it away, and a row goes up behind you with B held. The map shows the lamps, and the compass the way back to where you began. Escape closes it, and the
 //! forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to save a frame of the evening and quit.
 
 use iso_engine::actors::BodyConfig;
 use iso_engine::audio::{ask_for_tap, tap_arrived};
 use iso_engine::creatures::FleeConfig;
 use iso_engine::device::Storage;
-use iso_engine::game::Land;
+use iso_engine::game::{Ghost, Land};
 use iso_engine::grid::chunks_around;
 use iso_engine::inventory::{Carried, CarriedFormat, Inventory};
 use iso_engine::lighting::{PhaseLight, ShadowProjection};
@@ -20,6 +21,7 @@ use iso_engine::world::{PlacedAtOnce, SavedEntity, parse_world_save};
 use serde_json::json;
 
 mod art;
+mod building;
 mod hud;
 mod sounds;
 use sounds::{Found, Sounds, Waves};
@@ -28,13 +30,14 @@ const SEED: u64 = 5;
 const SAVE: &str = "save.json";
 /// Mushrooms to find, and minutes until the night.
 const GOAL: u32 = 10;
-/// What the bag holds: five mushrooms in each of its slots.
+/// What the bag holds: five mushrooms or twenty pieces of wood in each of its slots.
 const MUSHROOM: &str = "mushroom";
+const WOOD: &str = "wood";
 const SLOTS: usize = 4;
 const MINUTES: f64 = 3.0;
 
 fn stacks(item: &str) -> Option<u32> {
-    (item == MUSHROOM).then_some(5)
+    Some(if item == MUSHROOM { 5 } else { 20 })
 }
 
 /// The engine's own walker, which also climbs ledges.
@@ -209,6 +212,7 @@ struct Hunt {
     hero: Walker,
     hens: Crowd<Hen>,
     carried: Carried,
+    builder: building::Builder,
     /// Where the game began, for the compass.
     home: GridPoint,
     map: Minimap,
@@ -231,7 +235,7 @@ impl Hunt {
         if let Some(saved) = &saved {
             engine.land.load(saved);
         }
-        let carried = saved
+        let mut carried = saved
             .as_ref()
             .and_then(|saved| {
                 CarriedFormat::DEFAULT.read(&saved.systems, SLOTS, &stacks, |_| false)
@@ -244,7 +248,7 @@ impl Hunt {
         let saved = saved.map(|saved| saved.player);
         let number = |name: &str| saved.as_ref().and_then(|saved| saved[name].as_f64());
         let at = GridPoint {
-            x: number("x").unwrap_or(0.0),
+            x: number("x").unwrap_or(if shot.is_some() { 7.0 } else { 0.0 }),
             y: number("y").unwrap_or(0.0),
         };
         engine.land.make_around(iso_engine::actors::column_of(at));
@@ -253,10 +257,16 @@ impl Hunt {
             x: start.x,
             y: start.y,
         };
+        let mut builder = building::Builder::default();
+        if shot.is_some() {
+            carried.inventory.add(WOOD, 6, &stacks);
+            builder.take_lamp(&engine.land, start, &carried.inventory);
+        }
         Self {
             hero: HERO.spawn(&engine.land, start),
             hens: Crowd::default(),
             carried,
+            builder,
             home: GridPoint { x: 0.0, y: 0.0 },
             map: Minimap::default(),
             of_day: number("of_day").unwrap_or(if shot.is_some() { 0.7 } else { 0.0 }),
@@ -315,6 +325,8 @@ impl Game for Hunt {
         if mq::is_key_pressed(mq::KeyCode::Space) {
             HERO.jump(&mut self.hero);
         }
+        let bag = &mut self.carried.inventory;
+        self.builder.play(&mut engine.land, &mut self.hero, bag);
         let (_, wheel) = mq::mouse_wheel();
         engine.zoom_by(1.1_f64.powf(f64::from(wheel.clamp(-1.0, 1.0))));
         self.closed = mq::is_key_pressed(mq::KeyCode::Escape);
@@ -370,6 +382,10 @@ impl Game for Hunt {
             }
         });
         std::iter::once(hero).chain(hens).collect()
+    }
+
+    fn ghosts(&self) -> Vec<Ghost<'_>> {
+        self.builder.ghost().into_iter().collect()
     }
 
     fn sky(&self) -> Sky {
