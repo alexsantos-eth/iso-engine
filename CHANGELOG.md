@@ -6,7 +6,7 @@
   that are due, makes the world around who the camera follows and draws it with its shadows, its light and its water.
 - `game`: `EngineConfig` gathers the configuration of every system, with the engine's defaults. `Scenery` says how the
   entities of a world look and what they block, `Actor` is someone who moves and `Sky` is the light of a moment.
-- `game`: `Land` is the world in play. It remembers the chunks the player leaves, and saves and loads all of them.
+- `game`: `Land` is the world in play. It remembers the chunks the player changed, and saves and loads them.
 - All of it is optional: a game that writes its own loop goes on as before.
 - The `game` example, which is a game from its first frame to its end.
 

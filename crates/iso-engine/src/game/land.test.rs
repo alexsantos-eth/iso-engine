@@ -102,6 +102,7 @@ fn a_save_keeps_what_is_near_and_what_is_far() {
     stay(&mut played, at(2000, 0));
     played.put(bench(2001, 2));
     let save = played.save(json!({ "x": 2000 }), json!("rules"));
+    assert_eq!(save.chunks.len(), 2, "the rest can be made again");
     assert_eq!(
         (&save.player["x"], &save.systems),
         (&json!(2000), &json!("rules"))
@@ -120,10 +121,16 @@ fn loading_changes_what_is_already_in_memory() {
     let mut land = land();
     let save = land.save(Value::Null, Value::Null);
     land.take(at(4, 0));
-    land.changes();
-    let report = land.load(&save);
-    assert!(report.damaged_chunks.is_empty());
+    assert!(save.chunks.is_empty(), "nothing had changed");
+    let without = land.save(Value::Null, Value::Null);
+    land.load(&save);
+    land.make_around(at(0, 0));
     assert_eq!(land.entity_at(at(4, 0)), Some(&post(4, 0)));
+
+    land.changes();
+    let report = land.load(&without);
+    assert!(report.damaged_chunks.is_empty());
+    assert_eq!(land.entity_at(at(4, 0)), None);
     let home = land.chunks().grid().rect(HOME);
     assert!(land.changes().contains(&home), "its shadows are old");
 }

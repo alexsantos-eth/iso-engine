@@ -5,7 +5,7 @@ use super::{Actor, Engine, Scenery, Sky};
 use crate::blocks::BlockLook;
 use crate::sprites::SpriteDraw;
 
-/// The rules of a game. The engine calls them; only [`step`](Self::step) and [`actors`](Self::actors) are required.
+/// The rules of a game, which the engine calls. Only `step` and `actors` are required.
 pub trait Game {
     /// What the world is made of.
     type World: Scenery<Material: Material + Send + 'static>;

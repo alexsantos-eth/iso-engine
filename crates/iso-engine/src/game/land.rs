@@ -1,12 +1,12 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use iso_engine_core::actors::{Ground, Obstacle};
 use iso_engine_core::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_around};
 use iso_engine_core::terrain::{Material, MaterialKind, TerrainColumn};
 use iso_engine_core::water::{ShoreField, WaterCell};
 use iso_engine_core::world::{
-    ChunkArchive, ChunkManager, EditError, LoadReport, PlacementBudget, WorldContent, WorldEntity,
-    WorldSave,
+    ChunkArchive, ChunkManager, EditError, LoadReport, PlacementBudget, SavedChunk, WorldContent,
+    WorldEntity, WorldSave,
 };
 use serde_json::Value;
 
@@ -21,6 +21,7 @@ pub struct Land<W: Scenery> {
     config: LandConfig,
     chunks: ChunkManager<W>,
     archive: ChunkArchive<W::Material>,
+    touched: HashSet<ChunkCoord>,
     shores: HashMap<ChunkCoord, (ShoreState, ShoreField)>,
     changed: Vec<WorldRect>,
 }
@@ -39,6 +40,7 @@ impl<W: Scenery> Land<W> {
             config,
             chunks,
             archive: ChunkArchive::default(),
+            touched: HashSet::new(),
             shores: HashMap::new(),
             changed: Vec::new(),
         }
@@ -82,7 +84,7 @@ impl<W: Scenery> Land<W> {
         self.chunks.settle_chunk(self.chunks.grid().chunk_of(cell));
         let taken = self.chunks.put_entity(entity);
         if taken {
-            self.changed.push(around(cell, self.config.shadow_reach));
+            self.touch(cell);
         }
         taken
     }
@@ -91,7 +93,7 @@ impl<W: Scenery> Land<W> {
     pub fn take(&mut self, cell: WorldCoord) -> Option<W::Entity> {
         let anchor = self.entity_at(cell)?.cell();
         let taken = self.chunks.remove_entity_at(anchor)?;
-        self.changed.push(around(anchor, self.config.shadow_reach));
+        self.touch(anchor);
         Some(taken)
     }
 
@@ -105,8 +107,14 @@ impl<W: Scenery> Land<W> {
         self.chunks.settle_chunk(self.chunks.grid().chunk_of(cell));
         self.chunks.edit_column(cell, elevation, surface)?;
         self.forget_shores(self.chunks.grid().chunk_of(cell));
-        self.changed.push(around(cell, self.config.shadow_reach));
+        self.touch(cell);
         Ok(())
+    }
+
+    /// Takes note of a change at `cell`: its chunk is to be kept, and its shadows made again.
+    fn touch(&mut self, cell: WorldCoord) {
+        self.touched.insert(self.chunks.grid().chunk_of(cell));
+        self.changed.push(around(cell, self.config.shadow_reach));
     }
 
     /// Makes everything around `cell` at once. Do it before looking for a place to start at.
@@ -131,7 +139,9 @@ impl<W: Scenery> Land<W> {
         if let Some(far) = self.chunks.next_unload_candidate()
             && let Some(saved) = self.chunks.unload_chunk(far)
         {
-            self.archive.put(saved);
+            if self.touched.contains(&far) {
+                self.archive.put(saved);
+            }
             self.shores.remove(&far);
         }
     }
@@ -148,17 +158,26 @@ impl<W: Scenery> Land<W> {
         self.forget_shores(chunk);
     }
 
-    /// Everything the player has seen, with what the game adds: one value for the player and one for its systems.
+    /// Every chunk that was changed, with a value of the game for its player and another for its systems.
     pub fn save(&mut self, player: Value, systems: Value) -> WorldSave<W::Material> {
-        for chunk in self.chunks.save_all() {
-            self.archive.put(chunk);
+        for &chunk in &self.touched {
+            if let Some(saved) = self.chunks.save_chunk(chunk) {
+                self.archive.put(saved);
+            }
         }
         self.archive.snapshot(player, systems)
     }
 
-    /// Goes back to a saved world. Call it before anything is made, or what is in memory stays as it is.
+    /// Goes back to a saved world. What changed in memory and is not in it is made again.
     pub fn load(&mut self, save: &WorldSave<W::Material>) -> LoadReport {
         self.archive = ChunkArchive::restore(save);
+        let saved = save.chunks.iter().map(SavedChunk::coord).collect();
+        for chunk in std::mem::replace(&mut self.touched, saved) {
+            if !self.touched.contains(&chunk) {
+                let _ = self.chunks.unload_chunk(chunk);
+                self.forget_shores(chunk);
+            }
+        }
         let here = self.chunks.terrain().discovered_chunks();
         let mut only = ChunkArchive::default();
         for chunk in here {
