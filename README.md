@@ -107,3 +107,7 @@ pictures and previews of its pull requests, through the [`actions`](actions) for
 
 The API reference is built with `cargo doc --open`. Each module opens with a guide and an example that is run as a
 test, so the examples cannot go stale.
+
+## License
+
+[MIT](LICENSE). It covers the engine, its tools and its examples; a game built on it is under the license you choose.
