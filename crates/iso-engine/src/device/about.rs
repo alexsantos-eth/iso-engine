@@ -1,3 +1,19 @@
+#[cfg(target_arch = "wasm32")]
+#[expect(unsafe_code, reason = "the page answers these, in web/iso-engine.js")]
+#[link(wasm_import_module = "env")]
+unsafe extern "C" {
+    safe fn iso_engine_languages() -> usize;
+    safe fn iso_engine_touch_first() -> i32;
+}
+
+/// The version of `web/iso-engine.js` this code goes with; miniquad warns when the page has another.
+#[cfg(target_arch = "wasm32")]
+#[expect(unsafe_code, reason = "miniquad looks for it by this name")]
+#[unsafe(no_mangle)]
+extern "C" fn iso_engine_crate_version() -> u32 {
+    1
+}
+
 /// The variables that say the language of a desktop, from the one that counts most to the least.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const LANGUAGE_VARIABLES: [&str; 4] = ["LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"];
@@ -21,7 +37,7 @@ fn tags_of(variables: impl IntoIterator<Item = String>) -> Vec<String> {
 pub fn device_languages() -> Vec<String> {
     #[cfg(target_arch = "wasm32")]
     {
-        let tags = super::page::languages().unwrap_or_default();
+        let tags = super::storage::take(iso_engine_languages()).unwrap_or_default();
         tags.split(',').map(str::to_owned).collect()
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -38,7 +54,7 @@ pub fn device_languages() -> Vec<String> {
 pub fn is_touch_first() -> bool {
     #[cfg(target_arch = "wasm32")]
     {
-        super::page::touch_first()
+        iso_engine_touch_first() != 0
     }
     #[cfg(not(target_arch = "wasm32"))]
     {

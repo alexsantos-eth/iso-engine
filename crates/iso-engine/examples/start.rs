@@ -22,7 +22,7 @@ const ENGLISH: &str = r#"{
     },
     "play": {
         "welcome": "Welcome! Walk with WASD",
-        "back": "Welcome back! You have been here %{times} times",
+        "back": "Welcome back! Visits before this one: %{times}",
         "language": "L: español"
     }
 }"#;
@@ -33,7 +33,7 @@ const SPANISH: &str = r#"{
     },
     "play": {
         "welcome": "¡Hola! Camina con WASD",
-        "back": "¡Hola de nuevo! Has venido %{times} veces",
+        "back": "¡Hola de nuevo! Visitas antes de esta: %{times}",
         "language": "L: English"
     }
 }"#;

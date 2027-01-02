@@ -6,6 +6,30 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+#[cfg(target_arch = "wasm32")]
+#[expect(unsafe_code, reason = "the page answers these, in web/iso-engine.js")]
+#[link(wasm_import_module = "env")]
+unsafe extern "C" {
+    fn iso_engine_take(at: *mut u8);
+    fn iso_engine_storage_read(key: *const u8, key_length: usize) -> usize;
+    fn iso_engine_storage_write(
+        key: *const u8,
+        key_length: usize,
+        text: *const u8,
+        length: usize,
+    ) -> i32;
+    fn iso_engine_storage_remove(key: *const u8, key_length: usize) -> i32;
+}
+
+/// Takes the text the page holds, given one more than its size; 0 when there is none.
+#[cfg(target_arch = "wasm32")]
+#[expect(unsafe_code, reason = "the page writes as many bytes as it said")]
+pub(super) fn take(size: usize) -> Option<String> {
+    let mut bytes = vec![0; size.checked_sub(1)?];
+    unsafe { iso_engine_take(bytes.as_mut_ptr()) };
+    String::from_utf8(bytes).ok()
+}
+
 /// Where a game keeps its saves and settings: a folder, or the storage of the browser.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Storage {
@@ -51,10 +75,15 @@ impl Storage {
     }
 
     /// The text kept as `name`, or `None` when there is none.
+    #[cfg_attr(
+        target_arch = "wasm32",
+        expect(unsafe_code, reason = "the page only reads what it is given")
+    )]
     pub fn read(&self, name: &str) -> Option<String> {
         #[cfg(target_arch = "wasm32")]
         {
-            super::page::read(&self.key(name))
+            let key = self.key(name);
+            take(unsafe { iso_engine_storage_read(key.as_ptr(), key.len()) })
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -63,11 +92,18 @@ impl Storage {
     }
 
     /// Keeps `text` as `name`, in place of what was there. If it fails midway, what was there stays.
+    #[cfg_attr(
+        target_arch = "wasm32",
+        expect(unsafe_code, reason = "the page only reads what it is given")
+    )]
     pub fn write(&self, name: &str, text: &str) -> Result<(), StorageError> {
         #[cfg(target_arch = "wasm32")]
         {
-            let kept = super::page::write(&self.key(name), text);
-            kept.then_some(())
+            let key = self.key(name);
+            let (at, length) = (key.as_ptr(), key.len());
+            let kept = unsafe { iso_engine_storage_write(at, length, text.as_ptr(), text.len()) };
+            (kept != 0)
+                .then_some(())
                 .ok_or_else(|| Self::error(name, "the browser did not let it"))
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -81,11 +117,17 @@ impl Storage {
     }
 
     /// Forgets what is kept as `name`. It is fine if there was nothing.
+    #[cfg_attr(
+        target_arch = "wasm32",
+        expect(unsafe_code, reason = "the page only reads what it is given")
+    )]
     pub fn remove(&self, name: &str) -> Result<(), StorageError> {
         #[cfg(target_arch = "wasm32")]
         {
-            let gone = super::page::remove(&self.key(name));
-            gone.then_some(())
+            let key = self.key(name);
+            let gone = unsafe { iso_engine_storage_remove(key.as_ptr(), key.len()) };
+            (gone != 0)
+                .then_some(())
                 .ok_or_else(|| Self::error(name, "the browser did not let it"))
         }
         #[cfg(not(target_arch = "wasm32"))]
