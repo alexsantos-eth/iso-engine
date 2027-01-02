@@ -1,11 +1,11 @@
-use super::super::world::tests::{Table, at};
+use super::super::world::tests::{Table, Thing, at};
 use super::*;
 use crate::terrain::BasicMaterial::{Bare, Cover, Road, Water};
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 const NEXT: ChunkCoord = ChunkCoord { cx: 1, cy: 0 };
 
-fn editor() -> MakerEditor<Table> {
+fn editor() -> MakerEditor<Thing> {
     let choices = MakerChoices {
         surfaces: vec![Bare, Cover, Road],
         tints: 3,
@@ -191,7 +191,7 @@ fn with_nothing_to_choose_from_the_brush_stays() {
         tints: 0,
         tops: 0,
     };
-    let mut editor: MakerEditor<Table> = MakerEditor::new(MakerConfig::DEFAULT, choices);
+    let mut editor: MakerEditor<Thing> = MakerEditor::new(MakerConfig::DEFAULT, choices);
     assert_eq!(editor.config(), &MakerConfig::DEFAULT);
     editor.brush.surface = Water;
     for command in [

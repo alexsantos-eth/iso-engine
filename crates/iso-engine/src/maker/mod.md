@@ -85,6 +85,8 @@ The `maker` example is a whole editor, with a panel of tools and an island that 
 
 They are [`Bindings`](crate::input::Bindings) of [`MakerCommand`](crate::maker::MakerCommand), which the player can change. For buttons of
 your own, give the same commands to [`MakerEditor::obey`](crate::maker::MakerEditor::obey), or change `maker.editor.brush`.
+An editor belongs to the entities and the material of a [`BlockWorld`](crate::blocks::BlockWorld), so it can also follow another
+[`EditableWorld`](crate::maker::EditableWorld) made of the same.
 
 The menus of an editor are the game's. So is the pointer if you need another:
 [`Maker::point_at`](crate::maker::Maker::point_at) takes the place of `play`.

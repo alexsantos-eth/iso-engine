@@ -41,14 +41,19 @@ fn choices() -> MakerChoices {
     }
 }
 
-fn start<W: EditableWorld<Material = BasicMaterial>>() -> MakerEditor<W> {
+fn start<E: Clone>() -> MakerEditor<E> {
     let mut editor = MakerEditor::new(MakerConfig::DEFAULT, choices());
     editor.take(MakerTool::Raise);
     editor
 }
 
 /// Once per frame.
-fn frame<W: EditableWorld>(editor: &mut MakerEditor<W>, world: &mut W, pointer: MakerPointer, undo: bool) {
+fn frame<W: EditableWorld>(
+    editor: &mut MakerEditor<W::Entity, W::Material>,
+    world: &mut W,
+    pointer: MakerPointer,
+    undo: bool,
+) {
     if undo {
         editor.undo(world);
     }
@@ -60,6 +65,8 @@ fn frame<W: EditableWorld>(editor: &mut MakerEditor<W>, world: &mut W, pointer: 
 
 - A press that begins on the interface never paints, even if it leaves it: say `on_interface` in the
   [`MakerPointer`](crate::maker::MakerPointer).
+- It is generic over the entities and the material, not over the world, so you can keep it while the world is borrowed anew each
+  frame.
 - With [`within`](crate::maker::MakerEditor::within) only one chunk can be changed.
 - A [`MakerCommand`](crate::maker::MakerCommand) is what a key or a button asks for: to take a tool, to undo, to turn what is in
   hand or to go through the choices.

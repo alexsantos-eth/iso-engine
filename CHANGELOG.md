@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.0
+
+- `maker`: `MakerEditor` and `MakerStep` are generic over the entities and the material of a world, and no longer over the world.
+  A game whose `EditableWorld` borrows its chunks for a frame can keep its editor between frames.
+
 ## 0.27.0
 
 - `maker`: an editor for the worlds of a game. `Maker` raises and paints the ground and puts things up with the mouse, a finger or

@@ -5,13 +5,13 @@ use iso_engine_core::projection::ScreenPoint;
 use macroquad::prelude::{MouseButton, is_mouse_button_down, mouse_position};
 
 use super::{Blueprints, MakerStyle};
-use crate::game::{Engine, Land, draw_cell_edge};
+use crate::game::{Engine, draw_cell_edge};
 use crate::input::{Action, Bindings};
 
 /// An editor for the world of an engine, moved with the mouse, a finger and the keyboard.
 pub struct Maker<W: Blueprints<Entity: Clone>> {
     /// What is in hand and what can be taken back. The interface of the game changes it.
-    pub editor: MakerEditor<Land<W>>,
+    pub editor: MakerEditor<W::Entity, W::Material>,
     /// Its keys.
     pub keys: Bindings<MakerCommand>,
     /// How the cell about to be changed is marked.
