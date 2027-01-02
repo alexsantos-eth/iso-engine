@@ -62,7 +62,7 @@ fn rounds_for_the_manifest() {
 
 #[test]
 fn template_canvas_matches_the_generator_view_box() {
-    // `artifacts/vox/clay/vox_render.py` draws the shipped assets on these canvases.
+    // `tools/iso_assets` renders on these canvases.
     assert_eq!(template_canvas(None), (0.0, -341.0, 1024.0, 853.0));
     assert_eq!(
         template_canvas(Some("1x1x2")),

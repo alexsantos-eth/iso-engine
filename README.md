@@ -66,6 +66,11 @@ Fell trees with E and build lamps with B: the keys are taught as you go.
 
 `cargo run --example villages` lays villages on the hills with the roads between them. Press space for another country.
 
+![A village of small houses at dusk, with the lamps lit](docs/images/kit-example.png)
+
+`cargo run --example kit` is a village whose artwork comes from a hundred lines of Python, through Blender.
+[Making artwork](docs/ASSETS.md) tells how.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
@@ -79,9 +84,12 @@ input, the sound, the saves and the languages. So is the game loop. The [roadmap
 | [`iso-engine`](crates/iso-engine) | What a game depends on: everything below, plus Macroquad |
 | [`iso-engine-core`](crates/iso-engine-core) | The logic, with no window, GPU or files; use it alone in servers and tools |
 
+[`tools/iso_assets`](tools/iso_assets) is not a crate: it is the command, in Python, that makes the artwork.
+
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md): from an empty project to a world on screen.
+- [Making artwork](docs/ASSETS.md): from models written in code to an atlas with normal maps.
 - [Configuration](docs/CONFIGURATION.md): every default and how to change it.
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit and what belongs in the engine.
 - [Contributing](CONTRIBUTING.md): rules and checks.

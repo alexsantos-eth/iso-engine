@@ -23,6 +23,7 @@ assert_eq!(shaded(8.5), 0.0, "on its sunny side");
 - **Patches.** When something is removed, `patch_of` and `copy_patch` rebake only the columns it could shade.
 - **Volumes.** `ShadowVolume` gives an entity a solid shape. `volume_stamp` turns it into a shadow once per light, which
   every chunk then copies.
+- **Files of volumes.** `parse_shadow_volumes` reads what `iso_assets volumes` makes from the models of a game.
 - **Sets of volumes.** `ShadowVolumes` finds the volume of a sprite by the name of its artwork.
 - **Received shadows.** `shade_grid` says how dark each corner of a lattice over an upright sprite is. `ShadeGrid::even`
   makes one as dark everywhere.
