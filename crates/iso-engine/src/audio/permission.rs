@@ -1,21 +1,10 @@
 #[cfg(target_arch = "wasm32")]
-#[expect(
-    unsafe_code,
-    reason = "the page answers these, in web/iso-engine-audio.js"
-)]
+#[expect(unsafe_code, reason = "the page answers these, in web/iso-engine.js")]
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     safe fn iso_engine_sound_blocked() -> i32;
     safe fn iso_engine_ask_for_tap();
     safe fn iso_engine_tap_missing() -> i32;
-}
-
-/// The version of `web/iso-engine-audio.js` this code goes with; miniquad warns when the page has another.
-#[cfg(target_arch = "wasm32")]
-#[expect(unsafe_code, reason = "miniquad looks for it by this name")]
-#[unsafe(no_mangle)]
-extern "C" fn iso_engine_audio_crate_version() -> u32 {
-    1
 }
 
 /// Whether the browser lets the game sound now; always true outside one.

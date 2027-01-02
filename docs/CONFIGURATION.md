@@ -678,6 +678,23 @@ Use: `Mixer::load` or `Mixer::silent`.
 | `remembered` | 4096 | How many of the last sounds `Mixer::played` remembers |
 | `at_once` | `loading::DEFAULT_GROUP`, 24 | Files asked for at once |
 
+### Loading bar — `loading::ProgressConfig`
+
+Use: `Progress::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `cap` | 0.97 | How full it gets before everything has loaded |
+| `chase` | 6 | How fast it reaches what has loaded |
+| `creep` | 0.08 | How fast it moves when nothing new has |
+
+### Loading lines — `loading::TipsConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `seconds` | 4 | Seconds each line stays |
+| `stride` | 7 | Lines it jumps each time; it goes up by itself when it would skip some |
+
 ### Performance log — `perf::PerfConfig`
 
 Use: `PerfLog::with_config`.

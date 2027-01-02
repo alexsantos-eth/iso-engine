@@ -48,11 +48,15 @@ reflection.
 
 `cargo run --example sounds` lets you hear the water as you come close and ring bells on the hills with the mouse.
 
+![A dark shore behind a loading bar and a line of text](docs/images/start-example.png)
+
+`cargo run --example start` loads behind a bar, speaks your language and opens where you left it.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
 (sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed, and so have the
-input and the sound. Files, languages and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+input, the sound, the saves and the languages. The game loop comes next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

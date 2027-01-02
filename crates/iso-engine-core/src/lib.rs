@@ -20,6 +20,8 @@ pub mod det_math;
 pub mod footprint;
 #[doc = include_str!("grid/mod.md")]
 pub mod grid;
+#[doc = include_str!("i18n/mod.md")]
+pub mod i18n;
 #[doc = include_str!("lighting/mod.md")]
 pub mod lighting;
 #[doc = include_str!("particles/mod.md")]

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0
+
+- `i18n`: `Texts`, the texts of a game in each of its languages, with blanks to fill and `gaps` to test that no translation
+  lacks any. `pick_language` chooses one from what the player's device asks for.
+- `device`: `Storage`, saves and settings in a folder or in the browser; `device_languages` and `is_touch_first`.
+- `loading`: `draw_while`, `Progress` and `TipsConfig`, what a loading screen needs.
+- **Changed:** the script of the page is now `web/iso-engine.js`, with `miniquad_add_plugin(isoEngine)`, instead of
+  `iso-engine-audio.js`.
+- The `start` example.
+
 ## 0.17.0
 
 - `audio`: `Mixer`, the sounds of a game under names of its own. Some play once, also at higher notes, one repeats and the

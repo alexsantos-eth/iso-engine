@@ -31,8 +31,9 @@ On top of the logic, this crate has:
 | `lights` | Lamps, windows and the light they throw |
 | `input` | Keys the player can change, fingers and the mouse |
 | `audio` | Sounds that play once, that repeat and that come from the world |
-| `loading` | Files that are fetched together |
+| `loading` | A bar that keeps moving, lines to read meanwhile and files fetched together |
+| `device` | Saves and settings, languages and whether it is for fingers |
 | `gpu` | Loading shaders, and testing what they draw |
 
-Saves, languages and the game loop are being moved here from the game the engine was born in; the
+The game loop is being moved here from the game the engine was born in; the
 [roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.
