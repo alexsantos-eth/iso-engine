@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0
+
+- `game`: `Game`, a trait with the rules of a game, and `Engine`, which plays them: it reads the player, runs the steps
+  that are due, makes the world around who the camera follows and draws it with its shadows, its light and its water.
+- `game`: `EngineConfig` gathers the configuration of every system, with the engine's defaults. `Scenery` says how the
+  entities of a world look and what they block, `Actor` is someone who moves and `Sky` is the light of a moment.
+- `game`: `Land` is the world in play. It remembers the chunks the player changed, and saves and loads them.
+- All of it is optional: a game that writes its own loop goes on as before.
+- The `game` example, which is a game from its first frame to its end.
+
 ## 0.18.0
 
 - `i18n`: `Texts`, the texts of a game in each of its languages, with blanks to fill and `gaps` to test that no translation

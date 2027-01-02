@@ -1,0 +1,317 @@
+use std::collections::{HashMap, HashSet};
+
+use iso_engine_core::actors::{Ground, Obstacle};
+use iso_engine_core::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_around};
+use iso_engine_core::terrain::{Material, MaterialKind, TerrainColumn};
+use iso_engine_core::water::{ShoreField, WaterCell};
+use iso_engine_core::world::{
+    ChunkArchive, ChunkManager, EditError, LoadReport, PlacementBudget, SavedChunk, WorldContent,
+    WorldEntity, WorldSave,
+};
+use serde_json::Value;
+
+use super::{LandConfig, Scenery};
+use crate::shadows::{ShadowWorld, StandingSprite};
+
+/// What the shore of a chunk was measured from: which chunks around it were there, and which were filled.
+type ShoreState = u32;
+
+/// The world of a game: made around the player, remembered when they leave and drawn by the engine.
+pub struct Land<W: Scenery> {
+    config: LandConfig,
+    chunks: ChunkManager<W>,
+    archive: ChunkArchive<W::Material>,
+    touched: HashSet<ChunkCoord>,
+    shores: HashMap<ChunkCoord, (ShoreState, ShoreField)>,
+    changed: Vec<WorldRect>,
+}
+
+impl<W: Scenery> Land<W> {
+    /// A world made by `content`, with nothing of it in memory yet.
+    pub fn new(content: W, config: LandConfig) -> Self {
+        let mut chunks = ChunkManager::with_config(content, config.stream);
+        if cfg!(target_arch = "wasm32") {
+            chunks.set_placement_budget(Some(PlacementBudget {
+                now_ms: || macroquad::time::get_time() * 1000.0,
+                ms_per_tick: config.placing_ms,
+            }));
+        }
+        Self {
+            config,
+            chunks,
+            archive: ChunkArchive::default(),
+            touched: HashSet::new(),
+            shores: HashMap::new(),
+            changed: Vec::new(),
+        }
+    }
+
+    /// The chunks in memory.
+    pub const fn chunks(&self) -> &ChunkManager<W> {
+        &self.chunks
+    }
+
+    /// What makes the world.
+    pub fn content(&self) -> &W {
+        self.chunks.content()
+    }
+
+    /// The column at `cell`, or `None` if it is not in memory.
+    pub fn column_at(&self, cell: WorldCoord) -> Option<TerrainColumn<W::Material>> {
+        self.chunks.column_at(cell)
+    }
+
+    /// The first entity that covers `cell`.
+    pub fn entity_at(&self, cell: WorldCoord) -> Option<&W::Entity> {
+        self.near(cell).find(|entity| entity.covers(cell))
+    }
+
+    /// The entities anchored in the chunks that one covering `cell` may be anchored in.
+    fn near(&self, cell: WorldCoord) -> impl Iterator<Item = &W::Entity> {
+        let chunks = self
+            .chunks
+            .grid()
+            .chunks_in(around(cell, self.config.entity_reach));
+        let entities = chunks
+            .into_iter()
+            .filter_map(|chunk| self.chunks.entities(chunk));
+        entities.flatten()
+    }
+
+    /// Puts `entity` on the world; says whether its chunk was there to take it.
+    pub fn put(&mut self, entity: W::Entity) -> bool {
+        let cell = entity.cell();
+        self.chunks.settle_chunk(self.chunks.grid().chunk_of(cell));
+        let taken = self.chunks.put_entity(entity);
+        if taken {
+            self.touch(cell);
+        }
+        taken
+    }
+
+    /// Takes away the entity that covers `cell`.
+    pub fn take(&mut self, cell: WorldCoord) -> Option<W::Entity> {
+        let anchor = self.entity_at(cell)?.cell();
+        let taken = self.chunks.remove_entity_at(anchor)?;
+        self.touch(anchor);
+        Some(taken)
+    }
+
+    /// Changes the ground at `cell`.
+    pub fn edit(
+        &mut self,
+        cell: WorldCoord,
+        elevation: i32,
+        surface: W::Material,
+    ) -> Result<(), EditError> {
+        self.chunks.settle_chunk(self.chunks.grid().chunk_of(cell));
+        self.chunks.edit_column(cell, elevation, surface)?;
+        self.forget_shores(self.chunks.grid().chunk_of(cell));
+        self.touch(cell);
+        Ok(())
+    }
+
+    /// Takes note of a change at `cell`: its chunk is to be kept, and its shadows made again.
+    fn touch(&mut self, cell: WorldCoord) {
+        self.touched.insert(self.chunks.grid().chunk_of(cell));
+        self.changed.push(around(cell, self.config.shadow_reach));
+    }
+
+    /// Makes everything around `cell` at once. Do it before looking for a place to start at.
+    pub fn make_around(&mut self, cell: WorldCoord) {
+        let home = self.chunks.grid().chunk_of(cell);
+        let needed = chunks_around(home, self.chunks.radii().load);
+        for _ in 0..needed.len() {
+            self.follow(cell);
+        }
+        self.chunks.settle();
+    }
+
+    /// Makes what is missing around `cell`, a little per frame, and lets go of what was left behind.
+    pub fn follow(&mut self, cell: WorldCoord) {
+        let home = self.chunks.grid().chunk_of(cell);
+        if self.chunks.focus() != [home] {
+            self.chunks.set_focus(&[home]);
+        }
+        for chunk in self.chunks.tick() {
+            self.remember(chunk);
+        }
+        if let Some(far) = self.chunks.next_unload_candidate()
+            && let Some(saved) = self.chunks.unload_chunk(far)
+        {
+            if self.touched.contains(&far) {
+                self.archive.put(saved);
+            }
+            self.shores.remove(&far);
+        }
+    }
+
+    /// Puts back what the archive has of a chunk that was just made again.
+    fn remember(&mut self, chunk: ChunkCoord) {
+        let Some(saved) = self.archive.get(chunk.cx, chunk.cy) else {
+            return;
+        };
+        let mut only = ChunkArchive::default();
+        only.put(saved);
+        self.chunks
+            .load_from_save(&only.snapshot(Value::Null, Value::Null));
+        self.forget_shores(chunk);
+    }
+
+    /// Every chunk that was changed, with a value of the game for its player and another for its systems.
+    pub fn save(&mut self, player: Value, systems: Value) -> WorldSave<W::Material> {
+        for &chunk in &self.touched {
+            if let Some(saved) = self.chunks.save_chunk(chunk) {
+                self.archive.put(saved);
+            }
+        }
+        self.archive.snapshot(player, systems)
+    }
+
+    /// Goes back to a saved world. What changed in memory and is not in it is made again.
+    pub fn load(&mut self, save: &WorldSave<W::Material>) -> LoadReport {
+        self.archive = ChunkArchive::restore(save);
+        let saved = save.chunks.iter().map(SavedChunk::coord).collect();
+        for chunk in std::mem::replace(&mut self.touched, saved) {
+            if !self.touched.contains(&chunk) {
+                let _ = self.chunks.unload_chunk(chunk);
+                self.forget_shores(chunk);
+            }
+        }
+        let here = self.chunks.terrain().discovered_chunks();
+        let mut only = ChunkArchive::default();
+        for chunk in here {
+            self.forget_shores(chunk);
+            self.changed.push(self.chunks.grid().rect(chunk));
+            if let Some(saved) = self.archive.get(chunk.cx, chunk.cy) {
+                only.put(saved);
+            }
+        }
+        self.chunks
+            .load_from_save(&only.snapshot(Value::Null, Value::Null))
+    }
+
+    /// The places whose shadows have to be made again, since the last time this was asked.
+    pub(super) fn changes(&mut self) -> Vec<WorldRect> {
+        std::mem::take(&mut self.changed)
+    }
+
+    /// Measures again the shore of the `shown` chunks that changed, or whose neighbours did.
+    pub(super) fn measure_shores(&mut self, shown: &[ChunkCoord]) {
+        for &chunk in shown {
+            let state = self.shore_state(chunk);
+            if self
+                .shores
+                .get(&chunk)
+                .is_some_and(|(was, _)| *was == state)
+            {
+                continue;
+            }
+            let rect = self.chunks.grid().rect(chunk);
+            let reach = self.config.shore.reach.ceil() as i32 + 1;
+            let open = |x, y| self.column_at(WorldCoord { x, y }).is_none_or(is_liquid);
+            let field = ShoreField::with_config(
+                self.config.shore,
+                (rect.min_x - reach, rect.min_y - reach),
+                (rect.max_x + reach, rect.max_y + reach),
+                open,
+            );
+            self.shores.insert(chunk, (state, field));
+        }
+    }
+
+    /// Forgets the shores that the ground of `chunk` has to do with.
+    fn forget_shores(&mut self, chunk: ChunkCoord) {
+        for near in chunks_around(chunk, 1) {
+            self.shores.remove(&near);
+        }
+    }
+
+    fn shore_state(&self, chunk: ChunkCoord) -> ShoreState {
+        chunks_around(chunk, 1).iter().fold(0, |bits, &chunk| {
+            let there = self.chunks.terrain().is_discovered(chunk);
+            let filled = self.chunks.entities(chunk).is_some();
+            bits << 2 | u32::from(there) << 1 | u32::from(filled)
+        })
+    }
+
+    /// The water on `cell`, or `None` if it is dry.
+    pub fn water_at(&self, cell: WorldCoord) -> Option<WaterCell> {
+        let column = self.column_at(cell).filter(|column| is_liquid(*column))?;
+        let (_, shore) = self.shores.get(&self.chunks.grid().chunk_of(cell))?;
+        Some(WaterCell {
+            level: f64::from(column.elevation),
+            elevation: f64::from(column.elevation),
+            shore: shore.corners(cell.x, cell.y),
+        })
+    }
+}
+
+/// The cells up to `reach` from `cell`.
+fn around(cell: WorldCoord, reach: i32) -> WorldRect {
+    WorldRect {
+        min_x: cell.x.saturating_sub(reach),
+        min_y: cell.y.saturating_sub(reach),
+        max_x: cell.x.saturating_add(reach),
+        max_y: cell.y.saturating_add(reach),
+    }
+}
+
+fn is_liquid<M: Material>(column: TerrainColumn<M>) -> bool {
+    column.surface.kind() == MaterialKind::Liquid
+}
+
+impl<W: Scenery> Ground<W::Material> for Land<W> {
+    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn<W::Material>> {
+        self.chunks.column_at(WorldCoord { x, y })
+    }
+
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<Obstacle> {
+        let cell = WorldCoord { x, y };
+        self.near(cell)
+            .filter(|entity| entity.covers(cell))
+            .filter_map(|entity| self.content().obstacle(entity, cell))
+            .collect()
+    }
+
+    fn is_made(&self, cell: WorldCoord) -> bool {
+        let chunk = self.chunks.grid().chunk_of(cell);
+        self.chunks.entities(chunk).is_some()
+    }
+}
+
+impl<W: Scenery> ShadowWorld for Land<W> {
+    type Material = <W as WorldContent>::Material;
+
+    fn columns(&self, chunk: ChunkCoord) -> Option<&[TerrainColumn<W::Material>]> {
+        self.chunks.entities(chunk)?;
+        self.chunks.terrain().chunk(chunk)
+    }
+
+    fn column_at(&self, cell: WorldCoord) -> Option<TerrainColumn<W::Material>> {
+        self.chunks.column_at(cell)
+    }
+
+    fn standing(&self, chunk: ChunkCoord) -> impl Iterator<Item = StandingSprite<'_>> {
+        let entities = self.chunks.entities(chunk).unwrap_or_default();
+        entities.iter().map(|entity| self.standing_of(entity))
+    }
+}
+
+impl<W: Scenery> Land<W> {
+    /// How `entity` stands on its ground.
+    pub(super) fn standing_of<'a>(&'a self, entity: &'a W::Entity) -> StandingSprite<'a> {
+        let cell = entity.cell();
+        let level = self.column_at(cell).map_or(0, |column| column.elevation);
+        StandingSprite {
+            source: self.content().source(entity),
+            cell,
+            footprint: self.content().footprint(entity),
+            elevation: f64::from(level),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "land.test.rs"]
+mod tests;

@@ -21,6 +21,7 @@ On top of the logic, this crate has:
 
 | Module | What it gives you |
 | --- | --- |
+| `game` | The loop: say the rules of your game, and the engine plays and draws it |
 | `sprites` | The atlas, and the queue that draws everything in order |
 | `blocks` | The ground: roads that join, stairs, edges that blend and water |
 | `scene` | The shader of the world: light on normal maps, shadows, water and clouds |
@@ -35,5 +36,5 @@ On top of the logic, this crate has:
 | `device` | Saves and settings, languages and whether it is for fingers |
 | `gpu` | Loading shaders, and testing what they draw |
 
-The game loop is being moved here from the game the engine was born in; the
+Start with `game`; use the other modules on their own when you need to do something your way. The
 [roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.

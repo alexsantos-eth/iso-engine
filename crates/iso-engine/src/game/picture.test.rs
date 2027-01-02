@@ -1,0 +1,206 @@
+use iso_engine_core::actors::RenderPosition;
+use iso_engine_core::terrain::BasicMaterial;
+use macroquad::prelude::{Color, get_screen_data, next_frame, screen_height, screen_width};
+
+use super::super::artwork::tests::artwork;
+use super::super::play::tests::Stroll;
+use super::super::scenery::tests::{Meadow, at, bench, post};
+use super::super::{ActorArt, Game, LandConfig};
+use super::*;
+use crate::blocks::BlockSet;
+use crate::gpu::{GpuSuite, check};
+
+/// A picture is never freed: Macroquad draws late, and its materials must outlive the frame.
+type Shown = &'static mut Picture<BlockSet<BasicMaterial>>;
+
+/// Someone who stays where they are told, under a sky.
+struct Still {
+    at: RenderPosition,
+    sky: Sky,
+    frames: u32,
+}
+
+impl Game for Still {
+    type World = Meadow;
+    type Look = BlockSet<BasicMaterial>;
+
+    fn step(&mut self, _: &mut Engine<Meadow>) {}
+
+    fn actors(&self, _: f64) -> Vec<Actor<'_>> {
+        vec![
+            Actor::new(ActorArt::Sprite("/hero.png"), self.at).followed(),
+            Actor::new(ActorArt::Sprite("/none.png"), self.at),
+        ]
+    }
+
+    fn sky(&self) -> Sky {
+        self.sky
+    }
+
+    fn interface(&mut self, _: &mut Engine<Meadow>) {
+        self.frames += 1;
+    }
+
+    fn is_over(&self) -> bool {
+        self.frames >= 5
+    }
+}
+
+fn still(x: f64, y: f64, elevation: f64) -> Still {
+    Still {
+        at: RenderPosition {
+            x,
+            y,
+            elevation,
+            height: 0.0,
+        },
+        sky: Sky::DEFAULT,
+        frames: 0,
+    }
+}
+
+/// An engine with sharp edges and few chunks, and its picture.
+fn start(config: EngineConfig, game: &Still) -> (Engine<Meadow>, Shown) {
+    let mut engine = Engine::new(config, Meadow).expect("valid steps");
+    engine.land.make_around(at(0, 0));
+    let picture = Picture::new(&config, artwork(), game.sky);
+    (engine, Box::leak(Box::new(picture)))
+}
+
+const PLAIN: EngineConfig = EngineConfig {
+    land: LandConfig::DEFAULT,
+    depth_of_field: false,
+    ..EngineConfig::DEFAULT
+};
+
+/// Draws until nothing changes any more, and reads the colour `right` and `down` of the middle of the screen.
+async fn seen(
+    engine: &mut Engine<Meadow>,
+    picture: &mut Picture<BlockSet<BasicMaterial>>,
+    game: &mut Still,
+    points: &[(f32, f32)],
+) -> Vec<Color> {
+    for _ in 0..600 {
+        engine.frame(picture, game, 0.05);
+        if game.frames > 30 && picture.settled(engine) {
+            break;
+        }
+        next_frame().await;
+    }
+    assert!(picture.settled(engine), "its shadows never end");
+    let shot = get_screen_data();
+    let (x, y) = (screen_width() / 2.0, screen_height() / 2.0);
+    let read = |&(right, down): &(f32, f32)| {
+        shot.get_pixel((x + right) as u32, (screen_height() - y - down) as u32)
+    };
+    let colors = points.iter().map(read).collect();
+    next_frame().await;
+    colors
+}
+
+fn is_mostly(color: Color, channel: usize) -> bool {
+    let all = [color.r, color.g, color.b];
+    (0..3).all(|other| other == channel || all[channel] > all[other] + 0.2)
+}
+
+const HERO: (f32, f32) = (0.0, -8.0);
+
+async fn a_world_is_drawn_with_who_is_on_it() {
+    let mut game = still(0.0, 0.0, 0.0);
+    let (mut engine, picture) = start(PLAIN, &game);
+    // The post of the chunk is four cells to the right and up.
+    let post = (128.0, -64.0 - 30.0);
+    let look = [HERO, (-60.0, 10.0), post];
+    let colors = seen(&mut engine, picture, &mut game, &look).await;
+    assert!(is_mostly(colors[0], 2), "someone: {:?}", colors[0]);
+    assert!(is_mostly(colors[1], 1), "the ground: {:?}", colors[1]);
+    assert!(is_mostly(colors[2], 0), "a post: {:?}", colors[2]);
+
+    engine.land.take(at(4, 0));
+    let without = seen(&mut engine, picture, &mut game, &[post]).await;
+    assert!(is_mostly(without[0], 1), "no post: {:?}", without[0]);
+}
+
+async fn what_hides_the_player_lets_them_be_seen() {
+    let mut game = still(1.0, 1.0, 0.0);
+    let (mut engine, picture) = start(PLAIN, &game);
+    assert!(engine.land.put(post(0, 0)));
+    let around: Vec<_> = (-6..6)
+        .flat_map(|x| (-14..-2).map(move |y| (x as f32, y as f32)))
+        .collect();
+    let colors = seen(&mut engine, picture, &mut game, &around).await;
+    let blue = colors.iter().filter(|color| is_mostly(**color, 2)).count();
+    let red = colors.iter().filter(|color| is_mostly(**color, 0)).count();
+    assert!(blue > 20 && red > 20, "{blue} blue and {red} red");
+}
+
+async fn a_bench_is_before_and_behind() {
+    let mut game = still(1.0, 1.0, 0.0);
+    let (mut engine, picture) = start(PLAIN, &game);
+    assert!(engine.land.put(bench(0, 2)));
+    let before = seen(&mut engine, picture, &mut game, &[HERO]).await;
+    assert!(is_mostly(before[0], 2), "{:?}", before[0]);
+}
+
+async fn the_night_is_darker() {
+    let mut game = still(0.0, 0.0, 0.0);
+    let (mut engine, picture) = start(PLAIN, &game);
+    let grass = [(-60.0, 10.0)];
+    let day = seen(&mut engine, picture, &mut game, &grass).await[0];
+    game.sky.grade.tint = Color::new(0.3, 0.3, 0.6, 1.0);
+    game.sky.night = 1.0;
+    game.frames = 0;
+    let night = seen(&mut engine, picture, &mut game, &grass).await[0];
+    assert!(night.g < day.g * 0.7, "{day:?} {night:?}");
+}
+
+async fn who_walks_in_the_water_stirs_it() {
+    let mut game = still(0.0, 8.0, -1.0);
+    let (mut engine, picture) = start(EngineConfig::DEFAULT, &game);
+    let lake = seen(&mut engine, picture, &mut game, &[(60.0, 0.0)]).await;
+    assert!(lake[0].b > lake[0].r, "{:?}", lake[0]);
+    assert!(!picture.wake.points().is_empty());
+}
+
+async fn a_game_is_played_until_it_is_over() {
+    let game = still(3.0, 0.0, 0.0);
+    let engine = Engine::new(PLAIN, Meadow).expect("valid steps");
+    let (engine, game) = engine.run(artwork(), game).await;
+    assert_eq!(game.frames, 5);
+    assert_eq!(engine.camera.x, 3.0);
+    assert!(engine.screen().width > 1.0);
+}
+
+async fn time_goes_by_in_steps() {
+    let mut game = Stroll::default();
+    let (mut engine, picture) = start(PLAIN, &still(0.0, 0.0, 0.0));
+    engine.frame(picture, &mut game, 0.125);
+    assert_eq!(game.steps, 2, "two steps of 50 ms, and half of one");
+    engine.time.paused = true;
+    engine.frame(picture, &mut game, 0.125);
+    assert_eq!(game.steps, 2);
+    next_frame().await;
+}
+
+#[test]
+fn what_fails_to_load_is_left_out() {
+    assert_eq!(or_without(Ok(3), "nothing"), Some(3));
+}
+
+#[test]
+fn a_game_is_drawn() {
+    GpuSuite::DEFAULT.run(
+        "game::picture::tests::a_game_is_drawn",
+        &[
+            ("a world", || check(a_world_is_drawn_with_who_is_on_it())),
+            ("seeing through", || {
+                check(what_hides_the_player_lets_them_be_seen())
+            }),
+            ("a bench", || check(a_bench_is_before_and_behind())),
+            ("the night", || check(the_night_is_darker())),
+            ("the water", || check(who_walks_in_the_water_stirs_it())),
+            ("the loop", || check(a_game_is_played_until_it_is_over())),
+            ("steps", || check(time_goes_by_in_steps())),
+        ],
+    );
+}

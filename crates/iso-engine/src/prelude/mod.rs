@@ -25,3 +25,5 @@ pub use iso_engine_core::time::{DayCycle, DayPhase, WorldClock};
 pub use iso_engine_core::world::{
     ChunkArchive, ChunkManager, ChunkRadii, StreamConfig, WorldContent, WorldEntity,
 };
+
+pub use crate::game::{Actor, ActorArt, Artwork, Engine, EngineConfig, Game, Scenery, Sky};
