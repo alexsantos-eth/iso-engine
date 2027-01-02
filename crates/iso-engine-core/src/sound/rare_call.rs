@@ -14,7 +14,7 @@ impl RareCall {
         per_minute: 1.0,
     };
 
-    /// Whether to call in a frame of `elapsed_ms`, `since_ms` after the last time, with a chance `level` and a `roll`.
+    /// Whether to call in a frame of `elapsed_ms`, `since_ms` after the last, with a chance `level` and a `roll`.
     pub fn is_due(&self, level: f64, elapsed_ms: f64, since_ms: f64, roll: f64) -> bool {
         since_ms >= self.gap_ms
             && roll < level.clamp(0.0, 1.0) * self.per_minute * elapsed_ms.max(0.0) / 60_000.0

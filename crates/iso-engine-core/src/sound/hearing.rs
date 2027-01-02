@@ -53,7 +53,7 @@ pub fn heard_together(gains: impl IntoIterator<Item = f64>) -> f64 {
         .product::<f64>()
 }
 
-/// A level `elapsed_ms` after it was `current`, on its way to `target`; it covers half of it each `half_life_ms`.
+/// A level `elapsed_ms` after `current`, on its way to `target`; each `half_life_ms` it covers half.
 pub fn ease_level(current: f64, target: f64, elapsed_ms: f64, half_life_ms: f64) -> f64 {
     let keep = 0.5_f64.powf(elapsed_ms.max(0.0) / half_life_ms);
     target + (current - target) * keep
