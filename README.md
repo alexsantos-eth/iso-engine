@@ -63,6 +63,10 @@ Fell trees with E and build lamps with B: the keys are taught as you go.
 `cargo run --example game -- --scene crates/iso-engine/examples/game/scenes/evening.json` plays what a file says and keeps
 pictures of it. They come out the same each time.
 
+![An island with two terraces, houses, lamps and a pond, and a panel with the tools of an editor](docs/images/maker-example.png)
+
+`cargo run --example maker` is an editor: raise an island, paint it and build on it with the mouse. It is saved.
+
 ![A cursor that pushes a stick to its rim, and the same lesson with the keys of a keyboard](docs/images/guide-example.png)
 
 `cargo run --example guide` plays the gestures that teach a player what to touch or which keys to press.

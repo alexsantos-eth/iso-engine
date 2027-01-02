@@ -124,6 +124,9 @@ impl BlockLook for Meadow {
 }
 ```
 
+Cells that were dressed by hand in an [editor](crate::maker) have their colour and their top in `place.dressing()`. Read the top in
+`pick`, and answer the colour in `tint_dressed`.
+
 A blended block takes part of the tint of the material it gives way to, so that tints meet without a seam.
 
 ## Water

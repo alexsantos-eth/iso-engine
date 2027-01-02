@@ -3,13 +3,14 @@ use std::collections::{HashMap, HashSet};
 use iso_engine_core::actors::{Ground, Obstacle, column_of};
 use iso_engine_core::building::level_ground;
 use iso_engine_core::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_around};
+use iso_engine_core::maker::Dressing;
 use iso_engine_core::projection::GridPoint;
 use iso_engine_core::sound::columns_between;
 use iso_engine_core::terrain::{Material, MaterialKind, TerrainColumn};
 use iso_engine_core::water::{ShoreField, WaterCell};
 use iso_engine_core::world::{
-    ChunkArchive, ChunkManager, EditError, LoadReport, PlacementBudget, SavedChunk, WorldContent,
-    WorldEntity, WorldSave,
+    ChunkArchive, ChunkManager, EditError, LoadReport, PlacedChunk, PlacementBudget, SavedChunk,
+    WorldContent, WorldEntity, WorldSave,
 };
 use serde_json::Value;
 
@@ -34,6 +35,7 @@ pub struct Land<W: Scenery> {
     touched: HashSet<ChunkCoord>,
     shores: HashMap<ChunkCoord, Shore>,
     changed: Vec<WorldRect>,
+    dressing: Dressing,
 }
 
 impl<W: Scenery> Land<W> {
@@ -53,6 +55,7 @@ impl<W: Scenery> Land<W> {
             touched: HashSet::new(),
             shores: HashMap::new(),
             changed: Vec::new(),
+            dressing: Dressing::default(),
         }
     }
 
@@ -132,6 +135,39 @@ impl<W: Scenery> Land<W> {
         self.forget_shores(self.chunks.grid().chunk_of(cell));
         self.touch(cell);
         Ok(())
+    }
+
+    /// Puts back a whole chunk; says whether it was there to take it.
+    pub fn put_back(
+        &mut self,
+        chunk: ChunkCoord,
+        contents: PlacedChunk<W::Entity, W::Material>,
+    ) -> bool {
+        if !self.chunks.terrain().is_discovered(chunk) {
+            return false;
+        }
+        self.chunks.load_columns(chunk, contents.columns);
+        self.chunks.set_entities(chunk, contents.entities);
+        self.forget_shores(chunk);
+        self.touched.insert(chunk);
+        let (rect, reach) = (self.chunks.grid().rect(chunk), self.config.shadow_reach);
+        self.changed.push(WorldRect {
+            min_x: rect.min_x - reach,
+            min_y: rect.min_y - reach,
+            max_x: rect.max_x + reach,
+            max_y: rect.max_y + reach,
+        });
+        true
+    }
+
+    /// The colours and tops chosen by hand. [`save`](Self::save) leaves them out, for the game to keep.
+    pub const fn dressing(&self) -> &Dressing {
+        &self.dressing
+    }
+
+    /// The same, to change them or to put back saved ones.
+    pub const fn dressing_mut(&mut self) -> &mut Dressing {
+        &mut self.dressing
     }
 
     /// Takes note of a change at `cell`: its chunk is to be kept, and its shadows made again.

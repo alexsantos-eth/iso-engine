@@ -129,6 +129,7 @@ Ask for the first tap before `Engine::run`, or a browser stays silent: see [`aud
 
 - `entity_at`, `put` and `take` are for what stands on it, and `edit` for the ground. Shadows and shores follow.
 - What the player leaves behind is let go and comes back as they left it.
+- `put_back` restores a whole chunk, and `dressing` has the colours and tops chosen in an [editor](crate::maker).
 - `save` gives as one value the chunks that were changed, with what the game adds; keep it with
   [`device::Storage`](crate::device::Storage). `load` goes before `make_around`. The other chunks are made again, so a new
   version of your game that makes them another way changes them. A changed chunk takes some 100 kB, and a browser

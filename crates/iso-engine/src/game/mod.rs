@@ -18,6 +18,7 @@ pub use actor::{Actor, ActorArt};
 pub use artwork::Artwork;
 pub use config::{CameraConfig, EngineConfig, LandConfig, LayerConfig};
 pub use engine::Engine;
+pub(crate) use ghost::draw_cell_edge;
 pub use ghost::{Ghost, GhostStyle};
 pub use land::Land;
 pub use mirrored::Mirrored;

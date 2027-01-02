@@ -955,6 +955,19 @@ tools.
 | `lite_last` | none | What goes to a second page of that copy first |
 | `nearly_full` | 0.95 | Share of its only page that prints a warning |
 
+### Maker — `MakerConfig`, `MakerStyle`
+
+Use: `Maker::new(MakerConfig::new(water, shore), choices)`, or `MakerConfig::DEFAULT` with the plain materials. The style and
+the keys are fields of `Maker`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `lowest`, `highest` | −3, 8 | The levels that a stroke takes the ground to |
+| `water`, `shore` | `Water`, `Shore` | What ground that sinks under the shore turns into, and water that comes out of it |
+| `undo_steps` | 40 | Strokes that can be taken back |
+| `outline`, `outline_width` | gold, 2 | The edge of the cell about to be changed, in pixels |
+| `keys` | see the guide | The keys of its commands, as in `Bindings` |
+
 ### Testbed — `Scene`
 
 These are fields of the file with the scene.

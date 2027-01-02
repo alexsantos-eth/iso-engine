@@ -1,3 +1,4 @@
+use iso_engine_core::maker::CellDressing;
 use iso_engine_core::terrain::BasicMaterial::{self, Bare, Cover, Road, Shore, Stairs, Water};
 use macroquad::prelude::WHITE;
 
@@ -14,6 +15,7 @@ const VIEW: ProjectionConfig = ProjectionConfig {
     origin_y: 300.0,
 };
 const SCREEN: (f64, f64) = (800.0, 600.0);
+const PAINT: Color = Color::new(0.2, 0.3, 0.4, 1.0);
 const SAND: Color = Color::new(1.0, 0.5, 0.0, 1.0);
 
 /// A set whose shore is tinted.
@@ -31,6 +33,29 @@ impl BlockLook for Tinted {
 
     fn tint(&self, material: BasicMaterial, _cell: WorldCoord) -> Color {
         if material == Shore { SAND } else { WHITE }
+    }
+
+    fn tint_dressed(&self, material: BasicMaterial, cell: WorldCoord, by: CellDressing) -> Color {
+        let own = self.tint(material, cell);
+        by.tint.map_or(own, |_| PAINT)
+    }
+}
+
+/// A land whose cells were all given a colour by hand.
+struct Painted(Land);
+
+impl BlockWorld for Painted {
+    type Material = BasicMaterial;
+
+    fn column_at(&self, cell: WorldCoord) -> Option<TerrainColumn> {
+        self.0.column_at(cell)
+    }
+
+    fn dressing_at(&self, _: WorldCoord) -> CellDressing {
+        CellDressing {
+            tint: Some(0),
+            top: None,
+        }
     }
 }
 
@@ -234,4 +259,28 @@ fn the_defaults_draw_the_same() {
     let column = [land.columns[&(0, 0)]];
     collect_blocks(&land, &look(), &column, VIEW, SCREEN, &mut out);
     assert_eq!(sprites(&out), sprites(&drawn(&land)));
+}
+
+#[test]
+fn a_cell_takes_the_colour_it_was_given_by_hand() {
+    let land = Painted(Land::flat(Cover));
+    let mut out = Vec::new();
+    let column = [land.0.columns[&(0, 0)]];
+    collect_blocks(&land, &look(), &column, VIEW, SCREEN, &mut out);
+    assert_eq!(sprites(&out)[0].1, PAINT);
+    let place = BlockPlace {
+        world: &land,
+        column: column[0],
+        material: Cover,
+        on_top: true,
+    };
+    assert_eq!(place.dressing().tint, Some(0));
+    assert_eq!(
+        BlockWorld::dressing_at(&land.0, at_origin()),
+        CellDressing::default()
+    );
+}
+
+const fn at_origin() -> WorldCoord {
+    WorldCoord { x: 0, y: 0 }
 }

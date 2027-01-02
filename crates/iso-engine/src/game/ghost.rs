@@ -97,19 +97,29 @@ impl GhostStyle {
             self.taken_outline
         };
         for cell in ghost.footprint.cells(ghost.cell) {
-            let corners = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(dx, dy)| {
-                let corner = GridPoint {
-                    x: f64::from(cell.x + dx),
-                    y: f64::from(cell.y + dy),
-                };
-                let on = project_block(corner, elevation, view);
-                (on.screen_x as f32, on.screen_y as f32)
-            });
-            for (index, from) in corners.into_iter().enumerate() {
-                let to = corners[(index + 1) % 4];
-                draw_line(from.0, from.1, to.0, to.1, self.outline_width, colour);
-            }
+            draw_cell_edge(cell, elevation, view, (self.outline_width, colour));
         }
+    }
+}
+
+/// Draws the edge of the top of `cell`, as many pixels wide as the pen says and of its colour.
+pub(crate) fn draw_cell_edge(
+    cell: WorldCoord,
+    elevation: f64,
+    view: ProjectionConfig,
+    (width, colour): (f32, Color),
+) {
+    let corners = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(dx, dy)| {
+        let corner = GridPoint {
+            x: f64::from(cell.x + dx),
+            y: f64::from(cell.y + dy),
+        };
+        let on = project_block(corner, elevation, view);
+        (on.screen_x as f32, on.screen_y as f32)
+    });
+    for (index, from) in corners.into_iter().enumerate() {
+        let to = corners[(index + 1) % 4];
+        draw_line(from.0, from.1, to.0, to.1, width, colour);
     }
 }
 

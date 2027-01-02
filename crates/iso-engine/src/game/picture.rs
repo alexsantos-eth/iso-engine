@@ -4,6 +4,7 @@ use iso_engine_core::actors::column_of;
 use iso_engine_core::assets::{SpriteLayout, ink_layout, sway_cut};
 use iso_engine_core::grid::{ChunkCoord, WorldCoord};
 use iso_engine_core::lighting::{BoxMetrics, SilhouetteCaster};
+use iso_engine_core::maker::CellDressing;
 use iso_engine_core::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso_engine_core::scene_order::{DrawKey, Occludee, OcclusionFades, scene_key};
 use iso_engine_core::terrain::TerrainColumn;
@@ -58,6 +59,10 @@ impl<W: Scenery> BlockWorld for Shaded<'_, W> {
 
     fn water_at(&self, cell: WorldCoord) -> Option<WaterCell> {
         self.land.water_at(cell)
+    }
+
+    fn dressing_at(&self, cell: WorldCoord) -> CellDressing {
+        self.land.dressing().at(cell)
     }
 
     fn shade_on_stairs(&self, cell: WorldCoord) -> Option<Rc<ShadeLattice>> {

@@ -312,6 +312,24 @@ draw_the_interface();
 
 The [night example](../crates/iso-engine/examples/night.rs) has all of it.
 
+## Edit its worlds from inside
+
+List what can be put up, and your game has an editor:
+
+```rust
+impl Blueprints for MyWorld {
+    fn blueprint_id(&self, index: usize) -> Option<&str> {
+        ["bench_x", "bench_y", "lamp"].get(index).copied()
+    }
+}
+
+let mut maker = Maker::new(MakerConfig::DEFAULT, MakerChoices { surfaces, tints: 3, tops: 2 });
+maker.play(engine, on_interface); // In `Game::input`.
+maker.draw(engine);               // In `Game::interface`.
+```
+
+See [`maker`](../crates/iso-engine/src/maker/mod.md) and the [maker example](../crates/iso-engine/examples/maker.rs).
+
 ## See it without playing
 
 Write what happens in a file, and let the game play it and keep the pictures:

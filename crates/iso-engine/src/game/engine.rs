@@ -4,6 +4,7 @@ use iso_engine_core::camera::{
     visible_chunks_with,
 };
 use iso_engine_core::grid::{ChunkCoord, WorldCoord};
+use iso_engine_core::maker::pick_column;
 use iso_engine_core::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso_engine_core::simulation::{FixedStepper, InvalidStepperOptions};
 use iso_engine_core::terrain::TerrainColumn;
@@ -122,19 +123,10 @@ impl<W: Scenery> Engine<W> {
 
     /// The cell whose top is under a point of the screen, such as the one of the mouse.
     pub fn cell_under(&self, point: ScreenPoint) -> Option<WorldCoord> {
-        let view = self.view();
         let camera = self.config.camera;
         let levels = -(camera.drop.ceil() as i32)..=camera.rise.ceil() as i32;
-        levels.rev().find_map(|level| {
-            let lift = f64::from(level) * view.elevation_step.unwrap_or_default();
-            let across = (point.x - view.origin_x) / view.tile_width;
-            let up = (view.origin_y - lift - point.y) / view.tile_height;
-            let cell = WorldCoord {
-                x: (up + across).floor() as i32,
-                y: (up - across).floor() as i32,
-            };
-            let column = self.land.column_at(cell)?;
-            (column.elevation == level).then_some(cell)
+        pick_column(point, self.view(), levels, |cell| {
+            self.land.column_at(cell).map(|column| column.elevation)
         })
     }
 
