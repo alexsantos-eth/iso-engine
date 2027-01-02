@@ -312,6 +312,28 @@ draw_the_interface();
 
 The [night example](../crates/iso-engine/examples/night.rs) has all of it.
 
+## See it without playing
+
+Write what happens in a file, and let the game play it and keep the pictures:
+
+```json
+{
+  "player": [7, 0],
+  "phase": "evening",
+  "steps": ["settle", { "shot": "before.png" }, { "walk": { "dir": [1, 0], "frames": 20 } }, { "shot": "after.png" }]
+}
+```
+
+```rust
+if let Some(file) = SceneFile::from_args()? {
+    engine.run_scene(my_artwork, my_game, &file).await;
+    return;
+}
+```
+
+Say in `Scripted` how your game moves its player, and add steps of its own. See
+[`testbed`](../crates/iso-engine/src/testbed/mod.md) and the [scenes of the game example](../crates/iso-engine/examples/game/scene.rs).
+
 ## Ship it to the web
 
 ```sh

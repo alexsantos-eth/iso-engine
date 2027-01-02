@@ -36,6 +36,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `guide` | What the player has learnt, what to teach next and the steps of a goal |
 | `building` | What can be built, what it costs and how it goes up with the player standing there |
 | `minimap` | The world around the player as a small picture, and the way to what is far |
+| `testbed` | Scenes written in a file that a game plays on its own, and what they came to |
 | `perf` | Where the time of each frame goes |
 | `random` | Chance that repeats with its seed |
 | `det_math` | Trigonometry with the same bits everywhere |

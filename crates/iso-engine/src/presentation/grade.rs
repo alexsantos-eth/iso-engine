@@ -114,6 +114,11 @@ impl GradeTransition {
         self.elapsed = 0.0;
     }
 
+    /// Whether it has got to the grade it was pointed at.
+    pub fn is_settled(&self) -> bool {
+        self.current == self.to
+    }
+
     /// Advances the crossfade by `dt` seconds and returns the grade to present.
     pub fn advance(&mut self, dt: f32) -> PhaseGrade {
         self.elapsed = (self.elapsed + dt.max(0.0)).min(self.seconds);

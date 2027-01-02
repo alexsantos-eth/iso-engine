@@ -150,6 +150,20 @@ impl<W: Scenery> Land<W> {
         self.chunks.settle();
     }
 
+    /// Whether everything around `cell` is made, with what stands on it.
+    pub fn is_made_around(&self, cell: WorldCoord) -> bool {
+        let home = self.chunks.grid().chunk_of(cell);
+        let needed = chunks_around(home, self.chunks.radii().load);
+        needed
+            .into_iter()
+            .all(|chunk| self.chunks.entities(chunk).is_some())
+    }
+
+    /// Waits for everything that is being placed.
+    pub(super) fn settle(&mut self) {
+        self.chunks.settle();
+    }
+
     /// Makes what is missing around `cell`, a little per frame, and lets go of what was left behind.
     pub fn follow(&mut self, cell: WorldCoord) {
         let home = self.chunks.grid().chunk_of(cell);

@@ -39,3 +39,5 @@ pub mod scene;
 pub mod shadows;
 #[doc = include_str!("sprites/mod.md")]
 pub mod sprites;
+#[doc = include_str!("testbed/mod.md")]
+pub mod testbed;

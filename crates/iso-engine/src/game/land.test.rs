@@ -23,6 +23,8 @@ fn stay(land: &mut Land<Meadow>, cell: WorldCoord) {
 #[test]
 fn what_is_around_is_there_at_once() {
     let land = land();
+    assert!(land.is_made_around(at(0, 0)));
+    assert!(!land.is_made_around(at(2000, 0)));
     let around = chunks_around(HOME, land.chunks().radii().load);
     assert!(
         around
@@ -242,4 +244,14 @@ fn shadows_see_what_stands_where_it_stands() {
         ShadowWorld::column_at(&land, at(0, 0)),
         Ground::column_at(&land, 0, 0)
     );
+}
+
+#[test]
+fn what_is_being_placed_can_be_waited_for() {
+    let mut land = Land::new(Meadow, LandConfig::DEFAULT);
+    land.follow(at(0, 0));
+    land.settle();
+    let filled = |chunk: &ChunkCoord| land.chunks().entities(*chunk).is_some();
+    let made = land.chunks().terrain().discovered_chunks();
+    assert!(!made.is_empty() && made.iter().all(filled));
 }

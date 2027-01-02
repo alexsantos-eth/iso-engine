@@ -75,10 +75,13 @@ impl WorldContent for Meadow {
     }
 
     fn restore_entity(&self, saved: &SavedEntity) -> Option<Thing> {
-        Some(Thing {
-            cell: at(saved.x, saved.y),
-            bench: saved.blueprint_id == "/bench.png",
-        })
+        let bench = match saved.blueprint_id.as_str() {
+            "/bench.png" => true,
+            "/post.png" => false,
+            _ => return None,
+        };
+        let cell = at(saved.x, saved.y);
+        Some(Thing { cell, bench })
     }
 }
 

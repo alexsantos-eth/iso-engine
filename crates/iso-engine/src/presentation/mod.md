@@ -37,7 +37,8 @@ Without a material, `present` draws the scene as it is. That is what a game does
 
 ## The parts
 
-- **Colour.** A `PhaseGrade` for each phase of your day. `GradeTransition` fades from one to the next.
+- **Colour.** A `PhaseGrade` for each phase of your day. `GradeTransition` fades from one to the next, and
+  `is_settled` says when it is there.
 - **Depth of field.** A second pass writes how far each pixel is in a `DepthMap`. `DepthFrame` says what is in focus,
   and the `DepthStamp` of each draw goes on its vertices with `over`. Say how each thing sits with `Focus`: an upright
   sprite blurs as one thing, and ground blurs pixel by pixel.

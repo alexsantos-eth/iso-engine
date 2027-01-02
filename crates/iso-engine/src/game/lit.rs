@@ -1,6 +1,5 @@
 use iso_engine_core::grid::ChunkCoord;
 use iso_engine_core::projection::{GridPoint, ProjectionConfig};
-use macroquad::prelude::get_time;
 
 use super::{EngineConfig, Land, Scenery};
 use crate::lights::{GlowTarget, Lamp, LampSpot, LightMap, LightView};
@@ -42,7 +41,7 @@ impl Lit {
             shaping: Vec::new(),
             shown: false,
             glows: Vec::new(),
-            time_ms: get_time() * 1000.0,
+            time_ms: 0.0,
         }
     }
 
