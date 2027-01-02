@@ -136,3 +136,20 @@ fn a_crowd_follows_chunks_of_any_size() {
     assert!(crowd.sync(&[A], |_| Vec::new()));
     assert!(crowd.is_empty());
 }
+
+#[test]
+fn a_creature_is_a_solid_body_on_the_cells_it_covers() {
+    let mut crowd = Crowd::default();
+    crowd.sync(&[A], |_| {
+        vec![Creature::new(Beast::Crab, 1, WorldCoord { x: 3, y: 3 }, 0)]
+    });
+    let here = crowd.bodies_on(3, 3);
+    assert_eq!(here.len(), 1);
+    assert!(!here[0].walkable);
+    assert_eq!(here[0].centre, Some(GridPoint { x: 3.0, y: 3.0 }));
+    assert!(here[0].side.is_some_and(|side| side > 0.0));
+    assert!(
+        crowd.bodies_on(0, 0).is_empty(),
+        "nothing where none stands"
+    );
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0
+
+- `creatures`: `Crowd::bodies_on` gives the creatures as solid `Obstacle`s, so that the `Ground` of an actor can make it bump
+  into them instead of walking through.
+
 ## 0.29.2
 
 - The engine has a license: [MIT](LICENSE).

@@ -4,7 +4,7 @@ use super::body::Presser;
 use super::creature::Creature;
 use super::species::Species;
 use super::step::step_creature;
-use crate::actors::Ground;
+use crate::actors::{Ground, Obstacle};
 use crate::grid::{ChunkCoord, ChunkGrid, WorldCoord};
 use crate::terrain::Material;
 
@@ -44,6 +44,26 @@ impl<S> Crowd<S> {
     /// Sets the body they make way for, such as the player's.
     pub fn set_presser(&mut self, presser: Option<Presser>) {
         self.presser = presser;
+    }
+
+    /// A solid body for each creature whose square reaches column `(x, y)`, for an actor to bump into.
+    pub fn bodies_on(&self, x: i32, y: i32) -> Vec<Obstacle>
+    where
+        S: Species,
+    {
+        let cell = WorldCoord { x, y };
+        self.list
+            .iter()
+            .map(|creature| creature.body())
+            .filter(|body| body.covers(cell))
+            .map(|body| Obstacle {
+                walkable: false,
+                height: Some(body.height),
+                elevation: Some(body.elevation),
+                side: Some(body.side),
+                centre: Some(body.centre),
+            })
+            .collect()
     }
 
     /// Everybody, in the order of their ids.

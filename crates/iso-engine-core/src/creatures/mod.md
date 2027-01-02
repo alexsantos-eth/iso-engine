@@ -78,7 +78,8 @@ assert!(crowd.iter().any(|creature| creature.cell != creature.home), "they strol
 - With `climbs` it takes stairs and blocks one higher. With `drops` it walks off a block onto ground one lower.
 - No two of them claim the same cell, and none enters a cell you say is taken.
 - With `flee` it bolts from the `Crowd::set_threat` cell when it is near.
-- It never stops anyone: whoever `Crowd::set_presser` puts against its body makes it step aside.
+- Whoever `Crowd::set_presser` puts against its body makes it step aside, and `Crowd::bodies_on` gives the bodies as `Obstacle`s for
+  the `Ground` of an actor, so that the actor cannot walk through them.
 
 To move one without a crowd, use `step_creature`, or `plan_step` to ask where it could go.
 
