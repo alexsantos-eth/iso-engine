@@ -95,6 +95,34 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked
 
+  tools:
+    name: asset tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # A floor that only goes up.
+      COVERAGE_MIN: "97"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: Install Blender and the libraries it opens 🧊
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libice6 libsm6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1
+          pip install -q -r tools/requirements.txt coverage
+      - name: Render, pack and measure 🎨
+        env:
+          ISO_ASSETS_BLENDER_REQUIRED: "1"
+        run: python3 -m coverage run --source=tools/iso_assets -m unittest discover -s tools -t tools
+      - name: Coverage 📊
+        run: |
+          { echo "### 🎨 Asset tools"; echo; python3 -m coverage report --format=markdown; } >>"$GITHUB_STEP_SUMMARY"
+          python3 -m coverage report --fail-under="$COVERAGE_MIN"
+
   docs:
     name: API docs
     runs-on: ubuntu-24.04
@@ -169,7 +197,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [rules, fmt, clippy, test, docs, wasm, coverage]
+    needs: [rules, fmt, clippy, test, tools, docs, wasm, coverage]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

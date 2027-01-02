@@ -23,5 +23,5 @@ assert_eq!((place.x, place.y), (84.0, 136.0));
 - **Bands.** `footprint_band` slices a sprite that covers several cells, one slice per cell, so that a character can
   walk between them. `sway_band` and `wavy_bands` bend artwork in the wind.
 
-Page sizes and the template are part of the file format, shared with the tools that pack the atlas, so they are
-compile-time values.
+Page sizes and the template are part of the file format, shared with `tools/iso_assets`, which renders artwork and packs
+atlases, so they are compile-time values.

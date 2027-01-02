@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.0
+
+- `tools/iso_assets`: from models written in Python to the atlas a game loads. `render` makes sprites, normal maps, reflections
+  and sheets of poses with Blender; `pack` makes the atlas, its manifest and the copy for phones; `volumes` makes the solid
+  shapes that throw shadows. [Making artwork](docs/ASSETS.md) is its guide.
+- Models look like plain matte paint until the game brings its own `Finish`.
+- The `kit` example is a village made with them.
+
 ## 0.24.0
 
 - `settlements`: villages of blocks, streets and lots over the land of a world, with the roads from each to the next. A world has

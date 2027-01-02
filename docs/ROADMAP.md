@@ -16,7 +16,7 @@ A step is done when the code, its tests, its guide and its configuration are her
 | 6 | Devices | Keyboard with rebinding, touch stick, sound, files for the saves, loading, languages | Done |
 | 7 | Game | A `Game` trait and one `EngineConfig` with every default; a complete small game as example | Done |
 | 8 | Ready-made systems | Inventory, building, minimap and compass, on-screen guide, villages and roads (off until asked for) | Done |
-| 9 | Tools | Scene testbed with screenshots, map maker, Blender to atlas pipeline, web deployment | |
+| 9 | Tools | Blender to atlas pipeline, scene testbed with screenshots, map maker, web deployment | In progress |
 
 Step 5 lands in parts: the last pass over the picture, lamps and the performance log came in 0.8; the atlas, its
 sprites and the drawing queue in 0.9; the scene shader, which also paints the water, in 0.10;
@@ -32,9 +32,11 @@ wind and sound inside that loop, in 0.20.
 Step 8 landed in parts: inventory, minimap and compass came in 0.21, building in 0.22, the on-screen guide in 0.23 and
 villages and roads, the last part, in 0.24.
 
+Step 9 is landing in parts: models to atlas came in 0.25. The testbed, the map maker and web deployment follow.
+
 Step 3 comes before the renderer, which needs entities to be data.
 
 ## What stays in the game
 
-The look of each biome, plant and animal, the phases of its day, special moves, its interface and menus, items,
+The style of the artwork, the look of each biome, plant and animal, the phases of its day, special moves, its interface and menus, items,
 economy, combat, story and online accounts.

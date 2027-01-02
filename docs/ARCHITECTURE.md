@@ -11,6 +11,10 @@ your game            rules, content, artwork, menus
 Dependencies only point down. `iso-engine-core` cannot open a window, read a file or keep global state, which is why
 its tests need neither a GPU nor a display, and why it gives the same answer in a browser and in a server.
 
+Next to the crates, `tools/iso_assets` makes the files that a game loads: it renders models with Blender and packs atlases. It
+is Python, runs on the machine of who makes the game and never ships with it. `crates/iso-engine-core/tests/asset_tools.rs`
+checks that what it writes is what `assets` and `lighting` read.
+
 ## What belongs in the engine
 
 A mechanism belongs here; its content belongs to the game. Baking a shadow is a mechanism, the angle of the sun at
@@ -21,8 +25,9 @@ Before adding something, ask:
 - Would another isometric game want it?
 - Does it work without naming a biome, an item or a sprite?
 - Does it do nothing until the game asks for it?
+- Does it leave the style to the game? Tools render plain matte models, and how yours look is a `Finish` of your own.
 
-Three yeses, and it goes in.
+Four yeses, and it goes in.
 
 Names follow the same rule. A material is called `Cover` here and grass in a game, and a lamp is not a campfire.
 `.github/scripts/check-game-names.py` fails when the sources of the crates name a plant, an animal, an item or anything

@@ -84,7 +84,7 @@ impl ShadowVolume {
     }
 }
 
-/// Reads the shadow volumes `artifacts/vox/clay/vox_shadow.py` writes.
+/// Reads the shadow volumes that `iso_assets volumes` writes.
 pub fn parse_shadow_volumes(bytes: &[u8]) -> Result<Vec<(String, ShadowVolume)>, String> {
     let mut read = Reader { bytes, at: 0 };
     if read.take(4)? != b"ASVL" {

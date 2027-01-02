@@ -129,6 +129,8 @@ draw_sorted(&mut atlas, None, &mut queue);
 
 The [forest example](../crates/iso-engine/examples/forest.rs) does it with shadows, smoke and trees you can see through.
 
+[Making artwork](ASSETS.md) shows how to get that atlas from models written in a few lines of Python.
+
 ## Draw the ground
 
 Give each material its artwork in a `BlockSet`, implement `BlockWorld` for your land and queue the columns on screen, in

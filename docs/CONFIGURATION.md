@@ -937,6 +937,56 @@ An argument of `PartsCatalog::parse` and `DebrisConfig::blast`.
 | `per_tile` | 128 | Units along the side of a tile |
 | `per_block` | 85 | Units in a block of height |
 
+### Asset tools — `PackConfig`
+
+Use: `python3 -m iso_assets pack --config pack.json`, a file with the fields you change, or `iso_assets.config` from
+Python. Patterns are regular expressions that match sources from their start. [Making artwork](ASSETS.md) explains the
+tools.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `pixels_per_tile` | 320 | Pixels across a tile in the atlas |
+| `source_prefix` | `/assets/` | What the game calls the root of the assets |
+| `white_patch` | `/assets/shadow/white.png` | The plain white sprite, as in `SpriteConfig`; empty for none |
+| `edge_rings`, `normal_rings` | 2, 3 | Pixels that colors and normals are spread around a sprite |
+| `flush` | none | Blocks that are drawn side by side, whose edges get the normals of the faces next to them |
+| `flush_columns`, `flush_ridge` | 2, 3 | Pixels of that at the sides, and around the front edge of the top |
+| `lite_flush` | none | Blocks whose outline is closed in the copy for phones |
+| `lite_last` | none | What goes to a second page of that copy first |
+| `nearly_full` | 0.95 | Share of its only page that prints a warning |
+
+### Asset tools — `RenderConfig`
+
+Use: `RENDER = RenderConfig(samples=64)` in the file with the models.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `samples`, `normal_samples` | 32, 8 | Rays per pixel, of colors and of normals |
+| `denoise` | on | Whether the colors are cleaned of noise |
+| `bounces` | 3 | Times that light bounces |
+| `sky` | 1 | Light from all around. With 1, a face in the open shows its own color |
+| `sheet_scale` | 50 | Percent of the canvas that poses are rendered at |
+| `front`, `front_middle` | off, 28 | Looks from the front, for icons, at this height in voxels |
+
+### Asset tools — `Finish`
+
+Use: `FINISH = Finish(roughness=0.5)` in the file with the models, or a subclass.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `roughness`, `specular` | 1, 0 | Matte paint without highlights |
+| `facet` | 4 | Voxels of the longest straight side in the outline of something round |
+| `glow` | none | Strength of the light that a color gives |
+| `surface`, `form` | nothing | Methods that change the material of a color and the form of an object |
+
+### Asset tools — `VolumeConfig`
+
+An argument of `volumes.volume` and `volumes.encode`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `column` | 4 | Voxels along each side of a column of a volume |
+
 ## Not configurable yet
 
 These are compile-time constants, because sizes, keys or files depend on them. The [roadmap](ROADMAP.md) says when
@@ -946,7 +996,7 @@ each one opens up.
 | --- | ---: | --- |
 | `grid::MAX_GRID_COORD` | 2²⁰ − 1 | Coordinates are packed in 64 bits |
 | `assets::TEMPLATE_*` | 1024 px wide | The canvas artwork is drawn on |
-| `assets::ATLAS_PAGE_*` | 4096 × 4095 | Shared with the tool that packs the atlas |
+| `assets::ATLAS_PAGE_*` | 4096 × 4095 | Shared with `tools/iso_assets`, which packs the atlas |
 | `assets::MANIFEST_SCHEMA_VERSION` | 2 | File format |
 | `lighting::MAX_SHADOW_STRETCH` | 4 | `shadow_reach_with` already takes another |
 | `presentation::DEPTH_MIN`, `DEPTH_SPAN` | −1, 3 | How depths are packed in two bytes of the map |
