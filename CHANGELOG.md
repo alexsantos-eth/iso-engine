@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.1
+
+- The documentation stands on its own, and this file tells what each version brings.
+
 ## 0.29.0
 
 - `tools/iso_web`: from the `.wasm` of a game to a site that phones can install. Players download only what changes from one version
@@ -257,7 +261,7 @@ Nothing that used `TerrainMaterial` has to change.
 
 ## 0.1.0
 
-First version, taken out of Armada.
+First version.
 
 - `iso-engine-core`: grid, projection, camera, terrain, paths, lighting, water, scene order, assets, simulation and
   deterministic math, with a configuration type for the defaults of each system.

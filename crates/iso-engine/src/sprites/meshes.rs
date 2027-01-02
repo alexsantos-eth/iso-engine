@@ -356,7 +356,7 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws one particle: a clay blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
+    /// Draws one particle: a blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
     pub fn draw_voxel(
         &mut self,
         faces: &VoxelFaces,

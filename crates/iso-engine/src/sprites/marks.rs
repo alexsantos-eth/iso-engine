@@ -15,7 +15,7 @@ pub const SHEET_NORMALS: f32 = 2.0;
 /// `normal.x` of a vertex of a block of terrain drawn from the shared atlas.
 pub const TERRAIN: f32 = 3.0;
 
-/// `normal.x` of a vertex of a clay blob drawn lit (a leaf, a drop of water, a fly): it has no map.
+/// `normal.x` of a vertex of a blob drawn lit (a leaf, a drop of water, a fly): it has no map.
 pub const BLOB: f32 = 8.0;
 
 /// The `normal.x` of a lit blob vertex with `strength` (clamped to 0..=7): the flag and an eighth.

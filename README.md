@@ -82,9 +82,8 @@ pictures of it. They come out the same each time.
 
 ## Status
 
-Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
-(sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed, and so have the
-input, the sound, the saves and the languages. So is the game loop. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+Early: the version is below 1.0, so a release can change the API. The [changelog](CHANGELOG.md) tells what changed in each one, and
+[Configuration](docs/CONFIGURATION.md#not-configurable) what is still fixed.
 
 ## Crates
 
@@ -104,7 +103,7 @@ pictures and previews of its pull requests, through the [`actions`](actions) for
 - [Configuration](docs/CONFIGURATION.md): every default and how to change it.
 - [Architecture](docs/ARCHITECTURE.md): how the parts fit and what belongs in the engine.
 - [Contributing](CONTRIBUTING.md): rules and checks.
-- [Roadmap](docs/ROADMAP.md): the migration, one pull request at a time.
+- [Changelog](CHANGELOG.md): what each version brings.
 
 The API reference is built with `cargo doc --open`. Each module opens with a guide and an example that is run as a
 test, so the examples cannot go stale.

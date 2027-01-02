@@ -41,4 +41,4 @@ On top of the logic, this crate has:
 | `gpu` | Loading shaders, and testing what they draw |
 
 Start with `game`; use the other modules on their own when you need to do something your way. The
-[roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.
+[changelog](https://github.com/alexsantos-eth/iso-engine/blob/main/CHANGELOG.md) says what each version brings.
