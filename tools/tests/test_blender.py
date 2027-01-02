@@ -132,8 +132,12 @@ class Blender(Folder):
         self.assertEqual((left, right), ({0}, {1}))
 
     def test_meshes_are_exported(self):
-        blender.export({"crate": mesh.mesh_of([box(0, 0, 0, 9, 9, 9, GREEN)])}, "out")
-        self.assertEqual(Path("out/crate.glb").read_bytes()[:4], b"glTF")
+        crate = mesh.mesh_of([box(0, 0, 0, 9, 9, 9, GREEN)])
+        blender.export({"crate": crate, "other": crate}, "out")
+        for name in ("crate", "other"):
+            written = Path(f"out/{name}.glb").read_bytes()
+            self.assertEqual(written[:4], b"glTF")
+            self.assertIn(f'"name":"{GREEN}"'.encode(), written, "every file calls its material as its color")
 
     def test_the_command_renders_what_is_missing_and_what_is_named(self):
         Path("models.py").write_text(

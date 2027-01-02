@@ -296,8 +296,9 @@ def export(meshes, folder, finish=Finish()):
     """Writes each mesh as `<name>.glb`, to look at it or go on with it in Blender. Lengths stay in voxels."""
     Path(folder).mkdir(parents=True, exist_ok=True)
     clear()
+    materials = {color: finish.material(color) for color in sorted({color for mesh in meshes.values() for color in mesh.colors})}
     for name, mesh in meshes.items():
-        obj = add(mesh, finish, name, cut=False, formed=False, squeeze=1)
+        obj = add(mesh, finish, name, cut=False, formed=False, squeeze=1, materials=materials)
         bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.context.view_layer.objects.active = obj
