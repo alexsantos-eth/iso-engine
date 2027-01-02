@@ -32,4 +32,5 @@ assert!(path.iter().all(|&cell| !wall(cell)));
 `connect_roads_with`, `pave_with` and `place_stairs_with` lay roads made of the game's own
 [materials](crate::terrain::Material).
 
-Roads are never laid on their own: a game that does not call these functions has none.
+Roads are never laid on their own: a game that does not call these functions has none. For villages with streets, and roads from
+each to the next, see [`settlements`](crate::settlements).

@@ -279,6 +279,23 @@ if let Some((control, age_ms)) = coach.shown() {
 
 See [`guide`](../crates/iso-engine/src/guide/mod.md), which also has a cursor for who plays with their fingers.
 
+## Add villages
+
+A world has none until you ask for them:
+
+```rust
+let villages = WorldSettlements::new(seed, SettlementConfig::default())?.on_land(how_high);
+
+// In `WorldContent::place`, before anything else grows.
+villages.pave(RoadSurfaces::DEFAULT, &mut columns);
+for lot in villages.lots_in(rect_of_the_chunk) {
+    raise_something_on(lot);
+}
+```
+
+See [`settlements`](../crates/iso-engine-core/src/settlements/mod.md) and the
+[villages example](../crates/iso-engine/examples/villages.rs).
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the
