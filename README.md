@@ -36,11 +36,15 @@ reflection.
 
 `cargo run --example blocks` draws the ground with artwork from an atlas. Lay roads with the mouse and see them join.
 
+![A campfire with sparks and smoke on a snowy night](docs/images/sparks-example.png)
+
+`cargo run --example sparks` lights a fire under the snow. Press anywhere to throw sparks.
+
 ## Status
 
-Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`), sprites,
-the ground, the scene shader, shadows and the last pass over the picture have landed; the rest of the renderer, input, audio and the
-game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
+(sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed; input, audio
+and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

@@ -25,10 +25,11 @@ On top of the logic, this crate has:
 | `blocks` | The ground: roads that join, stairs, edges that blend and water |
 | `scene` | The shader of the world: light on normal maps, shadows, water and clouds |
 | `reflections` | What the water shows of what stands over it |
+| `particles` | Sparks, flames, smoke and what shines on its own |
 | `shadows` | The shadows of everything that stands or moves, by the sun and by fires |
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
 | `gpu` | Loading shaders, and testing what they draw |
 
-The rest of the renderer is being moved here from the game the engine was born in; the
+Input, sound and the game loop are being moved here from the game the engine was born in; the
 [roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.

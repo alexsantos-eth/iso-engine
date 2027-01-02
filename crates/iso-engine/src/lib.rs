@@ -11,6 +11,8 @@ pub mod blocks;
 pub mod gpu;
 #[doc = include_str!("lights/mod.md")]
 pub mod lights;
+#[doc = include_str!("particles/mod.md")]
+pub mod particles;
 #[doc = include_str!("prelude/mod.md")]
 pub mod prelude;
 #[doc = include_str!("presentation/mod.md")]

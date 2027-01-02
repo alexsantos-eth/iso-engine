@@ -242,6 +242,17 @@ Use: `push_reflection`.
 | `layer` | 1 | Layer of a cell it is drawn in, under the foam |
 | `reach` | 4 | Blocks under a sprite at which the water still shows it |
 
+### Flight of particles — `particles::Flight`
+
+Use: `Swarm::fly` or `Mote::fly`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `gravity` | 0 | Blocks per second squared they fall at; below zero, they rise |
+| `drag` | 0 | Share of their speed the air takes in a second |
+| `waver` | 0, 0 | How hard they waver along x and y, in columns per second |
+| `waver_ms` | 500 | Milliseconds a waver takes to turn one radian |
+
 ### Wind — `wind::WindConfig`
 
 Use: its `sway`, `push_at` and `gust_at` methods.
@@ -538,6 +549,54 @@ The `clumps` of `SpriteConfig`.
 | `inner` | 0.55 | Radius of the inner ring, as a share of the rim |
 | `cloud_body` | 0.84 | Where a cloud starts to fade out |
 | `highlight` | (−0.18, −0.3) | Where the lit point is, as a share of the radius; negative is left and up |
+
+### Sparks — `particles::SparkStyle`
+
+Use: its `push`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `halo` | 4.5 | Radius of the halo, as a multiple of the spark's |
+| `halo_tone` | orange, 0.32 | Its tone; the alpha is how strong it is |
+| `streak` | 4, 0.85 | Length of the streak, as a multiple of the radius, and its share of the light |
+| `point` | 0.8 | Radius of the bright point, as a share of the spark's |
+| `least` | 0.8 | Smallest radius, in pixels |
+| `shapes` | `GlowShapes` | The table below |
+
+### Balls of light — `particles::BallStyle`
+
+Use: its `push`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `crown` | 0.68, 0.6 | Width and height of the crown, as shares of the ball's |
+| `crown_lift` | 0.28 | How far over the middle it is, as a share of half the height |
+| `shapes` | `GlowShapes` | The table below |
+
+### What shines — `particles::ShineStyle`
+
+Use: its `push` and `push_halo`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `halo` | 3.5 | Radius of the halo, as a multiple of what shines |
+| `halo_tone` | orange, 0.4 | Its tone; the alpha is how strong it is |
+| `tall` | 1.1 | Height of what shines against its width |
+| `shapes` | `GlowShapes` | The table below |
+
+### Shapes of light — `particles::GlowShapes`
+
+Use: its `dot`, `spot`, `star` and `flake`, or the `shapes` of a style.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `corners` | 8, 22 | Fewest and most corners round a dot |
+| `slack` | 0.15 | Pixels its edges may fall inside the true circle |
+| `rim` | 1.25 | Where its soft rim ends, as a multiple of the radius |
+| `spot_corners` | 10 | Corners round a spot |
+| `spot_rings` | (0.5, 0.3), (1, 0) | Share of the radius and of the light at each ring of a spot |
+| `star_waist` | 0.16, 0.8 | Thickness of a star at its waist, as a share of its reach, and the light there |
+| `flake_width` | 0.3, 0.12 | Width of a flake, as a share of its length, and the least of it seen on edge |
 
 ### Performance log — `perf::PerfConfig`
 

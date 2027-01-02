@@ -22,6 +22,8 @@ pub mod footprint;
 pub mod grid;
 #[doc = include_str!("lighting/mod.md")]
 pub mod lighting;
+#[doc = include_str!("particles/mod.md")]
+pub mod particles;
 #[doc = include_str!("paths/mod.md")]
 pub mod paths;
 #[doc = include_str!("perf/mod.md")]
