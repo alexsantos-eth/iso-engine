@@ -40,11 +40,15 @@ reflection.
 
 `cargo run --example sparks` lights a fire under the snow. Press anywhere to throw sparks.
 
+![A shore seen from above, a list of actions with their keys and a stick for the thumb](docs/images/controls-example.png)
+
+`cargo run --example controls` lets you change its keys, walk with a stick and look around with the mouse.
+
 ## Status
 
 Early. The engine is being taken out of a finished game, part by part. The logic (`iso-engine-core`) and the renderer
-(sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed; input, audio
-and the game loop come next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
+(sprites, the ground, the scene shader, shadows, particles and the last pass over the picture) have landed, and so has the input; audio and the game loop come
+next. The [roadmap](docs/ROADMAP.md) lists what is in and what is not.
 
 ## Crates
 

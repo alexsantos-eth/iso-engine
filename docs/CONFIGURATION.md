@@ -598,6 +598,60 @@ Use: its `dot`, `spot`, `star` and `flake`, or the `shapes` of a style.
 | `star_waist` | 0.16, 0.8 | Thickness of a star at its waist, as a share of its reach, and the light there |
 | `flake_width` | 0.3, 0.12 | Width of a flake, as a share of its length, and the least of it seen on edge |
 
+### Keys — `input::Action`
+
+| Item | Default | Meaning |
+| --- | --- | --- |
+| `LISTED`, `id`, `defaults` | Yours | What the player can change, how it is saved and its first keys |
+| `KEYS` | `input::BINDABLE_KEYS`, 90 keys | The keys that can be chosen |
+
+### Fingers — `touch::TouchConfig`
+
+Use: `TouchControls::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `rest_ms` | 300 | Milliseconds a finger has to be still on the stick to be resting |
+| `stick.deadzone` | 0.18 | Share of its travel under which the stick is at rest |
+| `stick.run_at`, `stick.walk_under` | 0.8, 0.65 | Share of its travel from which it runs, and under which it walks again |
+| `stick.walk_speed`, `stick.run_speed` | Those of `WalkerConfig` | Columns per second of whoever it moves |
+| `layout.screen_height`, `layout.scale` | 600, 0.75 to 1.4 | Height the sizes are for, and how much they change with the screen |
+| `layout.margin` | 96 | Pixels from the stick at rest to the right and bottom edges |
+| `layout.radius`, `layout.knob_radius` | 60, 28 | Pixels of its base and of its knob |
+
+### Plain stick — `input::StickStyle`
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `base`, `ring`, `knob` | White at 11, 43 and 67 % | Its colours |
+| `knob_running` | Orange | The knob while it runs |
+| `ring_width` | 2 | Pixels of the edge |
+
+### Looking around — `camera::LookConfig`
+
+Use: `CameraLook::with_config`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `zoom` | 0.6 to 2.2 | How far the view goes out and in |
+| `reach` | 0.3 | How far it can be dragged, as a share of the screen |
+| `spring`, `damping` | 13, 0.62 for both | How hard it comes back, and how little it bounces |
+| `fling`, `zoom_fling` | 900, 1.2 | The fastest a release throws it, per second |
+| `drift.after_ms` | 4000 | Calm before it sways; `drift: None` keeps it still |
+| `drift.fade` | 4, 0.5 | Seconds the sway takes to come and to go |
+| `drift.reach`, `drift.period` | 0.015 and 0.010, 11 and 15 | Share of the screen and seconds of the sway on each axis |
+| `drift.zoom`, `drift.zoom_period` | 0.018, 9 | The same for the zoom |
+
+### Mouse — `input::PointerConfig`
+
+Use: `PointerLook::with_config`.
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `drag` | Right and middle | Buttons that drag the view |
+| `wheel` | 0.09 | How much closer a notch of the wheel brings it |
+| `wheel_hold_ms` | 350 | Milliseconds the zoom is held after the last notch |
+
 ### Performance log — `perf::PerfConfig`
 
 Use: `PerfLog::with_config`.

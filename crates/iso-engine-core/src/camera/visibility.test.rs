@@ -142,3 +142,17 @@ fn smaller_chunks_cover_the_same_view_in_more_of_them() {
     let more = visible_chunks_with(&small, camera, VIEWPORT, PROJECTION, 0.0);
     assert!(more.len() > default.len());
 }
+
+#[test]
+fn a_rectangle_has_its_left_and_top_edges_but_not_the_others() {
+    let rect = ScreenRect {
+        x: 10.0,
+        y: 20.0,
+        width: 30.0,
+        height: 40.0,
+    };
+    assert!(rect.contains((10.0, 20.0)) && rect.contains((39.9, 59.9)));
+    for out in [(9.9, 30.0), (40.0, 30.0), (20.0, 19.9), (20.0, 60.0)] {
+        assert!(!rect.contains(out), "{out:?}");
+    }
+}

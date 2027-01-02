@@ -29,6 +29,7 @@ On top of the logic, this crate has:
 | `shadows` | The shadows of everything that stands or moves, by the sun and by fires |
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
+| `input` | Keys the player can change, fingers and the mouse |
 | `gpu` | Loading shaders, and testing what they draw |
 
 Input, sound and the game loop are being moved here from the game the engine was born in; the

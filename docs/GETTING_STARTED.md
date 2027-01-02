@@ -174,6 +174,19 @@ for spark in &sparks {
 
 The [sparks example](../crates/iso-engine/examples/sparks.rs) makes a fire, its smoke and snow.
 
+## Let them play
+
+List what a player can ask for by implementing `Action`. `Bindings` reads the keys, and `TouchControls` the fingers:
+
+```rust
+let asked = fingers.update(screen_width(), screen_height(), &read_touches(), get_time() * 1000.0);
+let keys = bindings.directions([Do::Up, Do::Down, Do::Left, Do::Right]);
+walker.walk = add_walks(keys.on_ground(), asked.walk);
+walker.running = bindings.down(Do::Run) || asked.run;
+```
+
+The [controls example](../crates/iso-engine/examples/controls.rs) also lets the player change the keys and look around.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

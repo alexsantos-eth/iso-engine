@@ -40,6 +40,8 @@ pub mod simulation;
 pub mod terrain;
 #[doc = include_str!("time/mod.md")]
 pub mod time;
+#[doc = include_str!("touch/mod.md")]
+pub mod touch;
 #[doc = include_str!("water/mod.md")]
 pub mod water;
 #[doc = include_str!("wfc/mod.md")]

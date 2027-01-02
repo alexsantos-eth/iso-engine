@@ -41,6 +41,13 @@ pub struct ScreenRect {
     pub height: f64,
 }
 
+impl ScreenRect {
+    /// Whether the point `(x, y)` is inside; its right and bottom edges are out.
+    pub fn contains(&self, (x, y): (f64, f64)) -> bool {
+        x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
+    }
+}
+
 /// The view grown by `margin` of its own size on every side.
 pub fn cull_rect(viewport: ScreenSize, margin: f64) -> ScreenRect {
     let mx = viewport.width * margin;

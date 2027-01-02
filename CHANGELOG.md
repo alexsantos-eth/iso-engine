@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.0
+
+- `input`: `Bindings`, the keys of the actions a game lists by implementing `Action`. The player can change them, and they
+  are saved as text. `read_touches` and `mouse_as_touch` read the fingers, `StickStyle` draws a plain stick and
+  `PointerLook` reads the mouse to look around.
+- `touch`: `TouchControls`, a stick that appears under the thumb, taps with another finger and two fingers that hold the
+  view. `TouchConfig` has every value.
+- `camera`: `CameraLook`, a view the player drags and zooms for a moment, that springs back and sways when nobody plays.
+  `ScreenRect::contains`.
+- The `controls` example.
+
 ## 0.15.0
 
 - `particles`: how small things in the air live and look. `Swarm` holds them up to a limit, `Flight` moves them with
