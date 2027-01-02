@@ -100,6 +100,7 @@ impl<S: Species> Crowd<S> {
             for index in 0..self.list.len() {
                 let mut creature = self.list[index];
                 creature.fright = self.threat.filter(|threat| creature.fears(*threat));
+                creature.presser = self.presser;
                 creature.shove = self
                     .presser
                     .filter(|presser| creature.body().pressed_by(presser));

@@ -50,6 +50,8 @@ pub struct WanderConfig {
     pub bump: BumpConfig,
     /// Share of its offset from the cell it keeps each tick once it is no longer pushed.
     pub settle: f64,
+    /// Farthest it is thrown from its cell, in columns.
+    pub drift: f64,
 }
 
 /// How the steps that are not level go.
@@ -111,6 +113,7 @@ impl WanderConfig {
         flee: None,
         bump: BumpConfig::DEFAULT,
         settle: 0.9,
+        drift: 0.8,
     };
 
     /// Columns it covers in a tick.

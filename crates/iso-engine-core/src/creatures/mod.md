@@ -79,7 +79,7 @@ assert!(crowd.iter().any(|creature| creature.cell != creature.home), "they strol
 - No two of them claim the same cell, and none enters a cell you say is taken.
 - With `flee` it bolts from the `Crowd::set_threat` cell when it is near.
 - Whoever `Crowd::set_presser` puts against its body throws it out, as a body is thrown out of a wall: away from the
-  presser and the harder the deeper it is in, then it slides on and settles back onto its cell (`offset`, `knock`). It
+  presser and the harder the deeper it is in, then it slides on, up to `drift` columns from its cell, and settles back onto it (`offset`, `knock`) once the presser is no longer beside it: it never settles back into a body, so it does not shake. It
   stops at water, walls and other levels, and does not give way by stepping.
 
 To move one without a crowd, use `step_creature`, or `plan_step` to ask where it could go.

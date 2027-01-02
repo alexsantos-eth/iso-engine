@@ -81,3 +81,47 @@ fn the_config_sets_how_hard_it_is_thrown() {
     };
     assert!(far(0.3) > far(0.08));
 }
+
+#[test]
+fn it_stays_put_while_the_body_is_beside_it_instead_of_shaking() {
+    let ground = ground_from(&["00000", "00000", "00000", "00000", "00000"]);
+    let mut crab = crab(2, 2);
+    let beside = presser(1.85, 2.0);
+    crab.presser = Some(beside);
+    let mut throws = 0;
+    let mut before = crab.offset;
+    for _ in 0..120 {
+        crab.shove = crab.body().pressed_by(&beside).then_some(beside);
+        step_creature(&mut crab, &ground, |_| false);
+        if crab.offset != before && crab.knock.x.hypot(crab.knock.y) == 0.0 {
+            throws += 1;
+        }
+        before = crab.offset;
+    }
+    let rest = crab.offset;
+    for _ in 0..30 {
+        crab.shove = crab.body().pressed_by(&beside).then_some(beside);
+        step_creature(&mut crab, &ground, |_| false);
+    }
+    assert_eq!(
+        crab.offset, rest,
+        "it does not creep back into the body ({throws})"
+    );
+}
+
+#[test]
+fn it_is_never_thrown_farther_than_the_drift() {
+    let ground = ground_from(&["000000", "000000", "000000", "000000", "000000"]);
+    let mut wander = Beast::Crab.wander();
+    wander.drift = 0.2;
+    let mut crab = crab(2, 2).with_wander(wander);
+    for _ in 0..40 {
+        crab.shove = Some(presser(crab.position().x - 0.1, 2.0));
+        step_creature(&mut crab, &ground, |_| false);
+    }
+    assert!(
+        crab.offset.x.hypot(crab.offset.y) <= 0.2 + 1e-9,
+        "{:?}",
+        crab.offset
+    );
+}

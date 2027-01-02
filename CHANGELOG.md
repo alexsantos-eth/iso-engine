@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.1
+
+- `creatures`: a creature thrown out of a body no longer shakes while the body stays beside it, and its throw is bounded by
+  `WanderConfig::drift`.
+
 ## 0.30.0
 
 - `creatures`: what presses on a creature (`Crowd::set_presser`) throws it out the way a wall throws an actor, with the
