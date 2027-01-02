@@ -277,7 +277,7 @@ if let Some((control, age_ms)) = coach.shown() {
 }
 ```
 
-See [`guide`](../crates/iso-engine/src/guide/mod.md), which also has a hand for who plays with their fingers.
+See [`guide`](../crates/iso-engine/src/guide/mod.md), which also has a cursor for who plays with their fingers.
 
 ## Give it its final look
 

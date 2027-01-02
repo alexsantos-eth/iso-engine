@@ -1,6 +1,6 @@
 # Guide on the screen
 
-Shows the player what to do over the game itself: a hand that touches where they have to, or the keys they have to press,
+Shows the player what to do over the game itself: a cursor that touches where they have to, or the keys they have to press,
 with a note and a mark that points at where to go. What to teach and when comes from `Coach` and `GuideProgress`, which
 the [guide of the core](https://github.com/alexsantos-eth/iso-engine/blob/main/crates/iso-engine-core/src/guide/mod.md)
 explains. They are here too.
@@ -76,7 +76,7 @@ and then they follow the player. Do not teach a gesture whose `has_keys` is fals
 
 ## Looks
 
-`GuideStyle` is plain. With art of your own, draw what `HandShow` and `KeysShow` say, which are only places and states.
+`GuideStyle` is plain: it shows each hand as a cursor, with its point where the finger touches. With art of your own, draw what `HandShow` and `KeysShow` say, which are only places and states.
 `HandSheet` is for a hand drawn as the cells of a sheet, and gives the cell, the place and the turn of each.
 
 ## A mark on the world

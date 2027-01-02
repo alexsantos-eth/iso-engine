@@ -780,8 +780,9 @@ Use: `KeysConfig { … }.show(gesture, age_ms, foot, label, is_down)`.
 
 | Field | Default | Meaning |
 | --- | ---: | --- |
-| `hand`, `edge`, `ring` | White, dark, white | The hand, the edge of everything and the ring where it lands |
-| `stick` | `StickStyle::DEFAULT` | The stick the hand takes |
+| `cursor_size` | 0.5 | Height of the cursor, as a share of the side of a hand |
+| `cursor`, `edge`, `ring` | White, dark, white | The cursor that shows where to touch, the edge of everything and the ring where it lands |
+| `stick` | `StickStyle::DEFAULT` | The stick the cursor takes |
 | `key`, `key_down` | Pale, golden | A key, and one that is down |
 | `ink`, `letters` | Dark, 22 | Colour and size of the words |
 | `note` | Pale | What is behind a note |

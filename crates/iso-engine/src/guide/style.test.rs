@@ -21,7 +21,7 @@ fn is_near(one: Color, other: Color) -> bool {
     !far(one.r, other.r) && !far(one.g, other.g) && !far(one.b, other.b)
 }
 
-async fn the_hand_touches_the_button_and_lifts() {
+async fn the_cursor_touches_the_button_and_lifts() {
     let stage = Stage {
         size: (screen_width(), screen_height()),
         finger: None,
@@ -32,10 +32,35 @@ async fn the_hand_touches_the_button_and_lifts() {
     };
     let (down, up) = (at(1000.0), at(2150.0));
     let tip = down.hands[0].at;
-    let [touches] = seen(|| STYLE.draw_hands(&down), [tip]).await;
-    assert!(is_near(touches, STYLE.hand), "{touches:?}");
-    let [lifted] = seen(|| STYLE.draw_hands(&up), [(tip.0 - 6.0, tip.1 - 6.0)]).await;
-    assert!(!is_near(lifted, STYLE.hand), "{lifted:?}");
+    let inside = [(tip.0 + 5.0, tip.1 + 20.0), (tip.0 - 6.0, tip.1 - 6.0)];
+    let [touches, before] = seen(|| STYLE.draw_hands(&down), inside).await;
+    assert!(is_near(touches, STYLE.cursor), "{touches:?}");
+    assert!(!is_near(before, STYLE.cursor), "{before:?}");
+    let [lifted] = seen(|| STYLE.draw_hands(&up), [inside[0]]).await;
+    assert!(!is_near(lifted, STYLE.cursor), "{lifted:?}");
+}
+
+async fn a_cursor_has_the_size_it_is_given() {
+    let hand = Hand {
+        at: (100.0, 100.0),
+        press: 1.0,
+        left: false,
+        above: false,
+    };
+    let show = HandShow {
+        hands: vec![hand],
+        side: 100.0,
+        alpha: 1.0,
+        ..HandShow::default()
+    };
+    let large = GuideStyle {
+        cursor_size: 1.0,
+        ..STYLE
+    };
+    let low = [(106.0, 155.0)];
+    let [small] = seen(|| STYLE.draw_hands(&show), low).await;
+    let [big] = seen(|| large.draw_hands(&show), low).await;
+    assert!(is_near(small, BLACK) && is_near(big, STYLE.cursor));
 }
 
 async fn a_hand_that_drags_brings_the_stick() {
@@ -108,7 +133,10 @@ fn the_guide_is_drawn() {
     GpuSuite::DEFAULT.run(
         "guide::style::tests::the_guide_is_drawn",
         &[
-            ("a hand", || check(the_hand_touches_the_button_and_lifts())),
+            ("a size", || check(a_cursor_has_the_size_it_is_given())),
+            ("a cursor", || {
+                check(the_cursor_touches_the_button_and_lifts())
+            }),
             ("a stick", || check(a_hand_that_drags_brings_the_stick())),
             ("a key", || check(a_key_turns_golden_while_it_is_down())),
             ("the mouse", || check(the_mouse_shows_what_is_in_use())),

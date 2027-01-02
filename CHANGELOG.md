@@ -5,8 +5,8 @@
 - `guide`: `Coach` teaches the controls of a game one at a time, each until the player has done it, and `Lessons` keeps in a
   save what they learnt. `GuideProgress` goes through the steps of a goal.
 - `guide`: a hand that shows where to touch (`HandConfig`, `Gesture`) and the keys to press (`KeysConfig`, `KeyGesture`), as
-  places and states that a game draws with its own art (`HandSheet`), or with the plain `GuideStyle`. `edge_point` keeps a
-  mark on the screen.
+  places and states that a game draws with its own art (`HandSheet`), or with the plain `GuideStyle`, which shows a cursor.
+  `edge_point` keeps a mark on the screen.
 - The `guide` example plays every gesture, and the `game` example teaches its keys.
 
 ## 0.22.0

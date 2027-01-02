@@ -3,16 +3,32 @@ use macroquad::prelude::*;
 use super::{Cap, Hand, HandShow, KeysShow, MouseFace};
 use crate::input::StickStyle;
 
+/// The corners of a cursor one unit high, from its point and down its left side.
+const CURSOR: [(f32, f32); 7] = [
+    (0.0, 0.0),
+    (0.0, 0.88),
+    (0.2, 0.69),
+    (0.33, 1.0),
+    (0.47, 0.94),
+    (0.34, 0.64),
+    (0.62, 0.62),
+];
+
+/// The triangles that fill it, by corner.
+const CURSOR_FACES: [[usize; 3]; 5] = [[0, 1, 2], [0, 2, 5], [0, 5, 6], [2, 3, 4], [2, 4, 5]];
+
 /// A plain look for the guide, for a game without art of its own for it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GuideStyle {
-    /// The hand.
-    pub hand: Color,
+    /// The cursor that shows where to touch.
+    pub cursor: Color,
+    /// Its height, as a share of the side of a hand.
+    pub cursor_size: f32,
     /// Its edge.
     pub edge: Color,
     /// The ring where a finger lands.
     pub ring: Color,
-    /// The stick the hand takes.
+    /// The stick the cursor takes.
     pub stick: StickStyle,
     /// A key.
     pub key: Color,
@@ -27,9 +43,10 @@ pub struct GuideStyle {
 }
 
 impl GuideStyle {
-    /// A white hand, and pale keys that turn golden.
+    /// A white cursor, and pale keys that turn golden.
     pub const DEFAULT: Self = Self {
-        hand: Color::from_rgba(250, 248, 242, 255),
+        cursor: Color::from_rgba(250, 248, 242, 255),
+        cursor_size: 0.5,
         edge: Color::from_rgba(44, 40, 52, 255),
         ring: Color::from_rgba(255, 255, 255, 230),
         stick: StickStyle::DEFAULT,
@@ -40,7 +57,7 @@ impl GuideStyle {
         note: Color::from_rgba(244, 238, 226, 236),
     };
 
-    /// Draws the hands, with the stick and the rings they leave.
+    /// Draws a cursor for each hand, with the stick and the rings they leave.
     pub fn draw_hands(&self, show: &HandShow) {
         if let Some(stick) = &show.stick {
             self.stick.draw(stick);
@@ -51,29 +68,24 @@ impl GuideStyle {
             draw_circle_lines(ring.at.0, ring.at.1, radius, 4.0, ink);
         }
         for hand in &show.hands {
-            self.draw_hand(hand, show.side, show.alpha);
+            self.draw_cursor(hand, show.side, show.alpha);
         }
     }
 
-    /// Draws one hand: a finger that points at where it touches, and the others closed.
-    fn draw_hand(&self, hand: &Hand, side: f32, alpha: f32) {
-        let across = if hand.left { -1.0 } else { 1.0 };
-        let down = if hand.above { -1.0 } else { 1.0 };
-        let way = vec2(0.55 * across, 0.84 * down);
-        let lift = (1.0 - hand.press) * 0.14 * side;
-        let tip = Vec2::from(hand.at) + way * lift;
-        let (knuckle, fist) = (tip + way * 0.42 * side, tip + way * 0.56 * side);
-        for (extra, ink) in [(3.0, self.edge), (0.0, self.hand)] {
-            let ink = faded(ink, alpha);
-            let thick = side * 0.085 + extra;
-            draw_circle(tip.x, tip.y, thick, ink);
-            draw_line(tip.x, tip.y, knuckle.x, knuckle.y, 2.0 * thick, ink);
-            draw_circle(fist.x, fist.y, side * 0.2 + extra, ink);
-            let aside = way.perp() * across * down * side;
-            for (along, out) in [(0.47, -0.13), (0.55, -0.2), (0.46, 0.17)] {
-                let knob = tip + way * along * side + aside * out;
-                draw_circle(knob.x, knob.y, side * 0.075 + extra, ink);
-            }
+    /// Draws the cursor of one hand, with its point where the finger touches. It shrinks as it presses.
+    fn draw_cursor(&self, hand: &Hand, side: f32, alpha: f32) {
+        let size = side * self.cursor_size * (1.0 - 0.14 * hand.press);
+        let lift = Vec2::splat((1.0 - hand.press) * 0.1 * side);
+        let corners = CURSOR.map(|at| Vec2::from(hand.at) + lift + Vec2::from(at) * size);
+        let edge = faded(self.edge, alpha);
+        for (at, from) in corners.iter().enumerate() {
+            let to = corners[(at + 1) % corners.len()];
+            draw_line(from.x, from.y, to.x, to.y, 6.0, edge);
+            draw_circle(from.x, from.y, 3.0, edge);
+        }
+        for [one, two, three] in CURSOR_FACES {
+            let ink = faded(self.cursor, alpha);
+            draw_triangle(corners[one], corners[two], corners[three], ink);
         }
     }
 

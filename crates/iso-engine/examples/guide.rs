@@ -1,4 +1,4 @@
-//! Every gesture of the guide: a hand for who plays with their fingers, and the keys for who plays with a keyboard.
+//! Every gesture of the guide: a cursor for who plays with their fingers, and the keys for who plays with a keyboard.
 //!
 //! Run it with `cargo run --example guide`. Each one plays for a while, and space goes on to the next. Press the keys on the
 //! screen to see them follow you. Set `ISO_ENGINE_SHOT=shot.png` to save a frame and quit.
