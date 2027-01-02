@@ -33,7 +33,7 @@ pub struct GhostStyle {
     pub taken_outline: Color,
     /// Pixels of that edge.
     pub outline_width: f32,
-    /// Cells towards the viewer it is drawn ahead of its own, so that the plants in front does not hide it.
+    /// Cells towards the viewer it is drawn ahead of its own, so that the plants in front do not hide it.
     pub ahead: f64,
 }
 
