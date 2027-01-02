@@ -187,6 +187,19 @@ walker.running = bindings.down(Do::Run) || asked.run;
 
 The [controls example](../crates/iso-engine/examples/controls.rs) also lets the player change the keys and look around.
 
+## Let them hear it
+
+Name your sounds with types of your own and give `Mixer` the file of each. Some play once, and the beds of the world
+repeat, as loud as they are close:
+
+```rust
+let mut mixer = Mixer::load(FILES, AudioConfig::DEFAULT).await;
+mixer.play(Shot::Jump);
+mixer.ease_bed(Bed::Waves, HearingConfig::DEFAULT.gain(columns_to_the_shore), elapsed_ms);
+```
+
+The [sounds example](../crates/iso-engine/examples/sounds.rs) makes its own sounds, so it needs no files.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the
@@ -208,4 +221,33 @@ rustup target add wasm32-unknown-unknown
 cargo build --release --target wasm32-unknown-unknown --example terrain
 ```
 
-Serve the `.wasm` with Macroquad's `mq_js_bundle.js`, as its documentation explains.
+Serve the `.wasm` from a page with Macroquad's
+[`mq_js_bundle.js`](https://github.com/not-fl3/macroquad/blob/master/js/mq_js_bundle.js) and the engine's
+[`iso-engine-audio.js`](../crates/iso-engine/web/iso-engine-audio.js):
+
+```html
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; }</style>
+<canvas id="glcanvas" tabindex="1"></canvas>
+<script src="iso-engine-audio.js"></script>
+<script src="mq_js_bundle.js"></script>
+<script>miniquad_add_plugin(isoEngineAudio);</script>
+<script>load("terrain.wasm");</script>
+```
+
+The order matters. The audio file has to be there before the bundle makes its sound.
+
+**Ask for a tap before you start.** Browsers, and Safari on iOS above all, keep a page silent until the player touches it.
+Show a "Tap to start" once the game has loaded:
+
+```rust
+ask_for_tap();
+while !tap_arrived() {
+    draw_text("Tap to start", 40.0, 40.0, 32.0, WHITE);
+    next_frame().await;
+}
+```
+
+On a computer, outside the browser, it goes straight on. The [audio guide](../crates/iso-engine/src/audio/mod.md#the-first-tap)
+says what Safari asks for and how the engine deals with it.

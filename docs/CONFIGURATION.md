@@ -652,6 +652,32 @@ Use: `PointerLook::with_config`.
 | `wheel` | 0.09 | How much closer a notch of the wheel brings it |
 | `wheel_hold_ms` | 350 | Milliseconds the zoom is held after the last notch |
 
+### Hearing — `sound::HearingConfig`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `near` | 1.5 | Columns within which a source is heard in full |
+| `far` | 12 | Columns from which it is not heard |
+
+### Calls now and then — `sound::RareCall`
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `gap_ms` | 120000 | Least milliseconds between two calls |
+| `per_minute` | 1 | Calls a minute to expect after that |
+
+### Sounds — `audio::AudioConfig`
+
+Use: `Mixer::load` or `Mixer::silent`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `volume` | 1 | Volume of everything; `Mixer::set_volume` changes it later |
+| `silence` | 0.005 | Level under which a bed stops |
+| `ease_half_life_ms` | 180 | Milliseconds a bed takes to cover half the way to another level |
+| `remembered` | 4096 | How many of the last sounds `Mixer::played` remembers |
+| `at_once` | `loading::DEFAULT_GROUP`, 24 | Files asked for at once |
+
 ### Performance log — `perf::PerfConfig`
 
 Use: `PerfLog::with_config`.

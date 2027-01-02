@@ -58,7 +58,7 @@ impl AlphaTexture {
     }
 }
 
-/// Makes a texture Macroquad has no safe function for. The only unsafe code of the engine.
+/// Makes a texture Macroquad has no safe function for. The only unsafe call of the engine.
 #[expect(
     unsafe_code,
     reason = "Macroquad only reaches its graphics context through an unsafe function"

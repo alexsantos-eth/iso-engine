@@ -12,6 +12,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `projection` | Ground to screen and back |
 | `camera` | Following, zooming, looking around and culling |
 | `touch` | A stick under the thumb, taps and gestures of two fingers |
+| `sound` | How loud things are from where you are, calls now and then, higher notes |
 | `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
 | `biomes` | Regions with a nature of their own |

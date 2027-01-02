@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.0
+
+- `audio`: `Mixer`, the sounds of a game under names of its own. Some play once, also at higher notes, one repeats and the
+  beds of the world play all at once, each at its own level. `SoundFiles` lists the files and `AudioConfig` has every
+  value.
+- `audio`: `ask_for_tap` and `tap_arrived`, the "Tap to start" browsers ask for, with `web/iso-engine-audio.js` for the page.
+  It wakes the sound with the first touch, also in Safari on iOS, with its silent switch on and after a call.
+- `sound`: `HearingConfig`, how loud a source is from a distance; `RareCall`, something that calls now and then; `Wav`,
+  sounds read, written and raised by semitones.
+- `loading`: `load_together` and `load_both`, files fetched at the same time.
+- The `sounds` example.
+
 ## 0.16.0
 
 - `input`: `Bindings`, the keys of the actions a game lists by implementing `Action`. The player can change them, and they
