@@ -138,6 +138,12 @@ scene.set_water(&water);
 draw_sorted(&mut atlas, Some(scene.material()), &mut queue);
 ```
 
+To see something in the water, queue its reflection too:
+
+```rust
+push_reflection(&ReflectionStyle::DEFAULT, water_at, (&sprite, Reflected::Standing), view, &mut queue);
+```
+
 The [lake example](../crates/iso-engine/examples/lake.rs) has water, foam, a wake and a sprite with normals.
 
 ## Give it shadows

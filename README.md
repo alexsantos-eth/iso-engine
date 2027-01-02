@@ -20,11 +20,13 @@ Move with WASD or the arrow keys, zoom with the wheel, press space for another w
 
 ![A forest where a tree turns see-through to show who is behind it](docs/images/forest-example.png)
 
-`cargo run --example forest` draws sprites from an atlas, with shadows and smoke. Trees let you see who is behind them.
+`cargo run --example forest` draws sprites from an atlas, with shadows and smoke. Trees sway, and let you see who is
+behind them.
 
 ![A toy boat on a lake with foam on its shores](docs/images/lake-example.png)
 
-`cargo run --example lake` paints water with a shader. Steer the boat to leave a wake.
+`cargo run --example lake` paints water with a shader. Steer the boat to leave a wake and see its
+reflection.
 
 ![Trees in the hills throwing long shadows on the ground and on each other](docs/images/shadows-example.png)
 

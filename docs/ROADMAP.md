@@ -20,7 +20,8 @@ A step is done when the code, its tests, its guide and its configuration are her
 
 Step 5 lands in parts: the last pass over the picture, lamps and the performance log came in 0.8; the atlas, its
 sprites and the drawing queue in 0.9; the scene shader, which also paints the water, in 0.10;
-the shadows of the world in 0.12 and the blocks of the ground in 0.13. Reflections and particles follow.
+the shadows of the world in 0.12 and the blocks of the ground in 0.13. Reflections and
+the wind came in 0.14. Particles follow.
 
 Step 3 comes before the renderer, which needs entities to be data. Until step 7, a game writes its
 own loop, as the terrain example does.

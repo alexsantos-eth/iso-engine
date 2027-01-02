@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0
+
+- `reflections`: `push_reflection`, what the water shows of a sprite, cut to each cell of water and blurred the deeper it
+  hangs. `ReflectionStyle` has its colour, its layer and its reach.
+- `wind`: `WindConfig`, one wind for what sways and for what floats, with its direction, its strength and its gusts.
+  `sway_phase` gives each thing its own start.
+- The boat of the `lake` example is reflected, and the trees of the `forest` example sway.
+
 ## 0.13.0
 
 - `blocks`: `collect_blocks`, the ground drawn with the artwork of an atlas. A `BlockSet` chooses each block: roads that

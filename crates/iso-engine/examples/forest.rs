@@ -1,11 +1,11 @@
-//! A forest of sprites: one atlas, draw order, shadows, smoke, and trees that turn see-through to show who is behind.
+//! A forest of sprites: one atlas, draw order, shadows, smoke, and trees that sway and turn see-through.
 //!
 //! Run it with `cargo run --example forest`. Move with WASD or the arrow keys. Set `ISO_ENGINE_SHOT=shot.png` to save
 //! the thirtieth frame and quit.
 
 use iso_engine::assets::{
     AssetEntry, AssetKind, AssetManifest, InkBox, MANIFEST_SCHEMA_VERSION, SpriteAnchor,
-    SpriteFrame, ink_layout,
+    SpriteFrame, SwayParams, ink_layout, sway_band,
 };
 use iso_engine::camera::CAMERA_FOLLOW_HALF_LIFE_MS;
 use iso_engine::macroquad::prelude as mq;
@@ -13,6 +13,7 @@ use iso_engine::prelude::*;
 use iso_engine::projection::voxel_faces;
 use iso_engine::scene_order::{Occludee, OcclusionFades, scene_key};
 use iso_engine::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteConfig, SpriteDraw, draw_sorted};
+use iso_engine::wind::{WindConfig, sway_phase};
 
 mod land;
 use land::{LIMITS, TILE, draw_column};
@@ -50,6 +51,12 @@ const WHITE: Artwork = art(
 );
 const TREE: Artwork = art("/tree.png", 16, (96, 160), [-0.6, -1.9, 1.2, 2.0]);
 const HERO: Artwork = art("/hero.png", 128, (40, 64), [-0.2, -0.6, 0.4, 0.64]);
+/// The crown of a tree, over the cut, leans up to 4 pixels for each point of wind.
+const SWAY: SwayParams = SwayParams {
+    cut: 0.62,
+    amplitude: 4.0,
+    period: 3_200.0,
+};
 const ATLAS: [Artwork; 3] = [WHITE, TREE, HERO];
 const ATLAS_SIZE: (u16, u16) = (176, 160);
 
@@ -188,10 +195,13 @@ async fn main() {
         y: 0.0,
         zoom: 1.4,
     };
+    let wind = WindConfig::DEFAULT;
+    let mut time_ms = 0.0;
     let mut frame = 0;
 
     loop {
         let elapsed_ms = f64::from(mq::get_frame_time()) * 1000.0;
+        time_ms += elapsed_ms;
         let held = |a, b| mq::is_key_down(a) || mq::is_key_down(b);
         let step = ScreenDirections {
             up: held(mq::KeyCode::W, mq::KeyCode::Up),
@@ -261,7 +271,14 @@ async fn main() {
                 .map_or(0.0, |mask| mask.share_over(body, layout, layout));
             let opacity = fades.opacity(&format!("{x},{y}"), seen.hidden_by(key, share)) as f32;
             queue.push(shadow(at, key, tile_width));
-            queue.push(SpriteDraw::whole(key, ATLAS_TEXTURE, frame, layout).see_through(opacity));
+            // The trunk stays still and the crown leans with the wind.
+            let phase = sway_phase(&format!("{x},{y}"));
+            let lean = wind.sway(&SWAY, phase, time_ms, wind.strength) * view.scale;
+            for (lean, top) in [(0.0, false), (lean, true)] {
+                let part = sway_band(layout, SWAY.cut, lean, top);
+                let tree = SpriteDraw::band(key, ATLAS_TEXTURE, frame, layout, part);
+                queue.push(tree.see_through(opacity));
+            }
         }
         let (at, key) = place(GridPoint { x: 2.0, y: -3.0 });
         queue.extend(smoke(at, key, view.scale));

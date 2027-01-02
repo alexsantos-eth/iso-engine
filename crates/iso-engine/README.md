@@ -24,6 +24,7 @@ On top of the logic, this crate has:
 | `sprites` | The atlas, and the queue that draws everything in order |
 | `blocks` | The ground: roads that join, stairs, edges that blend and water |
 | `scene` | The shader of the world: light on normal maps, shadows, water and clouds |
+| `reflections` | What the water shows of what stands over it |
 | `shadows` | The shadows of everything that stands or moves, by the sun and by fires |
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
