@@ -23,7 +23,7 @@ pub enum Exit {
 }
 
 impl Leaving {
-    /// Lets `elapsed_ms` go by for a player at `at`, who walks on their own if `steers`, off `size` cells from `cell`.
+    /// Lets `elapsed_ms` go by for a player at `at`, who walks on their own if `steers`, off what they build.
     pub fn advance(
         &mut self,
         config: &PlacingConfig,
