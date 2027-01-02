@@ -234,6 +234,19 @@ storage.write_json("place.json", &place)?;
 
 The [start example](../crates/iso-engine/examples/start.rs) has all of it.
 
+## What they carry, and where they are
+
+```rust
+let left_over = bag.add("wood", 5, &|item: &str| (item == "wood").then_some(50));
+let is_paid = bag.pay(&[ItemAmount::new("wood", 3)]);
+
+map.update(column_of(hero.point()), elapsed_ms, |cell| land.column_at(cell), colour_of_the_ground);
+MinimapStyle::DEFAULT.draw(&map, (90.0, 90.0), 150.0, |_| ORANGE);
+```
+
+See [`inventory`](../crates/iso-engine-core/src/inventory/mod.md) and
+[`minimap`](../crates/iso-engine/src/minimap/mod.md), which also has a compass.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

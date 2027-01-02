@@ -38,6 +38,16 @@ fn what_is_around_is_there_at_once() {
 }
 
 #[test]
+fn the_entities_around_a_place_are_those_of_its_chunks() {
+    let land = land();
+    let of_home = land.chunks().entities(HOME).unwrap();
+    assert!(land.entities_around(at(4, 4), 0).eq(of_home));
+    let more = land.entities_around(at(0, 0), 20).count();
+    assert!(more > of_home.len());
+    assert_eq!(land.entities_around(at(9000, 0), 5).count(), 0);
+}
+
+#[test]
 fn a_long_entity_is_found_on_each_of_its_cells() {
     let mut land = land();
     // Its anchor is in another chunk.

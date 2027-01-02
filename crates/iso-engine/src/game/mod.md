@@ -111,6 +111,7 @@ Ask for the first tap before `Engine::run`, or a browser stays silent: see [`aud
   [`device::Storage`](crate::device::Storage). `load` goes before `make_around`. The other chunks are made again, so a new
   version of your game that makes them another way changes them. A changed chunk takes some 100 kB, and a browser
   keeps about 5 MB.
+- `entities_around` lists what stands near a cell, for a map or to look for something.
 - `engine.cell_under` tells which cell the mouse is on, also on a hill.
 
 ```rust

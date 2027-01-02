@@ -1,8 +1,8 @@
 //! A small game from beginning to end: find ten mushrooms in the forest before the night comes.
 //!
 //! Run it with `cargo run --example game`. Walk with WASD or the arrow keys, run with shift, jump with space and zoom
-//! with the wheel. Escape closes it, and the forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to
-//! save a frame of the evening and quit.
+//! with the wheel. The map shows the lamps, and the compass the way back to where you began. Escape closes it, and the
+//! forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to save a frame of the evening and quit.
 
 use iso_engine::actors::BodyConfig;
 use iso_engine::audio::{ask_for_tap, tap_arrived};
@@ -10,14 +10,17 @@ use iso_engine::creatures::FleeConfig;
 use iso_engine::device::Storage;
 use iso_engine::game::Land;
 use iso_engine::grid::chunks_around;
+use iso_engine::inventory::{Carried, CarriedFormat, Inventory};
 use iso_engine::lighting::{PhaseLight, ShadowProjection};
 use iso_engine::macroquad::prelude as mq;
+use iso_engine::minimap::{Bearing, Minimap};
 use iso_engine::prelude::*;
 use iso_engine::presentation::PhaseGrade;
 use iso_engine::world::{PlacedAtOnce, SavedEntity, parse_world_save};
 use serde_json::json;
 
 mod art;
+mod hud;
 mod sounds;
 use sounds::{Found, Sounds, Waves};
 
@@ -25,7 +28,14 @@ const SEED: u64 = 5;
 const SAVE: &str = "save.json";
 /// Mushrooms to find, and minutes until the night.
 const GOAL: u32 = 10;
+/// What the bag holds: five mushrooms in each of its slots.
+const MUSHROOM: &str = "mushroom";
+const SLOTS: usize = 4;
 const MINUTES: f64 = 3.0;
+
+fn stacks(item: &str) -> Option<u32> {
+    (item == MUSHROOM).then_some(5)
+}
 
 /// The engine's own walker, which also climbs ledges.
 const HERO: WalkerConfig = WalkerConfig {
@@ -198,7 +208,10 @@ fn sky(of_day: f64) -> Sky {
 struct Hunt {
     hero: Walker,
     hens: Crowd<Hen>,
-    found: u32,
+    carried: Carried,
+    /// Where the game began, for the compass.
+    home: GridPoint,
+    map: Minimap,
     /// Share of the day that has gone by. At 1 it is night.
     of_day: f64,
     closed: bool,
@@ -218,6 +231,16 @@ impl Hunt {
         if let Some(saved) = &saved {
             engine.land.load(saved);
         }
+        let carried = saved
+            .as_ref()
+            .and_then(|saved| {
+                CarriedFormat::DEFAULT.read(&saved.systems, SLOTS, &stacks, |_| false)
+            })
+            .map(|restored| restored.carried)
+            .unwrap_or_else(|| Carried {
+                inventory: Inventory::new(SLOTS),
+                ..Carried::default()
+            });
         let saved = saved.map(|saved| saved.player);
         let number = |name: &str| saved.as_ref().and_then(|saved| saved[name].as_f64());
         let at = GridPoint {
@@ -233,7 +256,9 @@ impl Hunt {
         Self {
             hero: HERO.spawn(&engine.land, start),
             hens: Crowd::default(),
-            found: number("found").unwrap_or(0.0) as u32,
+            carried,
+            home: GridPoint { x: 0.0, y: 0.0 },
+            map: Minimap::default(),
             of_day: number("of_day").unwrap_or(if shot.is_some() { 0.7 } else { 0.0 }),
             closed: false,
             sounds,
@@ -249,17 +274,22 @@ impl Hunt {
             self.storage.remove(SAVE)
         } else {
             let player = json!({
-                "x": self.hero.x, "y": self.hero.y, "found": self.found, "of_day": self.of_day,
+                "x": self.hero.x, "y": self.hero.y, "of_day": self.of_day,
             });
-            self.storage.write_json(SAVE, &land.save(player, json!({})))
+            let systems = CarriedFormat::DEFAULT.write(json!({}), &self.carried);
+            self.storage.write_json(SAVE, &land.save(player, systems))
         };
         if let Err(error) = saved {
             mq::error!("{error}");
         }
     }
 
+    fn found(&self) -> u32 {
+        self.carried.inventory.count(MUSHROOM)
+    }
+
     fn is_won(&self) -> bool {
-        self.found >= GOAL
+        self.found() >= GOAL
     }
 
     fn cell(&self) -> WorldCoord {
@@ -301,8 +331,8 @@ impl Game for Hunt {
         let is_mushroom = |plant: &Plant| plant.kind == Kind::Mushroom;
         if engine.land.entity_at(cell).is_some_and(is_mushroom) {
             engine.land.take(cell);
-            self.found += 1;
-            self.sounds.play_raised(Found, self.found as i32, 1.0);
+            self.carried.inventory.add(MUSHROOM, 1, &stacks);
+            self.sounds.play_raised(Found, self.found() as i32, 1.0);
             // A page is closed without warning, so the end is no time to save.
             self.save(&mut engine.land);
         }
@@ -346,27 +376,35 @@ impl Game for Hunt {
         sky(self.of_day)
     }
 
-    fn interface(&mut self, _: &mut Engine<Forest>) {
+    fn interface(&mut self, engine: &mut Engine<Forest>) {
         let left = ((1.0 - self.of_day).max(0.0) * MINUTES * 60.0).ceil() as u32;
         let line = if self.is_won() {
             "You found them all! Press escape to go home.".to_owned()
         } else if left == 0 {
-            format!("Night fell, and you have {} of {GOAL}.", self.found)
+            format!("Night fell, and you have {} of {GOAL}.", self.found())
         } else {
             let (minutes, seconds) = (left / 60, left % 60);
             format!(
                 "Mushrooms: {} of {GOAL}    {minutes}:{seconds:02} until night",
-                self.found
+                self.found()
             )
         };
-        mq::draw_rectangle(
-            0.0,
-            0.0,
-            mq::screen_width(),
-            44.0,
-            mq::Color::new(0.0, 0.0, 0.0, 0.45),
-        );
-        mq::draw_text(&line, 16.0, 30.0, 28.0, mq::WHITE);
+        hud::line(&line);
+        hud::bag(&self.carried.inventory);
+
+        let (here, elapsed_ms) = (self.cell(), f64::from(mq::get_frame_time()) * 1000.0);
+        let land = &engine.land;
+        if self
+            .map
+            .update(here, elapsed_ms, |cell| land.column_at(cell), hud::colour)
+        {
+            let plants = land.entities_around(here, self.map.radius());
+            let lamps = plants.filter(|plant| plant.kind == Kind::Lamp);
+            self.map.set_marks(lamps.map(|lamp| (lamp.cell, ())));
+        }
+        let way = Bearing::between(self.hero.point(), self.home);
+        hud::map(&self.map, way.filter(|way| way.distance > 2.0));
+
         self.frames += 1;
         if self.frames == 120
             && let Some(path) = &self.shot

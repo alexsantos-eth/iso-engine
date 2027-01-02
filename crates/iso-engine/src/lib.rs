@@ -21,6 +21,8 @@ pub mod input;
 pub mod lights;
 #[doc = include_str!("loading/mod.md")]
 pub mod loading;
+#[doc = include_str!("minimap/mod.md")]
+pub mod minimap;
 #[doc = include_str!("particles/mod.md")]
 pub mod particles;
 #[doc = include_str!("prelude/mod.md")]

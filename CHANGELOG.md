@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0
+
+- `inventory`: `Inventory`, slots with a stack each, that take and give back everything or nothing; `Belt`, for the tools
+  that take no slot; `ItemAmount`, for prices and rewards, and `CarriedFormat`, which keeps it all in a save.
+- `minimap`: `Minimap`, the world around the player as a small round map with signs of your own, and `Bearing`, the way to
+  something far. `MinimapStyle` and `CompassStyle` draw both for a game without art for them.
+- `game`: `Land::entities_around`.
+- The `game` example has a map, a compass and a bag that is kept in its save.
+
 ## 0.20.0
 
 - `game`: the loop has lamps. An entity or an actor gives light with a `Shine`, things throw a shadow next to it at night,

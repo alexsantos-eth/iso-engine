@@ -22,8 +22,12 @@ pub mod footprint;
 pub mod grid;
 #[doc = include_str!("i18n/mod.md")]
 pub mod i18n;
+#[doc = include_str!("inventory/mod.md")]
+pub mod inventory;
 #[doc = include_str!("lighting/mod.md")]
 pub mod lighting;
+#[doc = include_str!("minimap/mod.md")]
+pub mod minimap;
 #[doc = include_str!("particles/mod.md")]
 pub mod particles;
 #[doc = include_str!("paths/mod.md")]
