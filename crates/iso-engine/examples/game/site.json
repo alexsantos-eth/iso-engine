@@ -1,0 +1,5 @@
+{
+  "title": "A day on the island",
+  "wasm": "../../../../target/wasm32-unknown-unknown/release/examples/game.wasm",
+  "manifest_path": "../../../../Cargo.toml"
+}

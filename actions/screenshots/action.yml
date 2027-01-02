@@ -1,0 +1,62 @@
+name: Screenshots of a pull request
+description: Plays scenes on a made-up screen and shows their pictures in a comment. The guide is docs/DEPLOYMENT.md.
+inputs:
+  scenes:
+    description: File with a scene per line, as pick-scenes leaves it
+    required: true
+  binary:
+    description: The game, built for Linux. It takes `--scene <file>`.
+    required: true
+  folder:
+    description: Where the game finds its files
+    default: .
+  timeout:
+    description: Seconds for each scene
+    default: "300"
+  screen:
+    description: Size of the made-up screen
+    default: 1600x1000
+  branch:
+    description: Branch where the pictures are kept
+    default: pr-screenshots
+  token:
+    description: What writes the comment. It needs `pull-requests` and `contents`, both to write.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Play the scenes 🎮
+      id: play
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/../../tools
+        SCENES: ${{ inputs.scenes }}
+        BINARY: ${{ inputs.binary }}
+        FOLDER: ${{ inputs.folder }}
+        TIMEOUT: ${{ inputs.timeout }}
+        SCREEN: ${{ inputs.screen }}
+        LIBGL_ALWAYS_SOFTWARE: "1"
+      run: |
+        python3 -m iso_ci play "$SCENES" --binary "$BINARY" --folder "$FOLDER" --timeout "$TIMEOUT" \
+          --screen "$SCREEN" --out "$RUNNER_TEMP/shots"
+    - name: Keep the pictures as an artifact 📦
+      if: always() && steps.play.outcome != 'skipped'
+      uses: actions/upload-artifact@v4
+      with:
+        name: pr-${{ github.event.pull_request.number }}-screenshots
+        path: ${{ runner.temp }}/shots
+        retention-days: 14
+        if-no-files-found: warn
+    - name: Show them in the pull request 💬
+      # From a fork there is no access to push or comment: the artifact is all it gets.
+      if: always() && steps.play.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/../../tools
+        GH_TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.branch }}
+        NUMBER: ${{ github.event.pull_request.number }}
+        SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        [ -f "$RUNNER_TEMP/shots/results.json" ] || exit 0
+        python3 -m iso_ci publish "$RUNNER_TEMP/shots" --branch "$BRANCH" --number "$NUMBER" --sha "$SHA"

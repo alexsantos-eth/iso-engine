@@ -96,7 +96,7 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked
 
   tools:
-    name: asset tools
+    name: python tools
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -117,10 +117,10 @@ jobs:
       - name: Render, pack and measure 🎨
         env:
           ISO_ASSETS_BLENDER_REQUIRED: "1"
-        run: python3 -m coverage run --source=tools/iso_assets -m unittest discover -s tools -t tools
+        run: python3 -m coverage run --source=tools/iso_assets,tools/iso_web,tools/iso_ci -m unittest discover -s tools -t tools
       - name: Coverage 📊
         run: |
-          { echo "### 🎨 Asset tools"; echo; python3 -m coverage report --format=markdown; } >>"$GITHUB_STEP_SUMMARY"
+          { echo "### 🎨 Tools"; echo; python3 -m coverage report --format=markdown; } >>"$GITHUB_STEP_SUMMARY"
           python3 -m coverage report --fail-under="$COVERAGE_MIN"
 
   docs:

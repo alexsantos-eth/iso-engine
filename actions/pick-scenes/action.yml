@@ -1,0 +1,32 @@
+name: Pick the scenes of a pull request
+description: Lists the scenes that show the code a pull request changes. The guide is docs/DEPLOYMENT.md.
+inputs:
+  map:
+    description: File that says which scenes go with which code
+    default: .github/pr-screenshots-map.txt
+  base:
+    description: Commit to compare with
+    default: ${{ github.event.pull_request.base.sha }}
+outputs:
+  count:
+    description: How many there are. With 0 there is no need to build the game.
+    value: ${{ steps.pick.outputs.count }}
+  list:
+    description: File with a scene per line
+    value: ${{ steps.pick.outputs.list }}
+runs:
+  using: composite
+  steps:
+    - name: Pick the scenes 🎬
+      id: pick
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/../../tools
+        SCENE_MAP: ${{ inputs.map }}
+        BASE: ${{ inputs.base }}
+      run: |
+        list="$RUNNER_TEMP/scenes.txt"
+        python3 -m iso_ci pick "$SCENE_MAP" --base "$BASE" >"$list"
+        count=$(grep -c . "$list" || true)
+        { echo "count=$count"; echo "list=$list"; } >>"$GITHUB_OUTPUT"
+        { echo "### 🎬 Scenes picked: $count"; sed 's/^/- /' "$list"; } >>"$GITHUB_STEP_SUMMARY"

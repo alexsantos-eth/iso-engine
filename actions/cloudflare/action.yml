@@ -1,0 +1,57 @@
+name: Publish on Cloudflare
+description: Publishes a site, or a preview of it with its address in the pull request. The guide is docs/DEPLOYMENT.md.
+inputs:
+  api-token:
+    description: Secret of Cloudflare. Without it nothing is published, and the action says so and passes.
+    default: ""
+  account-id:
+    description: Account of Cloudflare
+    default: ""
+  folder:
+    description: Where wrangler.jsonc is
+    default: .
+  wrangler:
+    description: Version of wrangler
+    default: "4"
+  token:
+    description: What writes the comment. It needs `pull-requests`, to write.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Publish the site 🌍
+      if: inputs.api-token != '' && inputs.account-id != '' && github.event_name != 'pull_request'
+      shell: bash
+      working-directory: ${{ inputs.folder }}
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+        WRANGLER: ${{ inputs.wrangler }}
+      run: npx --yes "wrangler@$WRANGLER" deploy
+    - name: Publish a preview 🚀
+      id: preview
+      if: inputs.api-token != '' && inputs.account-id != '' && github.event_name == 'pull_request'
+      shell: bash
+      working-directory: ${{ inputs.folder }}
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+        WRANGLER: ${{ inputs.wrangler }}
+        ALIAS: pr-${{ github.event.pull_request.number }}
+      run: npx --yes "wrangler@$WRANGLER" versions upload --preview-alias "$ALIAS" | tee "$RUNNER_TEMP/preview.log"
+    - name: Comment its address 💬
+      if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/../../tools
+        GH_TOKEN: ${{ inputs.token }}
+        NUMBER: ${{ github.event.pull_request.number }}
+        SHA: ${{ github.event.pull_request.head.sha }}
+        OUTCOME: ${{ steps.preview.outcome }}
+      run: |
+        case "$OUTCOME" in
+          success) state=() ;;
+          skipped) state=(--no-secrets) ;;
+          *) state=(--failed) ;;
+        esac
+        python3 -m iso_ci preview "$RUNNER_TEMP/preview.log" "${state[@]}" --number "$NUMBER" --sha "$SHA"
