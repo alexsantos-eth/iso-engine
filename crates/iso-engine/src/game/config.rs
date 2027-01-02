@@ -10,6 +10,7 @@ use iso_engine_core::wind::WindConfig;
 use iso_engine_core::world::StreamConfig;
 use macroquad::prelude::Color;
 
+use super::GhostStyle;
 use crate::blocks::BlockConfig;
 use crate::lights::LampConfig;
 use crate::presentation::{GradeConfig, GradeTransition};
@@ -154,6 +155,8 @@ pub struct EngineConfig {
     pub silhouettes: SilhouetteStyle,
     /// What turns see-through to let the player be seen.
     pub occlusion: OcclusionConfig,
+    /// How what is not there yet is shown.
+    pub ghosts: GhostStyle,
     /// The last pass over the picture.
     pub grade: GradeConfig,
     /// Seconds the light takes to change from one moment of the day to the next.
@@ -193,6 +196,7 @@ impl EngineConfig {
         shadows: BakedShadowConfig::DEFAULT,
         silhouettes: SilhouetteStyle::DEFAULT,
         occlusion: OcclusionConfig::DEFAULT,
+        ghosts: GhostStyle::DEFAULT,
         grade: GradeConfig::DEFAULT,
         grade_seconds: GradeTransition::SECONDS,
         depth_of_field: true,

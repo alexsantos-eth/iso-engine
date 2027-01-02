@@ -230,8 +230,15 @@ impl<W: Scenery> Engine<W> {
         self.follow(&actors, elapsed_ms);
         let mut queue = Vec::new();
         game.draw(self, &mut queue);
-        picture.draw(self, &actors, game.sky(), queue, seconds);
-        drop(actors);
+        let ghosts = game.ghosts();
+        picture.draw(self, (&actors, &ghosts), game.sky(), queue, seconds);
+        for ghost in &ghosts {
+            if let Some(ground) = self.land.column_at(ghost.cell) {
+                let (level, view) = (f64::from(ground.elevation), self.view());
+                self.config.ghosts.draw_outline(ghost, level, view);
+            }
+        }
+        drop((actors, ghosts));
         game.interface(self);
     }
 }

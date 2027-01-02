@@ -14,7 +14,7 @@ use macroquad::prelude::{clear_background, get_time, warn};
 use super::lit::{Lit, Moment};
 use super::mirrored::push_mirrored;
 use super::standing::{Piece, Standing};
-use super::{Actor, Artwork, Engine, EngineConfig, Land, Mirrored, Scenery, Sky};
+use super::{Actor, Artwork, Engine, EngineConfig, Ghost, Land, Mirrored, Scenery, Sky};
 use crate::blocks::{BlockLook, BlockWorld, collect_blocks_with};
 use crate::gpu::ShaderError;
 use crate::lights::GlowMaterial;
@@ -161,11 +161,11 @@ impl<L: BlockLook> Picture<L> {
         self.shadows.settled(&engine.land, &engine.shown())
     }
 
-    /// Draws a frame: the world of `engine`, its `actors` and what the game put in `queue`.
+    /// Draws a frame: the world of `engine`, its `actors`, its `ghosts` and what the game put in `queue`.
     pub(super) fn draw<W>(
         &mut self,
         engine: &mut Engine<W>,
-        actors: &[Actor<'_>],
+        (actors, ghosts): (&[Actor<'_>], &[Ghost<'_>]),
         sky: Sky,
         queue: Vec<SpriteDraw>,
         seconds: f32,
@@ -211,6 +211,15 @@ impl<L: BlockLook> Picture<L> {
         self.entities((land, &config), &shown, subject, frame, &mut queue);
         for placed in &placed {
             self.actor((land, &config), placed, sky, view, &mut queue);
+        }
+        for ghost in ghosts {
+            if let Some(ground) = land.column_at(ghost.cell) {
+                let ghost = (ghost, f64::from(ground.elevation));
+                let layer = config.layers.entities;
+                config
+                    .ghosts
+                    .push(&self.atlas, ghost, layer, view, &mut queue);
+            }
         }
 
         self.lit.take_glows(&mut queue);

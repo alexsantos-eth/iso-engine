@@ -247,6 +247,24 @@ MinimapStyle::DEFAULT.draw(&map, (90.0, 90.0), 150.0, |_| ORANGE);
 See [`inventory`](../crates/iso-engine-core/src/inventory/mod.md) and
 [`minimap`](../crates/iso-engine/src/minimap/mod.md), which also has a compass.
 
+## Let them build
+
+```rust
+let mut hut = Placing::new(&config, "hut", ((2, 2), false), hero.point(), has_room);
+
+// When they press the button that builds.
+hut.confirm(&config, hero.point(), climb);
+
+// Every frame. The player is walked off it, and then it goes up.
+match hut.follow(&config, player, elapsed_ms, has_room) {
+    PlacingStep::Walks(way) => hero.walk = way,
+    PlacingStep::Raises => raise(hut.plan, hut.cell),
+    PlacingStep::Waits | PlacingStep::Stuck => {}
+}
+```
+
+See [`building`](../crates/iso-engine-core/src/building/mod.md), and `Game::ghosts` to show what is in hand.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

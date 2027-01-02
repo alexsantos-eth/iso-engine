@@ -41,6 +41,7 @@ Use: `Engine::new(config, world)`. Most of its fields are the configuration of a
 | `shadows` | | `shadows::BakedShadowConfig`; its `grid` is always that of `land.stream` |
 | `silhouettes` | | `shadows::SilhouetteStyle` |
 | `occlusion` | | `scene_order::OcclusionConfig` |
+| `ghosts` | | `game::GhostStyle` |
 | `grade` | | `presentation::GradeConfig` |
 | `grade_seconds` | 0.6 | Seconds the light takes to change from one moment to the next |
 | `depth_of_field` | on | Whether what is far from the player is blurred |
@@ -711,6 +712,29 @@ Use: `PointerLook::with_config`.
 | `Inventory::new` | `DEFAULT_SLOTS`, 12 | Slots |
 | `StackLimits` | Yours | Units of each item that share a slot |
 | `CarriedFormat::part`, `version` | `inventory`, 1 | Where a save keeps what is carried |
+
+### Building — `building::PlacingConfig`
+
+Use: `Placing::new(&config, …)`, and the same one in `follow` and `confirm`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `body_radius` | The one of `BodyConfig` | Half the width of the player, who has to be off what goes up |
+| `holds` | 0.2 | Cells past the edge the player walks before what is in hand goes with them |
+| `climb_cost` | 2 | Cells of walking that a block up or down is worth when the way out is chosen |
+| `near_viewer` | 0.15 | How much a way out towards the viewer is preferred |
+| `leave_ms` | 2500 | Milliseconds the player has to get out |
+
+### What is about to be built — `game::GhostStyle`
+
+Use: `EngineConfig::ghosts`.
+
+| Field | Default | Meaning |
+| --- | ---: | --- |
+| `tint`, `taken_tint` | White and red, half transparent | The colour its artwork is multiplied by where it fits and where it does not |
+| `outline`, `taken_outline` | White and red | The edge of its cells |
+| `outline_width` | 2 | Pixels of that edge |
+| `ahead` | 0.45 | Cells towards the viewer it is drawn ahead, so that the grass in front does not hide it |
 
 ### Minimap — `minimap::MinimapConfig`
 

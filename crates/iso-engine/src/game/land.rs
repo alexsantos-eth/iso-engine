@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use iso_engine_core::actors::{Ground, Obstacle, column_of};
+use iso_engine_core::building::level_ground;
 use iso_engine_core::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_around};
 use iso_engine_core::projection::GridPoint;
 use iso_engine_core::sound::columns_between;
@@ -86,6 +87,13 @@ impl<W: Scenery> Land<W> {
             .into_iter()
             .filter_map(|chunk| self.chunks.entities(chunk));
         entities.flatten()
+    }
+
+    /// The level something on `cells` would stand at, if they are dry, on one level and free.
+    pub fn room_for(&self, cells: &[WorldCoord]) -> Option<i32> {
+        let level = level_ground(cells, |cell| self.column_at(cell))?;
+        let is_free = cells.iter().all(|&cell| self.entity_at(cell).is_none());
+        is_free.then_some(level)
     }
 
     /// The entities that may cover `cell`.

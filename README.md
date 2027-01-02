@@ -52,10 +52,11 @@ reflection.
 
 `cargo run --example start` loads behind a bar, speaks your language and opens where you left it.
 
-![A forest by the sea in the evening, lit by lamps, with a round map and a compass in a corner](docs/images/game-example.png)
+![A forest by the sea in the evening, lit by lamps, with a see-through one about to be built and a round map in a corner](docs/images/game-example.png)
 
 `cargo run --example game` is a small game from beginning to end: find ten mushrooms before the night comes. Lamps light the
 evening, the trees sway and you hear the sea as you come close. A map, a compass and a bag go with you.
+Fell trees with E and build lamps with B.
 
 ## Status
 
