@@ -6,7 +6,7 @@ use iso_engine_core::scene_order::{
 };
 
 /// A part of a drawing and the middle of the cell it stands on.
-type Piece = ((f64, f64), SpriteBand);
+pub(super) type Piece = ((f64, f64), SpriteBand);
 
 /// The drawing of something that stands on several cells, to be cut in one part per cell.
 pub(super) struct Standing<'a> {

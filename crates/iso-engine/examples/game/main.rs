@@ -2,9 +2,10 @@
 //!
 //! Run it with `cargo run --example game`. Walk with WASD or the arrow keys, run with shift, jump with space and zoom
 //! with the wheel. Escape closes it, and the forest is as you left it the next time. Set `ISO_ENGINE_SHOT=shot.png` to
-//! save a frame and quit.
+//! save a frame of the evening and quit.
 
 use iso_engine::actors::BodyConfig;
+use iso_engine::audio::{ask_for_tap, tap_arrived};
 use iso_engine::creatures::FleeConfig;
 use iso_engine::device::Storage;
 use iso_engine::game::Land;
@@ -17,6 +18,8 @@ use iso_engine::world::{PlacedAtOnce, SavedEntity, parse_world_save};
 use serde_json::json;
 
 mod art;
+mod sounds;
+use sounds::{Found, Sounds, Waves};
 
 const SEED: u64 = 5;
 const SAVE: &str = "save.json";
@@ -39,6 +42,7 @@ const HERO: WalkerConfig = WalkerConfig {
 enum Kind {
     Tree,
     Mushroom,
+    Lamp,
 }
 
 struct Plant {
@@ -66,6 +70,11 @@ impl WorldContent for Forest {
     fn place(&self, _: ChunkCoord, columns: Vec<TerrainColumn>) -> Self::Task {
         let plants = columns.iter().filter_map(|column| {
             let cell = column.coord;
+            if cell.x.rem_euclid(8) == 2 && cell.y.rem_euclid(7) == 5 {
+                let is_dry = column.surface != BasicMaterial::Water;
+                let kind = Kind::Lamp;
+                return is_dry.then_some(Plant { cell, kind });
+            }
             let kind = match (cell.x * 7 + cell.y * 13 + cell.x * cell.y).rem_euclid(43) {
                 0..3 => Kind::Tree,
                 3 if (cell.x + cell.y) % 3 == 0 => Kind::Mushroom,
@@ -93,6 +102,7 @@ impl WorldContent for Forest {
         let kind = match saved.blueprint_id.as_str() {
             "/tree.png" => Kind::Tree,
             "/mushroom.png" => Kind::Mushroom,
+            "/lamp.png" => Kind::Lamp,
             _ => return None,
         };
         let cell = WorldCoord {
@@ -108,14 +118,19 @@ impl Scenery for Forest {
         match plant.kind {
             Kind::Tree => "/tree.png",
             Kind::Mushroom => "/mushroom.png",
+            Kind::Lamp => "/lamp.png",
         }
     }
 
     fn obstacle(&self, plant: &Plant, _: WorldCoord) -> Option<Obstacle> {
-        (plant.kind == Kind::Tree).then_some(Obstacle {
+        (plant.kind != Kind::Mushroom).then_some(Obstacle {
             side: Some(0.3),
             ..Obstacle::WALL
         })
+    }
+
+    fn shine(&self, plant: &Plant) -> Option<Shine> {
+        (plant.kind == Kind::Lamp).then_some(Shine::FIRE.at_height(1.9).with_light(1.6))
     }
 }
 
@@ -156,7 +171,7 @@ const HENS: BirthRule = BirthRule {
 fn sky(of_day: f64) -> Sky {
     let (sun, stretch, tint, night) = match of_day {
         0.0..0.6 => ((0.97, -0.25), 0.8, mq::WHITE, 0.0),
-        0.6..1.0 => ((-0.9, 0.3), 1.6, mq::Color::new(1.0, 0.82, 0.66, 1.0), 0.0),
+        0.6..1.0 => ((-0.9, 0.3), 1.6, mq::Color::new(0.52, 0.5, 0.74, 1.0), 0.7),
         _ => ((-0.5, 0.8), 0.7, mq::Color::new(0.34, 0.44, 0.76, 1.0), 1.0),
     };
     Sky {
@@ -187,6 +202,7 @@ struct Hunt {
     /// Share of the day that has gone by. At 1 it is night.
     of_day: f64,
     closed: bool,
+    sounds: Sounds,
     storage: Storage,
     shot: Option<String>,
     frames: u32,
@@ -194,7 +210,8 @@ struct Hunt {
 
 impl Hunt {
     /// Goes on with the saved game, if there is one.
-    fn new(engine: &mut Engine<Forest>) -> Self {
+    fn new(engine: &mut Engine<Forest>, sounds: Sounds) -> Self {
+        let shot = std::env::var("ISO_ENGINE_SHOT").ok();
         let storage = Storage::new("saves/game-example");
         let saved: Option<serde_json::Value> = storage.read_json(SAVE);
         let saved = saved.and_then(|saved| parse_world_save(&saved).ok());
@@ -217,10 +234,11 @@ impl Hunt {
             hero: HERO.spawn(&engine.land, start),
             hens: Crowd::default(),
             found: number("found").unwrap_or(0.0) as u32,
-            of_day: number("of_day").unwrap_or(0.0),
+            of_day: number("of_day").unwrap_or(if shot.is_some() { 0.7 } else { 0.0 }),
             closed: false,
+            sounds,
             storage,
-            shot: std::env::var("ISO_ENGINE_SHOT").ok(),
+            shot,
             frames: 0,
         }
     }
@@ -253,7 +271,7 @@ impl Game for Hunt {
     type World = Forest;
     type Look = art::Ground;
 
-    fn input(&mut self, engine: &mut Engine<Forest>, _: f32) {
+    fn input(&mut self, engine: &mut Engine<Forest>, seconds: f32) {
         let held = |a, b| mq::is_key_down(a) || mq::is_key_down(b);
         self.hero.walk = ScreenDirections {
             up: held(mq::KeyCode::W, mq::KeyCode::Up),
@@ -270,6 +288,9 @@ impl Game for Hunt {
         let (_, wheel) = mq::mouse_wheel();
         engine.zoom_by(1.1_f64.powf(f64::from(wheel.clamp(-1.0, 1.0))));
         self.closed = mq::is_key_pressed(mq::KeyCode::Escape);
+        let waves = engine.loudness_of(|column| column.surface == BasicMaterial::Water);
+        self.sounds
+            .ease_bed(Waves, waves * 0.6, f64::from(seconds) * 1000.0);
         // The game waits when it is decided.
         engine.time.paused = self.is_won() || self.of_day >= 1.0;
     }
@@ -281,6 +302,7 @@ impl Game for Hunt {
         if engine.land.entity_at(cell).is_some_and(is_mushroom) {
             engine.land.take(cell);
             self.found += 1;
+            self.sounds.play_raised(Found, self.found as i32, 1.0);
             // A page is closed without warning, so the end is no time to save.
             self.save(&mut engine.land);
         }
@@ -300,6 +322,8 @@ impl Game for Hunt {
         let at = self.hero.render_position(alpha);
         let hero = Actor {
             climbing: self.hero.ledge_progress(alpha).is_some(),
+            // Whoever looks for something in the evening takes a light.
+            shine: (self.sky().night > 0.0).then_some(Shine::FIRE.with_light(1.6)),
             ..Actor::new(ActorArt::Sprite("/hero.png"), at).followed()
         };
         let hens = self.hens.iter().map(|hen| {
@@ -374,9 +398,23 @@ async fn main() {
         ..TerrainConfig::default()
     })
     .expect("a valid landscape");
-    let mut engine = Engine::new(EngineConfig::DEFAULT, Forest(land)).expect("valid steps");
+    let mut config = EngineConfig::DEFAULT;
+    config.lamps.max = 24;
+    let mut engine = Engine::new(config, Forest(land)).expect("valid steps");
 
-    let hunt = Hunt::new(&mut engine);
+    let sounds = if std::env::var_os("ISO_ENGINE_SHOT").is_some() {
+        sounds::silence()
+    } else {
+        let sounds = sounds::load(GOAL).await;
+        // A browser is silent until the player taps.
+        ask_for_tap();
+        while !tap_arrived() {
+            mq::draw_text("Tap to start", 40.0, 60.0, 40.0, mq::WHITE);
+            mq::next_frame().await;
+        }
+        sounds
+    };
+    let hunt = Hunt::new(&mut engine, sounds);
     let (mut engine, hunt) = engine.run(art::artwork(), hunt).await;
     hunt.save(&mut engine.land);
 }

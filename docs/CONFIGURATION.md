@@ -31,9 +31,13 @@ Use: `Engine::new(config, world)`. Most of its fields are the configuration of a
 | `time` | 50 ms steps | `simulation::StepperOptions` |
 | `camera`, `land`, `layers` | | The next three tables |
 | `blocks` | | `blocks::BlockConfig` |
-| `scene` | | `scene::SceneConfig` |
+| `scene` | | `scene::SceneConfig`; its `lights` are always those of `grade` |
 | `water_level` | −1 | Level of the water, in blocks |
 | `wake` | | `water::WakeConfig` |
+| `reflections` | | `reflections::ReflectionStyle` |
+| `wind` | | `wind::WindConfig` |
+| `lamps` | | `lights::LampConfig` |
+| `hearing` | | `sound::HearingConfig` |
 | `shadows` | | `shadows::BakedShadowConfig`; its `grid` is always that of `land.stream` |
 | `silhouettes` | | `shadows::SilhouetteStyle` |
 | `occlusion` | | `scene_order::OcclusionConfig` |

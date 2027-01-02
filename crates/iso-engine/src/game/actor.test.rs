@@ -21,6 +21,8 @@ fn an_actor_is_one_more_until_the_camera_follows_it() {
         }
     );
     assert_eq!(actor.feet(), 1.5);
+    assert!(actor.mirrored && actor.shine.is_none());
+    assert_eq!(actor.shining(Shine::FIRE).shine, Some(Shine::FIRE));
 }
 
 async fn artwork_is_found_by_its_name() {

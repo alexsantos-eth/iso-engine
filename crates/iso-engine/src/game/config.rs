@@ -4,12 +4,16 @@ use iso_engine_core::camera::{
 use iso_engine_core::projection::ProjectionConfig;
 use iso_engine_core::scene_order::OcclusionConfig;
 use iso_engine_core::simulation::{DEFAULT_MAX_FRAME_MS, STEP_MS, StepperOptions};
+use iso_engine_core::sound::HearingConfig;
 use iso_engine_core::water::{ShoreConfig, WakeConfig};
+use iso_engine_core::wind::WindConfig;
 use iso_engine_core::world::StreamConfig;
 use macroquad::prelude::Color;
 
 use crate::blocks::BlockConfig;
+use crate::lights::LampConfig;
 use crate::presentation::{GradeConfig, GradeTransition};
+use crate::reflections::ReflectionStyle;
 use crate::scene::SceneConfig;
 use crate::shadows::{BakedShadowConfig, SilhouetteStyle};
 
@@ -136,6 +140,14 @@ pub struct EngineConfig {
     pub water_level: f64,
     /// What stirs the water.
     pub wake: WakeConfig,
+    /// What the water shows of what is by it.
+    pub reflections: ReflectionStyle,
+    /// The wind, which sways the artwork that says how in the manifest.
+    pub wind: WindConfig,
+    /// How the lights of entities and actors shine.
+    pub lamps: LampConfig,
+    /// How far things are heard.
+    pub hearing: HearingConfig,
     /// The shadows of the ground and of entities.
     pub shadows: BakedShadowConfig,
     /// The shadows of actors.
@@ -174,6 +186,10 @@ impl EngineConfig {
         scene: SceneConfig::DEFAULT,
         water_level: -1.0,
         wake: WakeConfig::DEFAULT,
+        reflections: ReflectionStyle::DEFAULT,
+        wind: WindConfig::DEFAULT,
+        lamps: LampConfig::DEFAULT,
+        hearing: HearingConfig::DEFAULT,
         shadows: BakedShadowConfig::DEFAULT,
         silhouettes: SilhouetteStyle::DEFAULT,
         occlusion: OcclusionConfig::DEFAULT,

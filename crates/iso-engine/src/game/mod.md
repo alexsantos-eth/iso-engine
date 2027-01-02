@@ -1,7 +1,7 @@
 # Game
 
 The loop of a game. You say what the world is made of and what happens in a step; the engine makes the world around the
-player, moves the camera, keeps the time and draws all of it, with its shadows, its light and its water.
+player, moves the camera, keeps the time and draws all of it, with its shadows, its lamps, its wind and its water.
 
 ```rust,no_run
 use iso_engine::blocks::BlockSet;
@@ -53,7 +53,7 @@ on from here to a whole game: things to find, animals, a day that ends and a sav
 | Type | What it says |
 | --- | --- |
 | `WorldContent` | The ground and where things stand; see [`world`](crate::world). A `TerrainGenerator` is enough to start |
-| `Scenery` | The artwork of each entity, the cells it stands on, what it blocks and whether it lets the player be seen |
+| `Scenery` | The artwork of each entity, its cells, what it blocks, the light it gives and what the water shows of it |
 | `Artwork` | The atlas and how the blocks of the ground look, such as a [`BlockSet`](crate::blocks::BlockSet) |
 | `Game` | What happens. Only `step` and `actors` are required |
 | `Sky` | The light of the moment. When it changes, the picture fades to the new one |
@@ -69,6 +69,37 @@ An entity of several cells has to answer for all of them in `WorldEntity::covers
 5. `Game::draw`: queue what the engine does not know of, such as [`particles`](crate::particles). `engine.view()` says
    where things are. There, cells are counted from their corner, so add a half to the position of an actor.
 6. The picture, and over it `Game::interface`, in pixels of the screen.
+
+## Light, water and wind
+
+- **Lamps.** Give an entity a `Shine` in `Scenery::shine`, or an actor one with `Actor::shining`. The night makes them
+  stronger: that is `Sky::night` and a darker tint in `Sky::grade`. What has a solid shape in `Artwork::with_volumes` throws
+  a shadow next to them. The nearest `lamps.max` to the middle of the screen count.
+- **Light of your own.** A glow queued in `Game::draw`, such as a spark or the light of a window, is drawn apart and hidden
+  by what stands in front of it.
+- **Reflections.** The water shows who moves and what stands on one cell. Something wider needs artwork drawn for the
+  water: name it with `Mirrored::Artwork`.
+- **Wind.** It sways the artwork that has a `sway` in the manifest. `Scenery::wind_at` says where it blows less.
+
+## Sound
+
+The engine knows where the player is, so it can tell how loud something is. The [`Mixer`](crate::audio::Mixer) is yours:
+
+```rust,no_run
+use iso_engine::audio::Mixer;
+use iso_engine::prelude::*;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct Waves;
+
+fn listen(engine: &Engine<TerrainGenerator>, mixer: &mut Mixer<&str, (), Waves>, elapsed_ms: f64) {
+    let waves = engine.loudness_of(|column| column.surface == BasicMaterial::Water);
+    mixer.ease_bed(Waves, waves, elapsed_ms);
+    mixer.play_at("bell", engine.loudness(GridPoint { x: 4.0, y: 2.0 }));
+}
+```
+
+Ask for the first tap before `Engine::run`, or a browser stays silent: see [`audio`](crate::audio#the-first-tap).
 
 ## The world in play
 
@@ -116,5 +147,5 @@ config.depth_of_field = false;
 
 ## What it does not do yet
 
-Lamps, reflections, wind and sound are not part of the loop: queue them in `Game::draw`, or write a loop of your own with
-the other modules. A device that cannot load a shader plays without what that shader draws, and a warning says so.
+The light of a window does not shape what it falls on, clouds and haze are not part of the loop, and neither is a screen effect of
+your own. For those, write a loop with the other modules. A device that cannot load a shader plays without what that shader draws, and a warning says so.

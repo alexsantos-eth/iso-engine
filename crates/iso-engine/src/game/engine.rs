@@ -6,6 +6,7 @@ use iso_engine_core::camera::{
 use iso_engine_core::grid::{ChunkCoord, WorldCoord};
 use iso_engine_core::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso_engine_core::simulation::{FixedStepper, InvalidStepperOptions};
+use iso_engine_core::terrain::TerrainColumn;
 use macroquad::prelude::{get_frame_time, next_frame, screen_height, screen_width};
 
 use super::picture::Picture;
@@ -22,6 +23,8 @@ pub struct Engine<W: Scenery> {
     config: EngineConfig,
     focus: Option<CameraFocus>,
     screen: ScreenSize,
+    listener: GridPoint,
+    clock_ms: f64,
 }
 
 impl<W: Scenery> Engine<W> {
@@ -29,6 +32,7 @@ impl<W: Scenery> Engine<W> {
     pub fn new(config: EngineConfig, content: W) -> Result<Self, InvalidStepperOptions> {
         let mut config = config;
         config.shadows.grid = config.land.stream.grid;
+        config.scene.lights = config.grade.lights;
         Ok(Self {
             land: Land::new(content, config.land),
             camera: Camera {
@@ -43,6 +47,8 @@ impl<W: Scenery> Engine<W> {
                 width: 1.0,
                 height: 1.0,
             },
+            listener: GridPoint { x: 0.0, y: 0.0 },
+            clock_ms: 0.0,
         })
     }
 
@@ -54,6 +60,28 @@ impl<W: Scenery> Engine<W> {
     /// The size of the screen in this frame, in pixels.
     pub const fn screen(&self) -> ScreenSize {
         self.screen
+    }
+
+    /// Milliseconds on the screen since it started, for what is seen and not played, such as the wind.
+    pub const fn clock_ms(&self) -> f64 {
+        self.clock_ms
+    }
+
+    /// Where the world is heard from: who the camera follows, or the middle of the screen.
+    pub const fn listener(&self) -> GridPoint {
+        self.listener
+    }
+
+    /// How loud something at `at` is heard, from 0 to 1: the level of its sound in a mixer.
+    pub fn loudness(&self, at: GridPoint) -> f64 {
+        self.config.hearing.gain_between(at, self.listener)
+    }
+
+    /// How loud the nearest column that `sounds` is heard, such as the water of a shore.
+    pub fn loudness_of(&self, sounds: impl Fn(TerrainColumn<W::Material>) -> bool) -> f64 {
+        let hearing = self.config.hearing;
+        let nearest = self.land.nearest(self.listener, hearing.far, sounds);
+        nearest.map_or(0.0, |away| hearing.gain(away))
     }
 
     /// Brings the camera closer, or farther if `factor` is under 1.
@@ -112,6 +140,11 @@ impl<W: Scenery> Engine<W> {
 
     /// The chunks on screen that can be drawn, the nearest first.
     pub(super) fn shown(&self) -> Vec<ChunkCoord> {
+        self.shown_within(0.0)
+    }
+
+    /// The same, with a screen that is `margin` times its size larger on each side.
+    pub(super) fn shown_within(&self, margin: f64) -> Vec<ChunkCoord> {
         let camera = self.config.camera;
         let config = ChunkViewConfig {
             rise: camera.rise,
@@ -119,18 +152,25 @@ impl<W: Scenery> Engine<W> {
             grid: self.land.chunks().grid(),
         };
         let tile = self.config.tile;
-        let mut shown = visible_chunks_with(&config, self.camera, self.screen, tile, 0.0);
+        let mut shown = visible_chunks_with(&config, self.camera, self.screen, tile, margin);
         shown.retain(|&chunk| self.land.chunks().terrain().is_visible(chunk));
         shown
+    }
+
+    /// The chunks whose lights may reach the screen.
+    pub(super) fn lit_chunks(&self) -> Vec<ChunkCoord> {
+        let reach = self.config.lamps.margin * self.view().tile_width;
+        self.shown_within(reach / self.screen.width.min(self.screen.height).max(1.0))
     }
 
     /// Takes the camera after the actor it follows, if there is one, and the world after the camera.
     fn follow(&mut self, actors: &[Actor<'_>], elapsed_ms: f64) {
         let Some(actor) = actors.iter().find(|actor| actor.followed) else {
-            self.land.follow(column_of(GridPoint {
+            self.listener = GridPoint {
                 x: self.camera.x,
                 y: self.camera.y,
-            }));
+            };
+            self.land.follow(column_of(self.listener));
             return;
         };
         let config = self.config.camera;
@@ -151,7 +191,8 @@ impl<W: Scenery> Engine<W> {
             }
         };
         self.focus = Some(focus);
-        self.land.follow(column_of(GridPoint { x: at.x, y: at.y }));
+        self.listener = GridPoint { x: at.x, y: at.y };
+        self.land.follow(column_of(self.listener));
     }
 
     /// Plays `game` until it is over, and gives it back.
@@ -180,6 +221,7 @@ impl<W: Scenery> Engine<W> {
             height: f64::from(screen_height()),
         };
         let elapsed_ms = f64::from(seconds) * 1000.0;
+        self.clock_ms += elapsed_ms;
         game.input(self, seconds);
         for _ in 0..self.time.consume_frame(elapsed_ms) {
             game.step(self);

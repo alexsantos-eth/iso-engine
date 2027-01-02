@@ -1,6 +1,6 @@
 use iso_engine_core::actors::RenderPosition;
 use iso_engine_core::terrain::BasicMaterial;
-use macroquad::prelude::{Color, get_screen_data, next_frame, screen_height, screen_width};
+use macroquad::prelude::{Color, RED, get_screen_data, next_frame, screen_height, screen_width};
 
 use super::super::artwork::tests::artwork;
 use super::super::play::tests::Stroll;
@@ -9,6 +9,8 @@ use super::super::{ActorArt, Game, LandConfig};
 use super::*;
 use crate::blocks::BlockSet;
 use crate::gpu::{GpuSuite, check};
+use crate::particles::push_glow;
+use crate::sprites::GlowQuad;
 
 /// A picture is never freed: Macroquad draws late, and its materials must outlive the frame.
 type Shown = &'static mut Picture<BlockSet<BasicMaterial>>;
@@ -18,6 +20,8 @@ struct Still {
     at: RenderPosition,
     sky: Sky,
     frames: u32,
+    /// Where a light floats, in pixels of the screen.
+    light: Option<(f64, f64)>,
 }
 
 impl Game for Still {
@@ -35,6 +39,18 @@ impl Game for Still {
 
     fn sky(&self) -> Sky {
         self.sky
+    }
+
+    fn draw(&self, _: &Engine<Meadow>, queue: &mut Vec<SpriteDraw>) {
+        let Some((x, y)) = self.light else { return };
+        let corners = [(-9.0, -9.0), (9.0, -9.0), (9.0, 9.0), (-9.0, 9.0)];
+        let quad = GlowQuad {
+            corners: corners.map(|(dx, dy)| (x + dx, y + dy)),
+            alphas: [1.0; 4],
+        };
+        // Nearer than anything else.
+        let key = scene_key(-20.0, -20.0, 0.0, 3, 32.0);
+        push_glow(key, vec![quad], RED, queue);
     }
 
     fn interface(&mut self, _: &mut Engine<Meadow>) {
@@ -56,6 +72,7 @@ fn still(x: f64, y: f64, elevation: f64) -> Still {
         },
         sky: Sky::DEFAULT,
         frames: 0,
+        light: None,
     }
 }
 
@@ -154,6 +171,36 @@ async fn the_night_is_darker() {
     assert!(night.g < day.g * 0.7, "{day:?} {night:?}");
 }
 
+async fn a_lamp_lights_the_ground_at_night() {
+    let mut game = still(0.0, 0.0, 0.0);
+    game.sky.grade.tint = Color::new(0.3, 0.3, 0.6, 1.0);
+    game.sky.night = 1.0;
+    let (mut engine, picture) = start(PLAIN, &game);
+    let grass = [(-60.0, 10.0)];
+    let dark = seen(&mut engine, picture, &mut game, &grass).await[0];
+    engine.land.put(bench(-3, 1));
+    let lit = seen(&mut engine, picture, &mut game, &grass).await[0];
+    assert!(lit.g > dark.g + 0.05, "{dark:?} {lit:?}");
+}
+
+async fn light_is_drawn_apart() {
+    for depth_of_field in [true, false] {
+        let config = EngineConfig {
+            depth_of_field,
+            ..PLAIN
+        };
+        let mut game = still(0.0, 0.0, 0.0);
+        let (mut engine, picture) = start(config, &game);
+        let place = [(-60.0, 10.0)];
+        let without = seen(&mut engine, picture, &mut game, &place).await[0];
+        let middle = (screen_width() / 2.0, screen_height() / 2.0);
+        game.light = Some((f64::from(middle.0 - 60.0), f64::from(middle.1 + 10.0)));
+        game.frames = 0;
+        let with = seen(&mut engine, picture, &mut game, &place).await[0];
+        assert!(with.r > without.r + 0.3, "{without:?} {with:?}");
+    }
+}
+
 async fn who_walks_in_the_water_stirs_it() {
     let mut game = still(0.0, 8.0, -1.0);
     let (mut engine, picture) = start(EngineConfig::DEFAULT, &game);
@@ -183,6 +230,23 @@ async fn time_goes_by_in_steps() {
 }
 
 #[test]
+fn what_sways_is_cut_where_it_bends() {
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 20.0,
+    };
+    let whole = iso_engine_core::assets::sway_band(layout, 0.999, 0.0, true).expect("a band");
+    let parts = swayed(vec![((0.5, 0.5), whole)], layout, 0.5, 3.0);
+    assert_eq!(parts.len(), 2);
+    let right = |part: &Piece| part.1.corners().iter().map(|at| at.0).fold(0.0, f64::max);
+    assert_eq!((right(&parts[0]), right(&parts[1])), (10.0, 13.0));
+    let stiff = swayed(vec![((0.5, 0.5), whole)], layout, 1.0, 3.0);
+    assert_eq!(stiff.len(), 1, "it has no bend");
+}
+
+#[test]
 fn what_fails_to_load_is_left_out() {
     assert_eq!(or_without(Ok(3), "nothing"), Some(3));
 }
@@ -198,6 +262,8 @@ fn a_game_is_drawn() {
             }),
             ("a bench", || check(a_bench_is_before_and_behind())),
             ("the night", || check(the_night_is_darker())),
+            ("a lamp", || check(a_lamp_lights_the_ground_at_night())),
+            ("light", || check(light_is_drawn_apart())),
             ("the water", || check(who_walks_in_the_water_stirs_it())),
             ("the loop", || check(a_game_is_played_until_it_is_over())),
             ("steps", || check(time_goes_by_in_steps())),

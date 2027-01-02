@@ -2,6 +2,7 @@ use iso_engine_core::actors::RenderPosition;
 use iso_engine_core::assets::{InkBox, SpriteFrame};
 use macroquad::prelude::{Color, WHITE};
 
+use super::Shine;
 use crate::sprites::SpriteAtlas;
 
 /// The artwork of an actor.
@@ -35,6 +36,10 @@ pub struct Actor<'a> {
     pub climbing: bool,
     /// Whether it throws a shadow.
     pub shadow: bool,
+    /// Whether the water shows it.
+    pub mirrored: bool,
+    /// The light it carries, if any.
+    pub shine: Option<Shine>,
 }
 
 /// An actor's artwork found in an atlas: its texture, its frame there and where it stands on a tile.
@@ -50,6 +55,8 @@ impl<'a> Actor<'a> {
             followed: false,
             climbing: false,
             shadow: true,
+            mirrored: true,
+            shine: None,
         }
     }
 
@@ -57,6 +64,14 @@ impl<'a> Actor<'a> {
     pub const fn followed(self) -> Self {
         Self {
             followed: true,
+            ..self
+        }
+    }
+
+    /// The same one, carrying a light.
+    pub const fn shining(self, shine: Shine) -> Self {
+        Self {
+            shine: Some(shine),
             ..self
         }
     }

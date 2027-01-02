@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
 use iso_engine_core::assets::{
-    ATLAS_PAGE_ROWS, AssetEntry, AssetManifest, InkBox, SpriteFrame, SpriteLayout, artwork_key,
-    ink_layout,
+    ATLAS_PAGE_ROWS, AssetEntry, AssetManifest, InkBox, SpriteFrame, SpriteLayout, SwayParams,
+    artwork_key, ink_layout,
 };
 use iso_engine_core::projection::ScreenPoint;
 use iso_engine_core::scene_order::CoverMask;
@@ -70,6 +70,8 @@ pub struct SpriteAsset {
     pub ink: Option<InkBox>,
     /// Which of the atlas's textures the frame is cut from.
     pub texture: usize,
+    /// How the wind sways it, when it does.
+    pub sway: Option<SwayParams>,
 }
 
 /// A sheet of poses: one texture, one row per facing and one column per pose.
@@ -224,6 +226,7 @@ impl SpriteAtlas {
                     frame,
                     ink: entry.ink,
                     texture,
+                    sway: entry.sway,
                 },
             );
         }

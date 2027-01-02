@@ -1,7 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
-use iso_engine_core::actors::{Ground, Obstacle};
+use iso_engine_core::actors::{Ground, Obstacle, column_of};
 use iso_engine_core::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_around};
+use iso_engine_core::projection::GridPoint;
+use iso_engine_core::sound::columns_between;
 use iso_engine_core::terrain::{Material, MaterialKind, TerrainColumn};
 use iso_engine_core::water::{ShoreField, WaterCell};
 use iso_engine_core::world::{
@@ -16,13 +18,20 @@ use crate::shadows::{ShadowWorld, StandingSprite};
 /// What the shore of a chunk was measured from: which chunks around it were there, and which were filled.
 type ShoreState = u32;
 
+/// How far from dry land the water of a chunk is.
+struct Shore {
+    measured_from: ShoreState,
+    field: ShoreField,
+    wet: bool,
+}
+
 /// The world of a game: made around the player, remembered when they leave and drawn by the engine.
 pub struct Land<W: Scenery> {
     config: LandConfig,
     chunks: ChunkManager<W>,
     archive: ChunkArchive<W::Material>,
     touched: HashSet<ChunkCoord>,
-    shores: HashMap<ChunkCoord, (ShoreState, ShoreField)>,
+    shores: HashMap<ChunkCoord, Shore>,
     changed: Vec<WorldRect>,
 }
 
@@ -203,7 +212,7 @@ impl<W: Scenery> Land<W> {
             if self
                 .shores
                 .get(&chunk)
-                .is_some_and(|(was, _)| *was == state)
+                .is_some_and(|shore| shore.measured_from == state)
             {
                 continue;
             }
@@ -216,7 +225,13 @@ impl<W: Scenery> Land<W> {
                 (rect.max_x + reach, rect.max_y + reach),
                 open,
             );
-            self.shores.insert(chunk, (state, field));
+            let columns = self.chunks.terrain().chunk(chunk).unwrap_or_default();
+            let shore = Shore {
+                measured_from: state,
+                field,
+                wet: columns.iter().copied().any(is_liquid),
+            };
+            self.shores.insert(chunk, shore);
         }
     }
 
@@ -235,16 +250,65 @@ impl<W: Scenery> Land<W> {
         })
     }
 
+    /// Columns from `from` to the middle of the nearest one that `is`, no more than `reach` away.
+    pub fn nearest(
+        &self,
+        from: GridPoint,
+        reach: f64,
+        is: impl Fn(TerrainColumn<W::Material>) -> bool,
+    ) -> Option<f64> {
+        let home = column_of(from);
+        let mut best = f64::INFINITY;
+        for ring in 0..=reach.ceil() as i32 {
+            // What is on a ring is at least this far, wherever in its column `from` is.
+            if f64::from(ring) - 0.5 > best {
+                break;
+            }
+            for cell in ring_around(home, ring) {
+                if self.column_at(cell).is_some_and(&is) {
+                    let (x, y) = (f64::from(cell.x), f64::from(cell.y));
+                    best = best.min(columns_between(from, GridPoint { x, y }));
+                }
+            }
+        }
+        (best <= reach).then_some(best)
+    }
+
+    /// Whether anything standing in `chunk` may have water by it.
+    pub(super) fn is_by_water(&self, chunk: ChunkCoord) -> bool {
+        let mut shores = chunks_around(chunk, 1)
+            .into_iter()
+            .filter_map(|chunk| self.shores.get(&chunk));
+        shores.any(|shore| shore.wet)
+    }
+
     /// The water on `cell`, or `None` if it is dry.
     pub fn water_at(&self, cell: WorldCoord) -> Option<WaterCell> {
         let column = self.column_at(cell).filter(|column| is_liquid(*column))?;
-        let (_, shore) = self.shores.get(&self.chunks.grid().chunk_of(cell))?;
+        let shore = self.shores.get(&self.chunks.grid().chunk_of(cell))?;
         Some(WaterCell {
             level: f64::from(column.elevation),
             elevation: f64::from(column.elevation),
-            shore: shore.corners(cell.x, cell.y),
+            shore: shore.field.corners(cell.x, cell.y),
         })
     }
+}
+
+/// The cells `ring` cells away from `cell`, in a square.
+fn ring_around(cell: WorldCoord, ring: i32) -> impl Iterator<Item = WorldCoord> {
+    let sides = (-ring..ring.max(1)).flat_map(move |along| {
+        let turns = [
+            (along, -ring),
+            (ring, along),
+            (-along, ring),
+            (-ring, -along),
+        ];
+        turns.into_iter().take(if ring == 0 { 1 } else { 4 })
+    });
+    sides.map(move |(x, y)| WorldCoord {
+        x: cell.x.saturating_add(x),
+        y: cell.y.saturating_add(y),
+    })
 }
 
 /// The cells up to `reach` from `cell`.
