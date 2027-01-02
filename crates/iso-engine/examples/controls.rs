@@ -13,7 +13,7 @@ use iso_engine::prelude::*;
 use iso_engine::touch::{Touch, TouchControls, TouchPhase, add_walks};
 
 mod land;
-use land::{TILE, darker, draw_column, quad};
+use land::{LIMITS, TILE, darker, draw_column, quad};
 
 /// What the player can ask for.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -251,7 +251,7 @@ async fn main() {
         let camera = Camera {
             x: target.x,
             y: target.y,
-            zoom: f64::from(look.zoom()) * 1.3,
+            zoom: (f64::from(look.zoom()) * 1.3).clamp(LIMITS.min_zoom, LIMITS.max_zoom),
         };
         let screen = ScreenSize {
             width: f64::from(width),

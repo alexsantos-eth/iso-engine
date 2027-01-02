@@ -1,4 +1,5 @@
 use super::*;
+use crate::gpu::{GpuSuite, check};
 
 /// What a small game asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,4 +162,22 @@ fn a_game_says_which_keys_can_be_chosen() {
     let saved = r#"{"schemaVersion":1,"keyboard":{"fire":["X","Escape"]}}"#;
     let read = Bindings::<Fire>::from_json(saved).expect("it is read");
     assert_eq!(read.buttons(Fire), [None, Some(key(KeyCode::Escape))]);
+}
+
+async fn nobody_asks_for_anything_in_an_empty_window() {
+    let bindings = Bindings::<Do>::default();
+    assert!(!bindings.down(Do::Jump) && !bindings.pressed(Do::Jump));
+    assert!(!bindings.shortcut(KeyCode::S));
+    let walk = bindings.directions([Do::MoveUp, Do::Map, Do::Clock, Do::Gather]);
+    assert!(!walk.up && !walk.down && !walk.left && !walk.right);
+}
+
+#[test]
+fn the_keyboard_is_read() {
+    GpuSuite::DEFAULT.run(
+        "input::bindings::tests::the_keyboard_is_read",
+        &[("nobody asks for anything in an empty window", || {
+            check(nobody_asks_for_anything_in_an_empty_window())
+        })],
+    );
 }
