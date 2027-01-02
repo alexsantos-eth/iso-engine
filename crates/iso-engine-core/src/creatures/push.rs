@@ -18,12 +18,12 @@ impl<S: Species> Creature<S> {
             return;
         }
         let (x, y) = (self.offset.x + self.knock.x, self.offset.y + self.knock.y);
-        if self.room_at(ground, x, self.offset.y) {
+        if x.hypot(self.offset.y) <= self.wander.drift && self.room_at(ground, x, self.offset.y) {
             self.offset.x = x;
         } else {
             self.knock.x = 0.0;
         }
-        if self.room_at(ground, self.offset.x, y) {
+        if self.offset.x.hypot(y) <= self.wander.drift && self.room_at(ground, self.offset.x, y) {
             self.offset.y = y;
         } else {
             self.knock.y = 0.0;
@@ -67,8 +67,20 @@ impl<S: Species> Creature<S> {
             self.offset = GridPoint::default();
             return;
         }
-        self.offset.x *= self.wander.settle;
-        self.offset.y *= self.wander.settle;
+        let settled = GridPoint {
+            x: self.offset.x * self.wander.settle,
+            y: self.offset.y * self.wander.settle,
+        };
+        let mut body = self.body();
+        body.centre.x += settled.x - self.offset.x;
+        body.centre.y += settled.y - self.offset.y;
+        if self
+            .presser
+            .is_some_and(|presser| body.pressed_by(&presser))
+        {
+            return;
+        }
+        self.offset = settled;
     }
 
     /// Whether it may stand at `(x, y)` from where its step puts it: dry ground of its own level with nothing solid.

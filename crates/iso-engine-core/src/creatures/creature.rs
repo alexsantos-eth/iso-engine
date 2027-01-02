@@ -103,6 +103,8 @@ pub struct Creature<S> {
     pub fright: Option<WorldCoord>,
     /// The body that presses on it, while one does.
     pub shove: Option<Presser>,
+    /// The body that may press on it, wherever it is.
+    pub presser: Option<Presser>,
     /// How far it has been thrown from where its step puts it, in columns.
     pub offset: GridPoint,
     /// Columns per tick it is still being thrown at.
@@ -133,6 +135,7 @@ impl<S: Species> Creature<S> {
             footfalls: 0,
             fright: None,
             shove: None,
+            presser: None,
             offset: GridPoint::default(),
             knock: GridPoint::default(),
             random,

@@ -468,6 +468,7 @@ Use: the `wander` method of your `Species`. A single creature can have another w
 | `hop` | none | `HopConfig`: a `chance` of 0.3 for each step, 0.2 blocks of `height`, 2 hops `per_step` |
 | `bump` | `BumpConfig::DEFAULT` | How it is thrown out of the body that presses on it, as an actor is (see above) |
 | `settle` | 0.9 | Share of its offset from the cell it keeps each tick once nothing throws it |
+| `drift` | 0.8 | Farthest it is thrown from its cell, in columns |
 | `flee` | none | `FleeConfig`: threats within a `radius` of 3 cells, a `speed` of 2.2 and bolts of 3 `cells` |
 
 `hop` and `flee` are off; the values are those of their `DEFAULT`.
