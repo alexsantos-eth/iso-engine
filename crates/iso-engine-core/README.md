@@ -10,7 +10,8 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | --- | --- |
 | `grid` | Typed coordinates, chunks and spatial containers |
 | `projection` | Ground to screen and back |
-| `camera` | Following, zooming and culling |
+| `camera` | Following, zooming, looking around and culling |
+| `touch` | A stick under the thumb, taps and gestures of two fingers |
 | `terrain` | Seeded landscapes of your own materials, tile masks and surface variation |
 | `paths` | A\* and roads |
 | `biomes` | Regions with a nature of their own |

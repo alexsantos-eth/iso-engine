@@ -10,3 +10,5 @@ publish = false
 [dependencies]
 iso-engine-core.workspace = true
 macroquad.workspace = true
+serde.workspace = true
+serde_json.workspace = true

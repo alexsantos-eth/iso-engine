@@ -2,8 +2,8 @@ pub use iso_engine_core::actors::{
     Ground, JumpConfig, Moves, NoMoves, Obstacle, ScreenDirections, Walker, WalkerConfig,
 };
 pub use iso_engine_core::camera::{
-    Camera, CameraBounds, CameraFocus, CameraLimits, CameraTransform, ScreenSize, camera_transform,
-    follow_camera, screen_to_ground, visible_chunks,
+    Camera, CameraBounds, CameraFocus, CameraLimits, CameraLook, CameraTransform, ScreenSize,
+    camera_transform, follow_camera, screen_to_ground, visible_chunks,
 };
 pub use iso_engine_core::creatures::{
     BirthRule, Creature, Crowd, LookRule, Presser, Species, WanderConfig,

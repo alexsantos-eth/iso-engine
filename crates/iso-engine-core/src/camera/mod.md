@@ -53,8 +53,32 @@ let target = focus.ground(&at, tile);
 
 Pass `true` during climbs and flights, and it goes up with the feet.
 
+## Looking around
+
+`CameraLook` lets the player drag the view aside and zoom it for a moment. On letting go it springs back, with a little
+bounce. When nobody plays for some seconds, it sways slowly. Add it to the camera that follows:
+
+```rust
+use iso_engine_core::camera::{CameraLook, LookInput};
+
+let screen = (960.0, 600.0);
+let mut look = CameraLook::default();
+look.step(LookInput { pan: (40.0, 0.0), pan_held: true, ..LookInput::default() }, 16.0, screen);
+assert_eq!(look.offset(screen), (40.0, 0.0), "pixels to add to the view");
+
+for _ in 0..200 {
+    look.step(LookInput::default(), 16.0, screen);
+}
+assert_eq!((look.offset(screen), look.zoom()), ((0.0, 0.0), 1.0), "it came back");
+```
+
+`iso_engine::input::PointerLook` fills `pan` and `zoom_factor` from the mouse and the fingers; say yourself when the player
+is `idle`.
+
 ## Configuration
 
+- `LookConfig` has how far a player can look and how the view comes back. Its `drift` is the sway; `None` keeps it still.
+  Give yours to `CameraLook::with_config`.
 - `FocusConfig` has the times of `CameraFocus`. Give yours to `CameraFocus::with_config`.
 - `follow_camera` takes its half-life as an argument; `CAMERA_FOLLOW_HALF_LIFE_MS` is the default.
 - `ChunkViewConfig` says how tall and how deep a world may be when chunks are culled. Raise `rise` for a game with

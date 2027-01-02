@@ -13,7 +13,7 @@ A step is done when the code, its tests, its guide and its configuration are her
 | 3 | World | Entities of several cells, pieces and debris; biomes and wave function collapse; chunk manager with a configurable budget and chunk size; saves of the world | Done |
 | 4 | Actors | Walking, jumping and collisions; camera focus; animal behaviour as a mechanism | Done |
 | 5 | Renderer | Tiles of each material, scene shader with normal maps, atlas and sprites, shadows, point lights, bloom, depth of field, x-ray, water, particles, performance tools | Done |
-| 6 | Devices | Keyboard with rebinding, touch stick, sound, files for the saves, loading, languages | |
+| 6 | Devices | Keyboard with rebinding, touch stick, sound, files for the saves, loading, languages | In progress |
 | 7 | Game | A `Game` trait and one `EngineConfig` with every default; a complete small game as example | |
 | 8 | Ready-made systems | Inventory, building, minimap and compass, on-screen guide, villages and roads (off until asked for) | |
 | 9 | Tools | Scene testbed with screenshots, map maker, Blender to atlas pipeline, web deployment | |
@@ -22,6 +22,8 @@ Step 5 lands in parts: the last pass over the picture, lamps and the performance
 sprites and the drawing queue in 0.9; the scene shader, which also paints the water, in 0.10;
 the shadows of the world in 0.12 and the blocks of the ground in 0.13. Reflections and
 the wind came in 0.14, and particles, the last part, in 0.15.
+
+Step 6 lands in parts too: the keyboard, the fingers and looking around came in 0.16.
 
 Step 3 comes before the renderer, which needs entities to be data. Until step 7, a game writes its
 own loop, as the terrain example does.
