@@ -275,7 +275,7 @@ Serve the `.wasm` from a page with Macroquad's
 ```html
 <!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; }</style>
+<style>html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; background: #000; }</style>
 <canvas id="glcanvas" tabindex="1"></canvas>
 <script src="iso-engine.js"></script>
 <script src="mq_js_bundle.js"></script>
@@ -284,6 +284,9 @@ Serve the `.wasm` from a page with Macroquad's
 ```
 
 The order matters. The engine's file has to be there before the bundle makes its sound. It also keeps the saves.
+
+**Keep the background black.** What you draw half transparent lets a little of the page through, so a white page would make
+your dark panels pale.
 
 **Ask for a tap before you start.** Browsers, and Safari on iOS above all, keep a page silent until the player touches it.
 Show a "Tap to start" once the game has loaded:

@@ -27,9 +27,7 @@ impl Bearing {
     }
 }
 
-/// Columns right and down the map of something `dx` and `dy` columns away.
-///
-/// The map is turned like the world on the screen: `+x` goes up and to the right, and `+y` up and to the left.
+/// Columns right and down the map, which is turned like the world, of something `dx` and `dy` columns away.
 pub fn map_offset(dx: f64, dy: f64) -> (f64, f64) {
     let side = std::f64::consts::FRAC_1_SQRT_2;
     ((dx - dy) * side, -(dx + dy) * side)

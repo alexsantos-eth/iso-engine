@@ -7,6 +7,7 @@
 - `minimap`: `Minimap`, the world around the player as a small round map with signs of your own, and `Bearing`, the way to
   something far. `MinimapStyle` and `CompassStyle` draw both for a game without art for them.
 - `game`: `Land::entities_around`.
+- The guide asks for a page with a black background: through a see-through panel, a white one shows.
 - The `game` example has a map, a compass and a bag that is kept in its save.
 
 ## 0.20.0
