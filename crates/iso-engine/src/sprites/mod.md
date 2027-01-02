@@ -28,6 +28,9 @@ fn draw(page: Texture2D, manifest: &AssetManifest) {
 pages can share a texture; sprites that share one are drawn in one batch. Sheets of poses are textures of their own and
 can arrive later, with `add_sheets`.
 
+`asset` tells what the manifest says of a sprite: its frame, its texture, where it stands on a tile and how it sways in the
+[wind](crate::wind).
+
 Call `measure_cover` once with the pixels of the atlas before you drop them. It remembers where each sprite is solid, for
 [seeing through](crate::scene_order::OcclusionFades) what hides the player.
 

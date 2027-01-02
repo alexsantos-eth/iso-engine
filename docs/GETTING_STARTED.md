@@ -14,7 +14,7 @@ On Debian and Ubuntu, Macroquad's audio needs `libasound2-dev`. The toolchain is
 ## The short way
 
 Say what your game does in a step by implementing `Game`, and the engine does the rest: it makes the world around the
-player, follows them with the camera and draws everything in order, with its shadows, its light and its water.
+player, follows them with the camera and draws everything in order, with its shadows, its lamps, its wind and its water.
 
 ```rust
 let engine = Engine::new(EngineConfig::DEFAULT, my_world)?;

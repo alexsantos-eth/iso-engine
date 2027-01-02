@@ -100,6 +100,10 @@ impl Scenery for Meadow {
         // Whoever gets to the far end of a bench can go through it.
         (cell.x - thing.cell.x < 2).then_some(Obstacle::WALL)
     }
+
+    fn shine(&self, thing: &Thing) -> Option<Shine> {
+        thing.bench.then_some(Shine::FIRE)
+    }
 }
 
 /// Only what a world has to say.
@@ -140,6 +144,14 @@ fn a_world_only_has_to_name_its_artwork() {
     assert_eq!(Plain.footprint(&thing), Footprint::default());
     assert_eq!(Plain.obstacle(&thing, thing.cell), None);
     assert!(Plain.steps_aside(&thing));
+    assert_eq!(Plain.shine(&thing), None);
+    assert_eq!(Plain.wind_at(thing.cell), 1.0);
+}
+
+#[test]
+fn what_is_wide_is_not_mirrored_unless_it_says_how() {
+    assert_eq!(Meadow.mirrored(&post(0, 0)), Mirrored::Standing);
+    assert_eq!(Meadow.mirrored(&bench(0, 0)), Mirrored::Nothing);
 }
 
 #[test]

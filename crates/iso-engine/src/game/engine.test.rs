@@ -113,6 +113,29 @@ fn the_world_comes_with_whoever_is_followed() {
 }
 
 #[test]
+fn things_are_heard_from_where_the_player_is() {
+    let mut engine = engine_with(EngineConfig::DEFAULT);
+    engine.follow(&[someone(3.0, 0.0)], 16.0);
+    assert_eq!(engine.listener(), GridPoint { x: 3.0, y: 0.0 });
+    assert_eq!(engine.loudness(GridPoint { x: 3.0, y: 1.0 }), 1.0);
+    assert_eq!(engine.loudness(GridPoint { x: 300.0, y: 0.0 }), 0.0);
+    let waves = engine.loudness_of(|column| column.surface == BasicMaterial::Water);
+    assert_eq!(waves, engine.config().hearing.gain(6.0));
+    assert!(waves > 0.0);
+    assert_eq!(engine.loudness_of(|column| column.elevation > 50), 0.0);
+}
+
+#[test]
+fn lights_just_off_the_screen_count() {
+    let engine = engine_with(EngineConfig::DEFAULT);
+    let (shown, lit) = (engine.shown(), engine.lit_chunks());
+    assert!(shown.iter().all(|chunk| lit.contains(chunk)));
+    let mut config = EngineConfig::DEFAULT;
+    config.lamps.margin = 40.0;
+    assert!(engine_with(config).lit_chunks().len() > shown.len());
+}
+
+#[test]
 fn only_chunks_on_screen_are_shown() {
     let mut engine = engine_with(EngineConfig::DEFAULT);
     let shown = engine.shown();
@@ -141,6 +164,14 @@ fn a_game_configures_everything_in_one_place() {
         "shadows go by the same chunks"
     );
     assert_eq!(engine.screen().width, 800.0);
+
+    config.grade.lights.side = 32;
+    let engine = engine_with(config);
+    assert_eq!(
+        engine.config().scene.lights.side,
+        32,
+        "one map for both shaders"
+    );
 
     config.time.step_ms = 0.0;
     assert!(Engine::new(config, Meadow).is_err());

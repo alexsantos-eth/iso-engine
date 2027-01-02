@@ -2,9 +2,10 @@
 
 use iso_engine::assets::{
     AssetEntry, AssetKind, AssetManifest, InkBox, MANIFEST_SCHEMA_VERSION, SpriteAnchor,
-    SpriteFrame,
+    SpriteFrame, SwayParams,
 };
 use iso_engine::blocks::{BlockArt, BlockLook, BlockPick, BlockPlace, BlockWorld};
+use iso_engine::lighting::{ShadowVolume, ShadowVolumes, VolumeColumn};
 use iso_engine::macroquad::prelude::*;
 use iso_engine::prelude::*;
 use iso_engine::sprites::SpriteConfig;
@@ -41,8 +42,27 @@ const HEN: [Ball; 3] = [
     ((-0.13, -0.13, 1.0), 0.04, 0xd8433a),
 ];
 
+const LAMP: [Ball; 9] = [
+    ((0.0, 0.0, 0.10), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 0.34), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 0.58), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 0.82), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 1.06), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 1.30), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 1.54), 0.07, 0x6b5a4c),
+    ((0.0, 0.0, 1.9), 0.13, 0xffd98a),
+    ((0.0, 0.0, 2.25), 0.09, 0x6b5a4c),
+];
+
+/// How the trees bend: where, how far and how slowly.
+const SWAY: SwayParams = SwayParams {
+    cut: 0.72,
+    amplitude: 1.6,
+    period: 3_400.0,
+};
+
 /// The page holds its colours in the top two thirds and its normals, at half the size, below.
-const PAGE: (u16, u16) = (352, 192);
+const PAGE: (u16, u16) = (400, 192);
 
 const fn frame(x: u32, width: u32, height: u32) -> SpriteFrame {
     SpriteFrame {
@@ -54,11 +74,12 @@ const fn frame(x: u32, width: u32, height: u32) -> SpriteFrame {
 }
 const WHITE_PATCH: SpriteFrame = frame(0, 8, 8);
 const BLOCK_FRAME: SpriteFrame = frame(280, 64, 52);
-const MODELS: [(&str, SpriteFrame, &[Ball]); 4] = [
+const MODELS: [(&str, SpriteFrame, &[Ball]); 5] = [
     ("/tree.png", frame(16, 96, 112), &TREE),
     ("/hero.png", frame(120, 48, 64), &HERO),
     ("/mushroom.png", frame(176, 40, 48), &MUSHROOM),
     ("/hen.png", frame(224, 40, 56), &HEN),
+    ("/lamp.png", frame(352, 32, 72), &LAMP),
 ];
 
 /// Where a model goes on a tile of 64 pixels: its feet are 16 pixels over the bottom of the frame.
@@ -169,7 +190,10 @@ pub fn artwork() -> Artwork<Ground> {
     ];
     for (name, frame, model) in MODELS {
         paint(&mut image, frame, model);
-        entries.push(entry(name, frame, ink(frame)));
+        entries.push(AssetEntry {
+            sway: (name == "/tree.png").then_some(SWAY),
+            ..entry(name, frame, ink(frame))
+        });
     }
     let manifest = AssetManifest {
         schema_version: MANIFEST_SCHEMA_VERSION,
@@ -180,6 +204,38 @@ pub fn artwork() -> Artwork<Ground> {
     Artwork::new(&image, &manifest, |atlas| {
         Ground(BlockArt::find(atlas, "/block.png").expect("the block was just painted"))
     })
+    .with_volumes(ShadowVolumes::new([(
+        "/tree.png".to_owned(),
+        volume(&TREE),
+    )]))
+}
+
+/// The solid shape of a tree, in columns of a sixteenth of a tile, which the light of the lamps throws on the ground.
+fn volume(model: &[Ball]) -> ShadowVolume {
+    const SIDE: f64 = 1.0 / 16.0;
+    let (trunk, crown) = model.split_at(4);
+    let mut columns = Vec::new();
+    for (i, j) in (-10..10).flat_map(|i| (-10..10).map(move |j| (i, j))) {
+        let (x, y) = ((f64::from(i) + 0.5) * SIDE, (f64::from(j) + 0.5) * SIDE);
+        let run = |balls: &[Ball]| {
+            let runs = balls.iter().filter_map(|&((bx, by, bz), radius, _)| {
+                let away = (x - f64::from(bx)).hypot(y - f64::from(by)) / f64::from(radius);
+                let half = (1.0 - away * away).sqrt() * f64::from(radius * 64.0 / BLOCK);
+                (away < 1.0).then(|| (f64::from(bz) - half, f64::from(bz) + half))
+            });
+            runs.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
+        };
+        let runs: Vec<(f64, f64)> = [run(trunk), run(crown)].into_iter().flatten().collect();
+        if let Some(&first) = runs.first() {
+            columns.push(VolumeColumn {
+                x,
+                y,
+                runs: [first, runs.get(1).copied().unwrap_or(first)],
+                len: runs.len() as u8,
+            });
+        }
+    }
+    ShadowVolume::new(SIDE, columns)
 }
 
 fn entry(name: &str, frame: SpriteFrame, ink: InkBox) -> AssetEntry {

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.20.0
+
+- `game`: the loop has lamps. An entity or an actor gives light with a `Shine`, things throw a shadow next to it at night,
+  and light queued by the game is hidden by what stands in front.
+- `game`: the water shows who moves and what stands by it, as `Scenery::mirrored` says, and the wind sways the artwork that
+  has a `sway` in the manifest.
+- `game`: `Engine::loudness` and `Engine::loudness_of` say how loud something is for the player, and `Land::nearest` how
+  far something is.
+- `game`: the night comes little by little, as the colours do.
+- `sprites`: `SpriteAsset::sway`.
+- **Changed:** `Actor` has two more fields, `mirrored` and `shine`; make it with `Actor::new`.
+- The `game` example has lamps, an evening, wind and sounds.
+
 ## 0.19.0
 
 - `game`: `Game`, a trait with the rules of a game, and `Engine`, which plays them: it reads the player, runs the steps

@@ -157,6 +157,38 @@ fn water_knows_how_far_its_shore_is() {
 }
 
 #[test]
+fn the_nearest_of_something_is_found_within_reach() {
+    let land = land();
+    let from = |x, y| GridPoint { x, y };
+    let water = |here, reach| land.nearest(here, reach, is_liquid);
+    assert_eq!(water(from(0.0, 2.0), 12.0), Some(4.0));
+    assert_eq!(water(from(0.3, 2.4), 12.0), Some(0.3_f64.hypot(3.6)));
+    assert_eq!(water(from(0.0, 2.0), 3.9), None);
+    assert_eq!(water(from(0.0, 8.0), 12.0), Some(0.0));
+}
+
+#[test]
+fn a_ring_has_each_of_its_cells_once() {
+    for (ring, count) in [(0, 1), (1, 8), (3, 24)] {
+        let cells: std::collections::HashSet<_> = ring_around(at(5, 5), ring).collect();
+        assert_eq!(cells.len(), count);
+        assert_eq!(ring_around(at(5, 5), ring).count(), count);
+        let far = |cell: &WorldCoord| (cell.x - 5).abs().max((cell.y - 5).abs());
+        assert!(cells.iter().all(|cell| far(cell) == ring));
+    }
+}
+
+#[test]
+fn a_chunk_is_by_water_when_it_or_its_neighbour_has_some() {
+    let mut land = land();
+    let dry = ChunkCoord { cx: 0, cy: -1 };
+    land.measure_shores(&[dry]);
+    assert!(!land.is_by_water(dry));
+    land.measure_shores(&[HOME]);
+    assert!(land.is_by_water(dry) && land.is_by_water(HOME));
+}
+
+#[test]
 fn a_shore_is_measured_once() {
     let mut land = land();
     land.measure_shores(&[HOME]);
