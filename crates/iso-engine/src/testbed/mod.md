@@ -81,6 +81,11 @@ steps and moments of the day of its own.
 - Do not read a save, nor write one, when there is a scene: it has to start the same every time.
 - A browser has no arguments, so there are no scenes there.
 
+## In a loop of your own
+
+A game with its own loop takes its frames from a [`SceneRun`](crate::testbed::SceneRun), as the core guide says.
+`SceneFile::keep_shot` keeps what is on screen, and `SceneFile::keep_report` writes what it came to.
+
 ## Edits of your own
 
 [`SceneEdit`](crate::testbed::SceneEdit) covers the ground and what stands on it. For more, such as the colour of a cell, implement [`LandEdit`](crate::testbed::LandEdit) for a type

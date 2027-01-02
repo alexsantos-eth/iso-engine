@@ -44,7 +44,7 @@ impl<K: SceneKind> SceneFile<K> {
     }
 
     /// Keeps what is on screen as the shot `name`.
-    pub(crate) fn keep_shot(&self, name: &str) -> Result<(), String> {
+    pub fn keep_shot(&self, name: &str) -> Result<(), String> {
         let path = shot_path(&self.out, name).ok_or_else(|| format!("{name} is no shot name"))?;
         self.make_folder()?;
         get_screen_data().export_png(&path.to_string_lossy());
@@ -53,7 +53,7 @@ impl<K: SceneKind> SceneFile<K> {
     }
 
     /// Writes `report` next to the shots, and prints what it came to.
-    pub(crate) fn keep_report(&self, report: &Report) -> Result<(), String> {
+    pub fn keep_report(&self, report: &Report) -> Result<(), String> {
         let path = self.out.join(REPORT_FILE);
         let text = serde_json::to_string_pretty(report).map_err(|error| error.to_string())?;
         self.make_folder()?;
