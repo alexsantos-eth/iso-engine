@@ -150,7 +150,7 @@ def pack_sheet(path, folder, root, config=PackConfig()):
     if grid is None:
         return None
     rows, columns = len(grid["facings"]), int(grid["frames"])
-    scale = config.pixels_per_tile / template.TILE_WIDTH
+    scale = config.pixels_per_tile * float(grid.get("density", 1.0)) / template.TILE_WIDTH
     cell = tuple(max(1, round(side * scale)) for side in grid["cell"][2:])
     size = (columns * cell[0], rows * cell[1])
     relief = normal_path(path)
