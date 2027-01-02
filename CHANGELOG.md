@@ -6,6 +6,10 @@
   `bump` of its `WanderConfig`, instead of making it step aside. It slides clear, stops at water and walls, and settles back
   onto its cell (`settle`). `Creature::shove` is the `Presser`.
 
+## 0.29.3
+
+- A sheet can ask for more pixels per tile with `"density"` in its JSON, so that a figure drawn larger than its artwork stays sharp.
+
 ## 0.29.2
 
 - The engine has a license: [MIT](LICENSE).
