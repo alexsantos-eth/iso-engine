@@ -1,3 +1,4 @@
+use super::body::Presser;
 use super::config::WanderConfig;
 use super::species::{Look, Species};
 use crate::actors::RenderPosition;
@@ -100,8 +101,12 @@ pub struct Creature<S> {
     pub footfalls: u32,
     /// The threat it flees from, while it is near.
     pub fright: Option<WorldCoord>,
-    /// Where the body that presses on it is, while it does.
-    pub shove: Option<GridPoint>,
+    /// The body that presses on it, while one does.
+    pub shove: Option<Presser>,
+    /// How far it has been thrown from where its step puts it, in columns.
+    pub offset: GridPoint,
+    /// Columns per tick it is still being thrown at.
+    pub knock: GridPoint,
     pub(super) random: RandomStream,
 }
 
@@ -128,6 +133,8 @@ impl<S: Species> Creature<S> {
             footfalls: 0,
             fright: None,
             shove: None,
+            offset: GridPoint::default(),
+            knock: GridPoint::default(),
             random,
         };
         creature.previous = creature.pose();
@@ -159,8 +166,8 @@ impl<S: Species> Creature<S> {
         let level = f64::from(self.elevation);
         let Some(step) = self.step else {
             return RenderPosition {
-                x: from.x,
-                y: from.y,
+                x: from.x + self.offset.x,
+                y: from.y + self.offset.y,
                 elevation: level,
                 height: 0.0,
             };
@@ -194,8 +201,8 @@ impl<S: Species> Creature<S> {
             }
         };
         RenderPosition {
-            x: from.x + dx * advance,
-            y: from.y + dy * advance,
+            x: from.x + dx * advance + self.offset.x,
+            y: from.y + dy * advance + self.offset.y,
             elevation,
             height,
         }

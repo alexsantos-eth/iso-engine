@@ -1,4 +1,4 @@
-use crate::actors::{JumpConfig, LedgeConfig, StairsConfig};
+use crate::actors::{BumpConfig, JumpConfig, LedgeConfig, StairsConfig};
 use crate::simulation::TICKS_PER_SECOND;
 
 /// A hop over level ground, only for show: the step lands where a walk would.
@@ -46,6 +46,10 @@ pub struct WanderConfig {
     pub hop: Option<HopConfig>,
     /// How it flees, if it is shy.
     pub flee: Option<FleeConfig>,
+    /// How it is thrown out of the body that presses on it.
+    pub bump: BumpConfig,
+    /// Share of its offset from the cell it keeps each tick once it is no longer pushed.
+    pub settle: f64,
 }
 
 /// How the steps that are not level go.
@@ -105,6 +109,8 @@ impl WanderConfig {
         turns_back: true,
         hop: None,
         flee: None,
+        bump: BumpConfig::DEFAULT,
+        settle: 0.9,
     };
 
     /// Columns it covers in a tick.

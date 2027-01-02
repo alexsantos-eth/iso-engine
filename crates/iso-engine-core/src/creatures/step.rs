@@ -126,17 +126,8 @@ pub fn step_creature<S: Species, M: Material>(
     taken: impl Fn(WorldCoord) -> bool,
 ) {
     creature.previous = creature.pose();
+    creature.get_pushed(ground);
     let Some(step) = creature.step else {
-        if let Some(presser) = creature.shove {
-            let away = (
-                creature.position().x - presser.x,
-                creature.position().y - presser.y,
-            );
-            if let Some(give) = away_step(creature, away, ground, &taken) {
-                set_out(creature, give, 0.0, 0);
-                return;
-            }
-        }
         if let Some(bolt) = creature
             .fright
             .and_then(|threat| flee_step(creature, threat, ground, &taken))

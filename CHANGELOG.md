@@ -2,8 +2,9 @@
 
 ## 0.30.0
 
-- `creatures`: `Crowd::bodies_on` gives the creatures as solid `Obstacle`s, so that the `Ground` of an actor can make it bump
-  into them instead of walking through.
+- `creatures`: what presses on a creature (`Crowd::set_presser`) throws it out the way a wall throws an actor, with the
+  `bump` of its `WanderConfig`, instead of making it step aside. It slides clear, stops at water and walls, and settles back
+  onto its cell (`settle`). `Creature::shove` is the `Presser`.
 
 ## 0.29.2
 
