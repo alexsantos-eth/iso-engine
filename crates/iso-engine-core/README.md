@@ -32,6 +32,7 @@ Most games depend on `iso-engine`, which re-exports all of this. Use this crate 
 | `simulation` | Fixed steps from variable frames |
 | `time` | The age of the world and a day with the phases you want |
 | `inventory` | Slots, a belt for tools, prices paid whole, and their saves |
+| `guide` | What the player has learnt, what to teach next and the steps of a goal |
 | `building` | What can be built, what it costs and how it goes up with the player standing there |
 | `minimap` | The world around the player as a small picture, and the way to what is far |
 | `perf` | Where the time of each frame goes |

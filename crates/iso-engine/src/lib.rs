@@ -15,6 +15,8 @@ pub mod device;
 pub mod game;
 #[doc = include_str!("gpu/mod.md")]
 pub mod gpu;
+#[doc = include_str!("guide/mod.md")]
+pub mod guide;
 #[doc = include_str!("input/mod.md")]
 pub mod input;
 #[doc = include_str!("lights/mod.md")]

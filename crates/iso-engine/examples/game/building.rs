@@ -12,7 +12,8 @@ use super::{Forest, HERO, Kind, Plant, WOOD};
 /// A lamp takes one cell, and nobody may stand on it.
 const LAMP: ((i32, i32), bool) = ((1, 1), false);
 
-fn price() -> [ItemAmount; 1] {
+/// What a lamp costs.
+pub fn price() -> [ItemAmount; 1] {
     [ItemAmount::new(WOOD, 2)]
 }
 
@@ -81,15 +82,19 @@ impl Builder {
     }
 }
 
-/// Takes the nearest tree beside the player and puts its wood in the bag.
-fn fell(land: &mut Land<Forest>, hero: &Walker, bag: &mut Inventory) {
+/// The cell of the nearest tree beside the player.
+pub fn tree_beside(land: &Land<Forest>, hero: &Walker) -> Option<WorldCoord> {
     let at = iso_engine::actors::column_of(hero.point());
     let far = |cell: WorldCoord| (cell.x - at.x).pow(2) + (cell.y - at.y).pow(2);
     let trees = land
         .entities_around(at, 1)
         .filter(|plant| plant.kind == Kind::Tree && far(plant.cell) <= 2);
-    let nearest = trees.map(|tree| tree.cell).min_by_key(|&cell| far(cell));
-    if let Some(cell) = nearest {
+    trees.map(|tree| tree.cell).min_by_key(|&cell| far(cell))
+}
+
+/// Takes that tree and puts its wood in the bag.
+fn fell(land: &mut Land<Forest>, hero: &Walker, bag: &mut Inventory) {
+    if let Some(cell) = tree_beside(land, hero) {
         land.take(cell);
         bag.add(WOOD, 2, &super::stacks);
     }

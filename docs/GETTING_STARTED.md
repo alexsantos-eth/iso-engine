@@ -265,6 +265,20 @@ match hut.follow(&config, player, elapsed_ms, has_room) {
 
 See [`building`](../crates/iso-engine-core/src/building/mod.md), and `Game::ghosts` to show what is in hand.
 
+## Teach them
+
+```rust
+// Every frame: what the player does, and what can be taught where they are.
+let frame = coach.update(&mut learnt, elapsed_ms, |control| does(control), |control| can_teach(control));
+
+if let Some((control, age_ms)) = coach.shown() {
+    let show = KeysConfig::DEFAULT.show(keys_of(control), age_ms, foot, label, is_key_down);
+    GuideStyle::DEFAULT.draw_keys(&show);
+}
+```
+
+See [`guide`](../crates/iso-engine/src/guide/mod.md), which also has a cursor for who plays with their fingers.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the
