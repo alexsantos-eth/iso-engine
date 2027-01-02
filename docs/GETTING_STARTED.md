@@ -187,6 +187,19 @@ walker.running = bindings.down(Do::Run) || asked.run;
 
 The [controls example](../crates/iso-engine/examples/controls.rs) also lets the player change the keys and look around.
 
+## Let them hear it
+
+Name your sounds with types of your own and give `Mixer` the file of each. Some play once, and the beds of the world
+repeat, as loud as they are close:
+
+```rust
+let mut mixer = Mixer::load(FILES, AudioConfig::DEFAULT).await;
+mixer.play(Shot::Jump);
+mixer.ease_bed(Bed::Waves, HearingConfig::DEFAULT.gain(columns_to_the_shore), elapsed_ms);
+```
+
+The [sounds example](../crates/iso-engine/examples/sounds.rs) makes its own sounds, so it needs no files.
+
 ## Give it its final look
 
 Draw the world on a `SceneTarget` and present it. The last pass colours it by the hour, blurs what is far and adds the

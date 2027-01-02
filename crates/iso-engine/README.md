@@ -30,7 +30,9 @@ On top of the logic, this crate has:
 | `presentation` | The colour of each phase, depth of field, haze, lens and your own screen effects |
 | `lights` | Lamps, windows and the light they throw |
 | `input` | Keys the player can change, fingers and the mouse |
+| `audio` | Sounds that play once, that repeat and that come from the world |
+| `loading` | Files that are fetched together |
 | `gpu` | Loading shaders, and testing what they draw |
 
-Input, sound and the game loop are being moved here from the game the engine was born in; the
+Saves, languages and the game loop are being moved here from the game the engine was born in; the
 [roadmap](https://github.com/alexsantos-eth/iso-engine/blob/main/docs/ROADMAP.md) says what has landed.

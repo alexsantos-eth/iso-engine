@@ -23,7 +23,7 @@ sprites and the drawing queue in 0.9; the scene shader, which also paints the wa
 the shadows of the world in 0.12 and the blocks of the ground in 0.13. Reflections and
 the wind came in 0.14, and particles, the last part, in 0.15.
 
-Step 6 lands in parts too: the keyboard, the fingers and looking around came in 0.16.
+Step 6 lands in parts too: the keyboard, the fingers and looking around came in 0.16, and sound in 0.17.
 
 Step 3 comes before the renderer, which needs entities to be data. Until step 7, a game writes its
 own loop, as the terrain example does.

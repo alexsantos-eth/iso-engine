@@ -36,6 +36,8 @@ pub mod random;
 pub mod scene_order;
 #[doc = include_str!("simulation/mod.md")]
 pub mod simulation;
+#[doc = include_str!("sound/mod.md")]
+pub mod sound;
 #[doc = include_str!("terrain/mod.md")]
 pub mod terrain;
 #[doc = include_str!("time/mod.md")]
